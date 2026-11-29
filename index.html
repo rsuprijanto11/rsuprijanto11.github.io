@@ -106,6 +106,16 @@
       </tbody>
     </table>
 
+    <h3>Wiring diagram (Wokwi)</h3>
+    <figure class="diagram">
+      <img src="assets/img/pico3/wokwi-diagram.png" alt="Wokwi wiring diagram: HC-SR04 sensor to VBUS, GND, GP2 and GP3; buzzer to GP13; green, yellow and red LEDs through 220 ohm resistors to GP14, GP15 and GP16" loading="lazy">
+      <figcaption>
+        Sensor: VCC → VBUS, TRIG → GP3, ECHO → GP2. Buzzer → GP13.
+        LEDs (each through a 220 Ω resistor): green → GP14, yellow → GP15, red → GP16.
+        <a href="assets/code/pico3-wokwi-diagram.json" download>Download diagram.json</a>
+      </figcaption>
+    </figure>
+
     <h3>Real-world applications</h3>
     <ul>
       <li><strong>Car parking sensors</strong> that beep as you back up toward a wall</li>
