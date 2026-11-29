@@ -7,14 +7,14 @@
   <meta name="description" content="Engineering portfolio of Ryan Suprijanto, engineering student at Northeastern University.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="#top">Ryan Suprijanto<span>.</span></a>
+    <a class="brand" href="#top">Ryan Suprijanto</a>
     <nav class="nav">
       <a href="#pico-0">Pico 0</a>
       <a href="#pico-1">Pico 1</a>
@@ -27,171 +27,71 @@
 <main class="wrap" id="top">
 
   <div class="intro">
-    <p class="eyebrow">Engineering Student · Northeastern University</p>
     <h1>Ryan Suprijanto</h1>
-    <p class="lede">
-      I'm an engineering student at Northeastern University from Philadelphia, and I've interned
-      at Braskem, a petrochemical company. Below are my Raspberry Pi Pico projects, in order.
-    </p>
+    <p>Engineering student at Northeastern University. Former intern at Braskem.</p>
   </div>
 
-  <!-- ===================== PICO 0 ===================== -->
+  <!-- PICO 0 -->
   <section class="pico" id="pico-0">
-    <div class="pico-head"><span class="badge">Pico 0</span></div>
-    <p class="coming">Photos and videos coming soon.</p>
+    <h2><span class="badge">Pico 0</span></h2>
+    <p class="muted">Coming soon</p>
   </section>
 
-  <!-- ===================== PICO 1 ===================== -->
+  <!-- PICO 1 -->
   <section class="pico" id="pico-1">
-    <div class="pico-head"><span class="badge">Pico 1</span><h2>Challenge</h2></div>
-    <div class="yt">
+    <h2><span class="badge">Pico 1</span></h2>
+    <div class="video">
       <iframe src="https://www.youtube-nocookie.com/embed/CPp25jTuT8Q" title="Pico 1 challenge video"
         allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
     </div>
   </section>
 
-  <!-- ===================== PICO 2 ===================== -->
+  <!-- PICO 2 -->
   <section class="pico" id="pico-2">
-    <div class="pico-head"><span class="badge">Pico 2</span></div>
-    <p class="coming">Photos and videos coming soon.</p>
+    <h2><span class="badge">Pico 2</span></h2>
+    <p class="muted">Coming soon</p>
   </section>
 
-  <!-- ===================== PICO 3 ===================== -->
+  <!-- PICO 3 -->
   <section class="pico" id="pico-3">
-    <div class="pico-head">
-      <span class="badge">Pico 3</span>
-      <h2>Ultrasonic Proximity Alarm</h2>
-    </div>
-    <p>
-      This project builds on my Task 2 distance-sensor challenge. An ultrasonic sensor measures
-      how far away an object is, and green, yellow and red LEDs show how close it's getting.
-      For the combo, I added a buzzer that beeps as an alarm when something comes within 5 cm.
-    </p>
+    <h2><span class="badge">Pico 3</span> Ultrasonic Proximity Alarm</h2>
 
-    <div class="media">
-      <figure>
-        <video controls playsinline preload="metadata" poster="assets/img/pico3/demo-poster.jpg">
-          <source src="assets/img/pico3/demo.mp4" type="video/mp4">
-        </video>
-        <figcaption>Moving a hand toward the sensor lights the LEDs in stages.</figcaption>
-      </figure>
-      <figure>
-        <img src="assets/img/pico3/build.jpg" alt="Breadboard with a Raspberry Pi Pico, ultrasonic sensor, red, yellow and green LEDs, and a buzzer" loading="lazy">
-        <figcaption>The circuit on the breadboard.</figcaption>
-      </figure>
+    <div class="project">
+      <video class="video" controls playsinline preload="metadata" poster="assets/img/pico3/demo-poster.jpg">
+        <source src="assets/img/pico3/demo.mp4" type="video/mp4">
+      </video>
+      <dl class="facts">
+        <dt>What it does</dt>
+        <dd>LEDs light up green, then yellow, then red as an object gets closer to an ultrasonic sensor. Under 5&nbsp;cm, a buzzer beeps. Builds on my Task 2 distance-sensor challenge.</dd>
+        <dt>Components</dt>
+        <dd>Raspberry Pi Pico, HC-SR04 ultrasonic sensor, 3 LEDs, 3 × 220&nbsp;Ω resistors, buzzer</dd>
+        <dt>Real-world uses</dt>
+        <dd>Parking sensors, robot obstacle warnings, machinery safety alerts, doorway alarms</dd>
+      </dl>
     </div>
 
-    <h3>Components</h3>
-    <ul class="chips">
-      <li>Raspberry Pi Pico</li>
-      <li>HC-SR04 ultrasonic sensor</li>
-      <li>Red, yellow &amp; green LEDs</li>
-      <li>Resistors</li>
-      <li>Buzzer</li>
-      <li>Breadboard &amp; jumper wires</li>
-    </ul>
+    <div class="pair">
+      <figure>
+        <img src="assets/img/pico3/wokwi-diagram.png" alt="Wokwi wiring diagram: HC-SR04 sensor to VBUS, GND, GP2 and GP3; buzzer to GP13; green, yellow and red LEDs through 220 ohm resistors to GP14, GP15 and GP16" loading="lazy">
+        <figcaption>Wiring diagram (Wokwi)</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/img/pico3/build.jpg" alt="The circuit built on a breadboard" loading="lazy">
+        <figcaption>The real build</figcaption>
+      </figure>
+    </div>
 
-    <h3>How it works</h3>
-    <p>
-      About ten times a second, the Pico reads the distance from the sensor and lights the LEDs
-      based on how close the object is:
+    <p class="links">
+      <a href="assets/code/pico3-distance-combo.py">Code (.py)</a>
+      <a href="assets/code/pico3-wokwi-diagram.json">Wokwi diagram.json</a>
     </p>
-    <table>
-      <thead><tr><th>Distance</th><th>LEDs</th><th>Buzzer</th></tr></thead>
-      <tbody>
-        <tr><td>10 cm or more</td><td><span class="dot g"></span> Green</td><td>Off</td></tr>
-        <tr><td>5 to 10 cm</td><td><span class="dot g"></span><span class="dot y"></span> Green + yellow</td><td>Off</td></tr>
-        <tr><td>Under 5 cm</td><td><span class="dot g"></span><span class="dot y"></span><span class="dot r"></span> All three</td><td>Beeps</td></tr>
-      </tbody>
-    </table>
-
-    <h3>Wiring diagram (Wokwi)</h3>
-    <figure class="diagram">
-      <img src="assets/img/pico3/wokwi-diagram.png" alt="Wokwi wiring diagram: HC-SR04 sensor to VBUS, GND, GP2 and GP3; buzzer to GP13; green, yellow and red LEDs through 220 ohm resistors to GP14, GP15 and GP16" loading="lazy">
-      <figcaption>
-        Sensor: VCC → VBUS, TRIG → GP3, ECHO → GP2. Buzzer → GP13.
-        LEDs (each through a 220 Ω resistor): green → GP14, yellow → GP15, red → GP16.
-        <a href="assets/code/pico3-wokwi-diagram.json" download>Download diagram.json</a>
-      </figcaption>
-    </figure>
-
-    <h3>Real-world applications</h3>
-    <ul>
-      <li><strong>Car parking sensors</strong> that beep as you back up toward a wall</li>
-      <li><strong>Obstacle warnings</strong> for robots and robot vacuums</li>
-      <li><strong>Safety alerts</strong> when someone gets too close to machinery</li>
-      <li><strong>Doorway or shelf alarms</strong> that go off when someone approaches</li>
-    </ul>
-
-    <h3>Challenges</h3>
-    <p>
-      The trickiest part was the initial writing process: getting the buzzer and the code
-      to work well together.
-    </p>
-
-    <details>
-      <summary>View the code (MicroPython)</summary>
-<pre><code>"""
-Purpose: prints distance measurements in centimeter from an ultrasonic sensor in real-time.
-Lights LEDs and sounds a buzzer alarm when something gets too close.
-Original Code: https://github.com/RaspberryPiFoundation/picozero/blob/main/docs/examples/ultrasonic_distance_sensor.py
-Modified by Prof. Keyvani
-Nov. 3, 2025
-
-"""
-
-from picozero import DistanceSensor, LED, Buzzer
-from time import sleep
-
-ds = DistanceSensor(echo=2, trigger=3) # Create a distance sensor object with echo on GPIO 2 and trigger on GPIO 3
-redled = LED(16)
-yellowled = LED(15)
-greenled = LED(14)
-buzzer = Buzzer(13) # Buzzer connected to GPIO 13
-
-while True:
-    reading = ds.distance
-    if reading is None:  # No echo received, so skip this reading
-        print("No reading")
-        buzzer.off()
-        sleep(0.1)
-        continue
-
-    distance = reading * 100 # Find distance in centimeters
-    print(f"{distance:.1f} cm")
-
-    if distance &lt; 5:
-        # Too close: all LEDs on and the buzzer beeps as an alarm
-        redled.on()
-        yellowled.on()
-        greenled.on()
-        buzzer.on()
-        sleep(0.1)
-        buzzer.off()
-    elif distance &lt; 10:
-        redled.off()
-        yellowled.on()
-        greenled.on()
-        buzzer.off()
-    else:
-        redled.off()
-        yellowled.off()
-        greenled.on()
-        buzzer.off()
-
-    sleep(0.1)</code></pre>
-    </details>
-    <p style="font-size:15px"><a href="assets/code/pico3-distance-combo.py" download>Download the .py file</a></p>
   </section>
 
 </main>
 
 <footer class="site-footer">
-  <div class="wrap">
-    <span>© 2026 Ryan Suprijanto</span>
-    <a href="https://github.com/rsuprijanto11">GitHub</a>
-  </div>
+  <div class="wrap">© 2026 Ryan Suprijanto · <a href="https://github.com/rsuprijanto11">GitHub</a></div>
 </footer>
 
 </body>
