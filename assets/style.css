@@ -100,17 +100,6 @@ main { padding: 0 clamp(12px, 3vw, 40px); }
 .pair img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border: 1px solid var(--line); }
 figcaption { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
-.sub { margin: 48px 0 8px; font-size: 22px; font-weight: 400; letter-spacing: -0.01em; }
-.code-steps { list-style: none; margin: 0; padding: 0; }
-.code-steps li { display: grid; grid-template-columns: 70px 1fr; gap: 12px; padding: 20px 0; border-top: 1px solid var(--line); }
-.code-steps li > *, .split > *, .pair > * { min-width: 0; }
-.code-steps .step-num { padding: 3px 0 0; color: var(--accent); }
-.code-steps p { color: #cfcfcf; max-width: 68ch; }
-.code-steps strong { color: var(--text); font-weight: 600; }
-code { font-family: var(--mono); font-size: .88em; color: var(--text); }
-pre { margin: 12px 0 0; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-left: 2px solid var(--accent); overflow-x: auto; line-height: 1.55; }
-pre code { font-size: 13px; color: #d4d4d4; }
-
 .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .links a, .footer-row a {
   font-size: 12px; color: var(--text); text-decoration: none; padding: 8px 12px;
@@ -134,5 +123,5 @@ pre code { font-size: 13px; color: #d4d4d4; }
   .step:last-child { border-bottom: 0; }
   .step-title { flex: none; }
   .split, .pair { grid-template-columns: 1fr; }
-  .code-steps li { grid-template-columns: 1fr; gap: 6px; }
+  .split > *, .pair > * { min-width: 0; }
 }

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=5">
+  <link rel="stylesheet" href="assets/style.css?v=6">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -120,58 +120,6 @@
           <figcaption>[ The real build ]</figcaption>
         </figure>
       </div>
-
-      <h3 class="sub">How the code works</h3>
-      <ol class="code-steps">
-        <li>
-          <span class="step-num">[ 01 ]</span>
-          <div>
-            <p><strong>Set up the parts.</strong> Tell the Pico which pin each part is connected to.</p>
-<pre><code>ds = DistanceSensor(echo=2, trigger=3)
-redled = LED(16)
-yellowled = LED(15)
-greenled = LED(14)
-buzzer = Buzzer(13)</code></pre>
-          </div>
-        </li>
-        <li>
-          <span class="step-num">[ 02 ]</span>
-          <div>
-            <p><strong>Measure the distance, over and over.</strong> A <code>while True</code> loop runs forever.
-            The sensor reports distance in meters, so it's multiplied by 100 to get centimeters.
-            If no echo comes back, the reading is skipped.</p>
-<pre><code>reading = ds.distance
-if reading is None:
-    continue
-distance = reading * 100</code></pre>
-          </div>
-        </li>
-        <li>
-          <span class="step-num">[ 03 ]</span>
-          <div>
-            <p><strong>Pick the LEDs based on distance.</strong> An <code>if / elif / else</code> statement
-            checks the closest range first: under 5&nbsp;cm turns on all three LEDs, under 10&nbsp;cm turns on
-            yellow and green, and anything farther shows only green.</p>
-<pre><code>if distance &lt; 5:
-    redled.on(); yellowled.on(); greenled.on()
-elif distance &lt; 10:
-    redled.off(); yellowled.on(); greenled.on()
-else:
-    redled.off(); yellowled.off(); greenled.on()</code></pre>
-          </div>
-        </li>
-        <li>
-          <span class="step-num">[ 04 ]</span>
-          <div>
-            <p><strong>Beep the alarm.</strong> In the closest range, the buzzer turns on for 0.1&nbsp;seconds and
-            then off. Because the loop also pauses 0.1&nbsp;seconds each time, this makes a repeating beep
-            instead of one constant tone.</p>
-<pre><code>buzzer.on()
-sleep(0.1)
-buzzer.off()</code></pre>
-          </div>
-        </li>
-      </ol>
 
       <p class="links">
         <a href="assets/code/pico3-distance-combo.py">[ Full code .py ]</a>
