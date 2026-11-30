@@ -5,134 +5,204 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ryan Suprijanto | Engineering Portfolio</title>
   <meta name="description" content="Engineering portfolio of Ryan Suprijanto, engineering student at Northeastern University.">
+  <meta name="theme-color" content="#0a0a0a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=4">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css?v=5">
+  <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 
-<header class="site-header">
-  <div class="wrap">
-    <a class="brand" href="#top">Ryan Suprijanto</a>
-    <nav class="nav">
-      <a href="#pico-0">Pico 0</a>
-      <a href="#pico-1">Pico 1</a>
-      <a href="#pico-2">Pico 2</a>
-      <a href="#pico-3">Pico 3</a>
-    </nav>
-  </div>
+<header class="topbar">
+  <nav>
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="https://github.com/rsuprijanto11">GitHub</a>
+  </nav>
 </header>
 
-<main class="wrap" id="top">
+<!-- ===================== HERO ===================== -->
+<section class="hero" id="top">
+  <svg class="hero-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <line x1="0" y1="70" x2="100" y2="0" />
+    <line x1="50" y1="28" x2="100" y2="70" />
+    <line x1="50" y1="0" x2="50" y2="100" />
+  </svg>
+  <h1>Ryan<br>Suprijanto</h1>
+  <p class="hero-tag">[ Engineering Student ]</p>
+</section>
 
-  <div class="intro">
-    <h1>Ryan Suprijanto</h1>
-    <p>Engineering student at Northeastern University. Former intern at Braskem.</p>
-  </div>
+<main>
 
-  <!-- PICO 0 -->
-  <section class="pico" id="pico-0">
-    <h2><span class="badge">Pico 0</span></h2>
-    <p class="muted">Coming soon</p>
+  <!-- ===================== ABOUT ===================== -->
+  <section class="frame about reveal" id="about">
+    <p class="label">[ About ]</p>
+    <p class="about-text">Engineering student at Northeastern University. Former intern at Braskem.</p>
   </section>
 
-  <!-- PICO 1 -->
-  <section class="pico" id="pico-1">
-    <h2><span class="badge">Pico 1</span></h2>
-    <div class="video">
-      <iframe src="https://www.youtube-nocookie.com/embed/CPp25jTuT8Q" title="Pico 1 challenge video"
-        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+  <!-- ===================== PROJECTS (staircase) ===================== -->
+  <section class="block" id="projects">
+    <div class="frame stairs-wrap reveal">
+      <div class="stairs-head">
+        <p class="label">[ Projects ]</p>
+        <h2 class="headline">Raspberry Pi Pico projects, in order.</h2>
+      </div>
+      <ol class="stairs">
+        <li class="step">
+          <span class="step-num">[ Pico 0 ]</span>
+          <span class="step-title">Coming soon</span>
+          <span class="step-meta">[ in progress ]</span>
+        </li>
+        <li class="step">
+          <a href="#pico-1">
+            <span class="step-num">[ Pico 1 ]</span>
+            <span class="step-title">Challenge</span>
+            <span class="step-meta">[ video ]</span>
+          </a>
+        </li>
+        <li class="step">
+          <span class="step-num">[ Pico 2 ]</span>
+          <span class="step-title">Coming soon</span>
+          <span class="step-meta">[ in progress ]</span>
+        </li>
+        <li class="step">
+          <a href="#pico-3">
+            <span class="step-num">[ Pico 3 ]</span>
+            <span class="step-title">Ultrasonic Proximity Alarm</span>
+            <span class="step-meta">[ video · wiring · code ]</span>
+          </a>
+        </li>
+      </ol>
     </div>
   </section>
 
-  <!-- PICO 2 -->
-  <section class="pico" id="pico-2">
-    <h2><span class="badge">Pico 2</span></h2>
-    <p class="muted">Coming soon</p>
+  <!-- ===================== PICO 1 ===================== -->
+  <section class="block" id="pico-1">
+    <div class="frame project reveal">
+      <p class="label">[ Pico 1 ]</p>
+      <h2 class="headline">Challenge</h2>
+      <div class="video video-yt">
+        <iframe src="https://www.youtube-nocookie.com/embed/CPp25jTuT8Q" title="Pico 1 challenge video"
+          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+      </div>
+    </div>
   </section>
 
-  <!-- PICO 3 -->
-  <section class="pico" id="pico-3">
-    <h2><span class="badge">Pico 3</span> Ultrasonic Proximity Alarm</h2>
+  <!-- ===================== PICO 3 ===================== -->
+  <section class="block" id="pico-3">
+    <div class="frame project reveal">
+      <p class="label">[ Pico 3 ]</p>
+      <h2 class="headline">Ultrasonic Proximity Alarm</h2>
 
-    <div class="project">
-      <video class="video" controls playsinline preload="metadata" poster="assets/img/pico3/demo-poster.jpg">
-        <source src="assets/img/pico3/demo.mp4" type="video/mp4">
-      </video>
-      <dl class="facts">
-        <dt>What it does</dt>
-        <dd>LEDs light up green, then yellow, then red as an object gets closer to an ultrasonic sensor. Under 5&nbsp;cm, a buzzer beeps. Builds on my Task 2 distance-sensor challenge.</dd>
-        <dt>Components</dt>
-        <dd>Raspberry Pi Pico, HC-SR04 ultrasonic sensor, 3 LEDs, 3 × 220&nbsp;Ω resistors, buzzer</dd>
-        <dt>Real-world uses</dt>
-        <dd>Parking sensors, robot obstacle warnings, machinery safety alerts, doorway alarms</dd>
-      </dl>
-    </div>
+      <div class="split">
+        <video class="video" controls playsinline preload="metadata" poster="assets/img/pico3/demo-poster.jpg">
+          <source src="assets/img/pico3/demo.mp4" type="video/mp4">
+        </video>
+        <dl class="facts">
+          <dt>[ What it does ]</dt>
+          <dd>LEDs light up green, then yellow, then red as an object gets closer to an ultrasonic sensor. Under 5&nbsp;cm, a buzzer beeps. Builds on my Task 2 distance-sensor challenge.</dd>
+          <dt>[ Components ]</dt>
+          <dd>Raspberry Pi Pico, HC-SR04 ultrasonic sensor, 3 LEDs, 3 × 220&nbsp;Ω resistors, buzzer</dd>
+          <dt>[ Real-world uses ]</dt>
+          <dd>Parking sensors, robot obstacle warnings, machinery safety alerts, doorway alarms</dd>
+        </dl>
+      </div>
 
-    <div class="pair">
-      <figure>
-        <img src="assets/img/pico3/wokwi-diagram.png" alt="Wokwi wiring diagram: HC-SR04 sensor to VBUS, GND, GP2 and GP3; buzzer to GP13; green, yellow and red LEDs through 220 ohm resistors to GP14, GP15 and GP16" loading="lazy">
-        <figcaption>Wiring diagram (Wokwi)</figcaption>
-      </figure>
-      <figure>
-        <img src="assets/img/pico3/build.jpg" alt="The circuit built on a breadboard" loading="lazy">
-        <figcaption>The real build</figcaption>
-      </figure>
-    </div>
+      <div class="pair">
+        <figure>
+          <img src="assets/img/pico3/wokwi-diagram.png" alt="Wokwi wiring diagram: HC-SR04 sensor to VBUS, GND, GP2 and GP3; buzzer to GP13; green, yellow and red LEDs through 220 ohm resistors to GP14, GP15 and GP16" loading="lazy">
+          <figcaption>[ Wiring diagram · Wokwi ]</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/img/pico3/build.jpg" alt="The circuit built on a breadboard" loading="lazy">
+          <figcaption>[ The real build ]</figcaption>
+        </figure>
+      </div>
 
-    <h3>How the code works</h3>
-    <ol class="steps">
-      <li>
-        <strong>Set up the parts.</strong> Tell the Pico which pin each part is connected to.
+      <h3 class="sub">How the code works</h3>
+      <ol class="code-steps">
+        <li>
+          <span class="step-num">[ 01 ]</span>
+          <div>
+            <p><strong>Set up the parts.</strong> Tell the Pico which pin each part is connected to.</p>
 <pre><code>ds = DistanceSensor(echo=2, trigger=3)
 redled = LED(16)
 yellowled = LED(15)
 greenled = LED(14)
 buzzer = Buzzer(13)</code></pre>
-      </li>
-      <li>
-        <strong>Measure the distance, over and over.</strong> A <code>while True</code> loop runs forever.
-        The sensor reports distance in meters, so it's multiplied by 100 to get centimeters.
-        If no echo comes back, the reading is skipped.
+          </div>
+        </li>
+        <li>
+          <span class="step-num">[ 02 ]</span>
+          <div>
+            <p><strong>Measure the distance, over and over.</strong> A <code>while True</code> loop runs forever.
+            The sensor reports distance in meters, so it's multiplied by 100 to get centimeters.
+            If no echo comes back, the reading is skipped.</p>
 <pre><code>reading = ds.distance
 if reading is None:
     continue
 distance = reading * 100</code></pre>
-      </li>
-      <li>
-        <strong>Pick the LEDs based on distance.</strong> An <code>if / elif / else</code> statement
-        checks the closest range first: under 5&nbsp;cm turns on all three LEDs, under 10&nbsp;cm turns on
-        yellow and green, and anything farther shows only green.
+          </div>
+        </li>
+        <li>
+          <span class="step-num">[ 03 ]</span>
+          <div>
+            <p><strong>Pick the LEDs based on distance.</strong> An <code>if / elif / else</code> statement
+            checks the closest range first: under 5&nbsp;cm turns on all three LEDs, under 10&nbsp;cm turns on
+            yellow and green, and anything farther shows only green.</p>
 <pre><code>if distance &lt; 5:
     redled.on(); yellowled.on(); greenled.on()
 elif distance &lt; 10:
     redled.off(); yellowled.on(); greenled.on()
 else:
     redled.off(); yellowled.off(); greenled.on()</code></pre>
-      </li>
-      <li>
-        <strong>Beep the alarm.</strong> In the closest range, the buzzer turns on for 0.1&nbsp;seconds and
-        then off. Because the loop also pauses 0.1&nbsp;seconds each time, this makes a repeating beep
-        instead of one constant tone.
+          </div>
+        </li>
+        <li>
+          <span class="step-num">[ 04 ]</span>
+          <div>
+            <p><strong>Beep the alarm.</strong> In the closest range, the buzzer turns on for 0.1&nbsp;seconds and
+            then off. Because the loop also pauses 0.1&nbsp;seconds each time, this makes a repeating beep
+            instead of one constant tone.</p>
 <pre><code>buzzer.on()
 sleep(0.1)
 buzzer.off()</code></pre>
-      </li>
-    </ol>
+          </div>
+        </li>
+      </ol>
 
-    <p class="links">
-      <a href="assets/code/pico3-distance-combo.py">Full code (.py)</a>
-      <a href="assets/code/pico3-wokwi-diagram.json">Wokwi diagram.json</a>
-    </p>
+      <p class="links">
+        <a href="assets/code/pico3-distance-combo.py">[ Full code .py ]</a>
+        <a href="assets/code/pico3-wokwi-diagram.json">[ Wokwi diagram.json ]</a>
+      </p>
+    </div>
   </section>
 
 </main>
 
-<footer class="site-footer">
-  <div class="wrap">© 2026 Ryan Suprijanto · <a href="https://github.com/rsuprijanto11">GitHub</a></div>
+<footer class="footer">
+  <div class="footer-name">Ryan Suprijanto</div>
+  <div class="footer-row">
+    <span>© 2026 Ryan Suprijanto</span>
+    <a href="https://github.com/rsuprijanto11">[ GitHub ]</a>
+  </div>
 </footer>
 
+<script>
+  // Fade sections in as they scroll into view
+  (function () {
+    var els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      els.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.08 });
+    els.forEach(function (el) { io.observe(el); });
+  })();
+</script>
 </body>
 </html>
