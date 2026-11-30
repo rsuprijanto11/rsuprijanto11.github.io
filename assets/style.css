@@ -66,6 +66,15 @@ div.video { max-width: 640px; }
 .pair img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
 .pair figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
 
+.pico h3 { font-size: 19px; margin: 32px 0 12px; }
+.steps { margin: 0; padding-left: 22px; max-width: 720px; }
+.steps li { margin-bottom: 20px; padding-left: 4px; }
+.steps li::marker { color: var(--accent); font-weight: 700; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+pre { margin: 10px 0 0; padding: 12px 14px; overflow-x: auto; border-radius: 8px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--text) 5%, var(--bg)); line-height: 1.5; }
+pre code { font-size: 14px; }
+
 .links { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 18px !important; font-size: 15px; }
 
 @media (max-width: 700px) {
