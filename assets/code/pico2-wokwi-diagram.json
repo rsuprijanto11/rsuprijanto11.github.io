@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "author": "Ryan Suprijanto",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "id": "pico",
+      "type": "wokwi-pi-pico",
+      "top": 0,
+      "left": 60,
+      "attrs": {
+        "env": "micropython-20260406-v1.28.0"
+      }
+    },
+    {
+      "id": "pot",
+      "type": "wokwi-potentiometer",
+      "top": -70,
+      "left": 170,
+      "attrs": {
+        "value": "700"
+      }
+    },
+    {
+      "id": "led_red",
+      "type": "wokwi-led",
+      "top": 40,
+      "left": -140,
+      "rotate": 270,
+      "attrs": {
+        "color": "red"
+      }
+    },
+    {
+      "id": "led_yellow",
+      "type": "wokwi-led",
+      "top": 80,
+      "left": -140,
+      "rotate": 270,
+      "attrs": {
+        "color": "yellow"
+      }
+    },
+    {
+      "id": "led_green",
+      "type": "wokwi-led",
+      "top": 120,
+      "left": -140,
+      "rotate": 270,
+      "attrs": {
+        "color": "green"
+      }
+    },
+    {
+      "id": "r_red",
+      "type": "wokwi-resistor",
+      "top": 54.35,
+      "left": -90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "id": "r_yellow",
+      "type": "wokwi-resistor",
+      "top": 94.35,
+      "left": -90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "id": "r_green",
+      "type": "wokwi-resistor",
+      "top": 134.35,
+      "left": -90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "id": "buzzer",
+      "type": "wokwi-buzzer",
+      "top": 200,
+      "left": -90,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [
+      "pot:GND",
+      "pico:GND.8",
+      "black",
+      [
+        "v33.45"
+      ]
+    ],
+    [
+      "pot:SIG",
+      "pico:GP26",
+      "blue",
+      [
+        "v100.65"
+      ]
+    ],
+    [
+      "pot:VCC",
+      "pico:3V3",
+      "red",
+      [
+        "v52.65"
+      ]
+    ],
+    [
+      "led_red:A",
+      "r_red:1",
+      "red",
+      []
+    ],
+    [
+      "led_yellow:A",
+      "r_yellow:1",
+      "gold",
+      []
+    ],
+    [
+      "led_green:A",
+      "r_green:1",
+      "green",
+      []
+    ],
+    [
+      "r_red:2",
+      "pico:GP11",
+      "red",
+      [
+        "h71.2",
+        "v87.15"
+      ]
+    ],
+    [
+      "r_yellow:2",
+      "pico:GP12",
+      "gold",
+      [
+        "h61.2",
+        "v56.75"
+      ]
+    ],
+    [
+      "r_green:2",
+      "pico:GP13",
+      "green",
+      [
+        "h51.2",
+        "v26.35"
+      ]
+    ],
+    [
+      "led_red:C",
+      "pico:GND.4",
+      "black",
+      [
+        "v8",
+        "h-55",
+        "v97.95"
+      ]
+    ],
+    [
+      "led_yellow:C",
+      "pico:GND.4",
+      "black",
+      [
+        "v8",
+        "h-55",
+        "v57.95"
+      ]
+    ],
+    [
+      "led_green:C",
+      "pico:GND.4",
+      "black",
+      [
+        "v8",
+        "h-55",
+        "v17.95"
+      ]
+    ],
+    [
+      "buzzer:2",
+      "pico:GP15",
+      "purple",
+      [
+        "v10",
+        "h103",
+        "v-98.85"
+      ]
+    ],
+    [
+      "buzzer:1",
+      "pico:GND.5",
+      "black",
+      [
+        "v30",
+        "h215",
+        "v-138.05"
+      ]
+    ]
+  ],
+  "dependencies": {}
+}

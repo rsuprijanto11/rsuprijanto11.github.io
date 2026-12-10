@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=6">
+  <link rel="stylesheet" href="assets/style.css?v=7">
   <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -62,9 +62,11 @@
           </a>
         </li>
         <li class="step">
-          <span class="step-num">[ Pico 2 ]</span>
-          <span class="step-title">Coming soon</span>
-          <span class="step-meta">[ in progress ]</span>
+          <a href="#pico-2">
+            <span class="step-num">[ Pico 2 ]</span>
+            <span class="step-title">Volume Knob with LED Meter</span>
+            <span class="step-meta">[ video · wiring · code ]</span>
+          </a>
         </li>
         <li class="step">
           <a href="#pico-3">
@@ -87,6 +89,36 @@
           allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
       </div>
+    </div>
+  </section>
+
+  <!-- ===================== PICO 2 ===================== -->
+  <section class="block" id="pico-2">
+    <div class="frame project reveal">
+      <p class="label">[ Pico 2 ]</p>
+      <h2 class="headline">Volume Knob with LED Meter</h2>
+
+      <div class="split">
+        <video class="video" controls playsinline preload="metadata" poster="assets/img/pico2/demo-poster.jpg">
+          <source src="assets/img/pico2/demo.mp4" type="video/mp4">
+        </video>
+        <dl class="facts">
+          <dt>[ Components ]</dt>
+          <dd>Raspberry Pi Pico, potentiometer, 3 LEDs, 3 × 220&nbsp;Ω resistors, passive buzzer</dd>
+        </dl>
+      </div>
+
+      <div class="pair single">
+        <figure>
+          <img src="assets/img/pico2/wokwi-diagram.png" alt="Wokwi wiring diagram: potentiometer to 3V3, GND and GP26; red, yellow and green LEDs through 220 ohm resistors to GP11, GP12 and GP13; buzzer to GP15" loading="lazy">
+          <figcaption>[ Wiring diagram · Wokwi ]</figcaption>
+        </figure>
+      </div>
+
+      <p class="links">
+        <a href="assets/code/pico2-volume-knob.py">[ Full code .py ]</a>
+        <a href="assets/code/pico2-wokwi-diagram.json">[ Wokwi diagram.json ]</a>
+      </p>
     </div>
   </section>
 
