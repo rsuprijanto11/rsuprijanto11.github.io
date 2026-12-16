@@ -9,15 +9,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=7">
+  <link rel="stylesheet" href="assets/style.css?v=9">
   <script>document.documentElement.classList.add('js')</script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 </head>
 <body>
 
 <header class="topbar">
   <nav>
     <a href="#about">About</a>
-    <a href="#projects">Projects</a>
+    <a href="#team-project">Team Project</a>
+    <a href="#projects">Pico Projects</a>
     <a href="https://github.com/rsuprijanto11">GitHub</a>
   </nav>
 </header>
@@ -39,6 +41,60 @@
   <section class="frame about reveal" id="about">
     <p class="label">[ About ]</p>
     <p class="about-text">Engineering student at Northeastern University. Former intern at Braskem.</p>
+  </section>
+
+  <!-- ===================== TEAM PROJECT ===================== -->
+  <section class="block" id="team-project">
+    <div class="frame project reveal">
+      <p class="label">[ Team Project · Cornerstones of Engineering 1 ]</p>
+      <h2 class="headline">Gym Machine Timer</h2>
+      <p class="byline">Ryan Suprijanto &amp; Sean Hunt · Northeastern University · Fall 2026</p>
+
+      <div class="split">
+        <video class="video" controls playsinline preload="metadata" poster="assets/img/team/demo-poster.jpg">
+          <source src="assets/img/team/demo.mp4" type="video/mp4">
+        </video>
+        <dl class="facts">
+          <dt>[ Problem ]</dt>
+          <dd>People waiting for machines at the gym, especially those short on time, can't tell when a machine will open up. That leads to wasted time and skipped exercises.</dd>
+          <dt>[ What it does ]</dt>
+          <dd>A timer that sits on a gym machine. The user sets their sets, set time and rest time with a knob and buttons. The screen counts down so others can see when the machine will be free, and a buzzer sounds when time is up.</dd>
+          <dt>[ Components ]</dt>
+          <dd>Raspberry Pi Pico, 20×4 I2C LCD, potentiometer, 3 buttons, buzzer, laser-cut 3&nbsp;mm wood enclosure</dd>
+          <dt>[ My role ]</dt>
+          <dd>Wrote the countdown logic using <code>ticks_ms()</code> so the buttons stay responsive, and wired the potentiometer with averaged readings for a steady set count.</dd>
+        </dl>
+      </div>
+
+      <p class="label sub-label">[ Process ]</p>
+      <ol class="process">
+        <li><img src="assets/img/team/01-sketch.jpg" alt="Hand sketch of the device mounted on a machine" loading="lazy"><span>[ 01 ] Sketch</span></li>
+        <li><img class="contain light" src="assets/img/team/02-flowchart.jpg" alt="Flowchart of using the timer" loading="lazy"><span>[ 02 ] Flowchart</span></li>
+        <li><img src="assets/img/team/03-cardboard.jpg" alt="Cardboard mock-up with LCD and knob positions" loading="lazy"><span>[ 03 ] Cardboard mock-up</span></li>
+        <li><img class="contain" src="assets/img/team/04-wokwi.jpg" alt="Wokwi circuit with Pico, potentiometer, buzzer and LCD" loading="lazy"><span>[ 04 ] Wokwi circuit</span></li>
+        <li><img src="assets/img/team/05-final.jpg" alt="Final laser-cut wooden enclosure with LCD and buttons" loading="lazy"><span>[ 05 ] Final build</span></li>
+      </ol>
+
+      <div class="pair">
+        <figure>
+          <model-viewer class="model" src="assets/models/enclosure-v1.glb" alt="3D model of the first laser-cut enclosure"
+            camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="18deg" interaction-prompt="none"
+            camera-orbit="-35deg 65deg auto" exposure="0.9" shadow-intensity="0.8" environment-image="neutral" loading="lazy"></model-viewer>
+          <figcaption>[ Enclosure v1 · 3D model from our laser-cut file · drag to rotate ]</figcaption>
+        </figure>
+        <figure>
+          <video class="video" controls playsinline preload="metadata" poster="assets/img/team/team-demo-poster.jpg">
+            <source src="assets/img/team/team-demo.mp4" type="video/mp4">
+          </video>
+          <figcaption>[ Team demo ]</figcaption>
+        </figure>
+      </div>
+
+      <p class="links">
+        <a href="assets/models/enclosure-v1.step" download>[ 3D model .step · Fusion 360 ]</a>
+        <a href="assets/models/enclosure-v1.stl" download>[ 3D model .stl ]</a>
+      </p>
+    </div>
   </section>
 
   <!-- ===================== PROJECTS (staircase) ===================== -->
