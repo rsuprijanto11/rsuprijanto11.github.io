@@ -2,7 +2,7 @@
 
 Live site: https://rsuprijanto11.github.io
 
-A single page (`index.html`) with one section per Raspberry Pi Pico project, Pico 0 through Pico 3.
+A single page (`index.html`) with one section per Raspberry Pi Pico project, Pico 1 through Pico 3.
 Plain HTML and CSS, with no build step.
 
 - `index.html`: the whole site. Each project is a `<section class="pico">` block.
