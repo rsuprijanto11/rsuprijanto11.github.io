@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=9">
+  <link rel="stylesheet" href="assets/style.css?v=10">
   <script>document.documentElement.classList.add('js')</script>
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 </head>
@@ -71,9 +71,15 @@
         <li><img src="assets/img/team/01-sketch.jpg" alt="Hand sketch of the device mounted on a machine" loading="lazy"><span>[ 01 ] Sketch</span></li>
         <li><img class="contain light" src="assets/img/team/02-flowchart.jpg" alt="Flowchart of using the timer" loading="lazy"><span>[ 02 ] Flowchart</span></li>
         <li><img src="assets/img/team/03-cardboard.jpg" alt="Cardboard mock-up with LCD and knob positions" loading="lazy"><span>[ 03 ] Cardboard mock-up</span></li>
-        <li><img class="contain" src="assets/img/team/04-wokwi.jpg" alt="Wokwi circuit with Pico, potentiometer, buzzer and LCD" loading="lazy"><span>[ 04 ] Wokwi circuit</span></li>
-        <li><img src="assets/img/team/05-final.jpg" alt="Final laser-cut wooden enclosure with LCD and buttons" loading="lazy"><span>[ 05 ] Final build</span></li>
+        <li><img class="contain" src="assets/img/team/04-wokwi.jpg" alt="First Wokwi draft with Pico, potentiometer, buzzer and LCD" loading="lazy"><span>[ 04 ] Wokwi draft</span></li>
+        <li><img src="assets/img/team/05-breadboard.jpg" alt="Working breadboard prototype: Pico, 20x4 LCD showing total, sets, set time and rest time, potentiometer and buzzer, next to the enclosure" loading="lazy"><span>[ 05 ] Working prototype</span></li>
+        <li><img src="assets/img/team/05-final.jpg" alt="Final laser-cut wooden enclosure with LCD and buttons" loading="lazy"><span>[ 06 ] Final build</span></li>
       </ol>
+
+      <figure class="wide">
+        <img src="assets/img/team/wokwi-circuit.png" alt="Wokwi circuit: 20x4 I2C LCD on GP20 (SDA) and GP21 (SCL) powered from VBUS; potentiometer on GP26 and 3V3; MODE, START and CHECK buttons on GP10, GP11 and GP12; buzzer on GP16" loading="lazy">
+        <figcaption>[ Full circuit · rebuilt and running in Wokwi ]</figcaption>
+      </figure>
 
       <div class="pair">
         <figure>
@@ -93,6 +99,7 @@
       <p class="links">
         <a href="assets/models/enclosure-v1.step" download>[ 3D model .step · Fusion 360 ]</a>
         <a href="assets/models/enclosure-v1.stl" download>[ 3D model .stl ]</a>
+        <a href="assets/code/team-wokwi-diagram.json">[ Wokwi diagram.json ]</a>
       </p>
     </div>
   </section>

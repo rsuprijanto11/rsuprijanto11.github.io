@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "author": "Ryan Suprijanto",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "id": "pico",
+      "type": "wokwi-pi-pico",
+      "top": 0,
+      "left": 0,
+      "attrs": {
+        "env": "micropython-20260406-v1.28.0"
+      }
+    },
+    {
+      "id": "lcd",
+      "type": "wokwi-lcd2004",
+      "top": -40,
+      "left": 230,
+      "attrs": {
+        "pins": "i2c"
+      }
+    },
+    {
+      "id": "pot",
+      "type": "wokwi-potentiometer",
+      "top": 30,
+      "left": 125,
+      "rotate": 90,
+      "attrs": {
+        "value": "500"
+      }
+    },
+    {
+      "id": "btn_mode",
+      "type": "wokwi-pushbutton",
+      "top": 90,
+      "left": -110,
+      "attrs": {
+        "color": "blue",
+        "label": "MODE"
+      }
+    },
+    {
+      "id": "btn_start",
+      "type": "wokwi-pushbutton",
+      "top": 150,
+      "left": -110,
+      "attrs": {
+        "color": "green",
+        "label": "START"
+      }
+    },
+    {
+      "id": "btn_check",
+      "type": "wokwi-pushbutton",
+      "top": 210,
+      "left": -110,
+      "attrs": {
+        "color": "yellow",
+        "label": "CHECK"
+      }
+    },
+    {
+      "id": "bz",
+      "type": "wokwi-buzzer",
+      "top": 165,
+      "left": 120,
+      "attrs": {
+        "volume": "0.1"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "pico:GND.8",
+      "lcd:GND",
+      "black",
+      [
+        "h48",
+        "v-39.95"
+      ]
+    ],
+    [
+      "pico:VBUS",
+      "lcd:VCC",
+      "red",
+      [
+        "h60",
+        "v-11.25"
+      ]
+    ],
+    [
+      "pico:GP20",
+      "lcd:SDA",
+      "blue",
+      [
+        "h133",
+        "v-136.15"
+      ]
+    ],
+    [
+      "pico:GP21",
+      "lcd:SCL",
+      "gold",
+      [
+        "h143",
+        "v-117.05"
+      ]
+    ],
+    [
+      "pot:GND",
+      "pico:GND.8",
+      "black",
+      [
+        "h-21.8",
+        "v-27.05"
+      ]
+    ],
+    [
+      "pot:SIG",
+      "pico:GP26",
+      "green",
+      [
+        "h-31.8",
+        "v30.15"
+      ]
+    ],
+    [
+      "pot:VCC",
+      "pico:3V3",
+      "red",
+      [
+        "h-46.8",
+        "v-27.85"
+      ]
+    ],
+    [
+      "btn_mode:1.r",
+      "pico:GP10",
+      "blue",
+      [
+        "h10.33",
+        "v38.88"
+      ]
+    ],
+    [
+      "btn_start:1.r",
+      "pico:GP11",
+      "green",
+      [
+        "h25.33",
+        "v-11.52"
+      ]
+    ],
+    [
+      "btn_check:1.r",
+      "pico:GP12",
+      "gold",
+      [
+        "h40.33",
+        "v-61.92"
+      ]
+    ],
+    [
+      "btn_mode:2.l",
+      "btn_start:2.l",
+      "black",
+      [
+        "h-10",
+        "v60"
+      ]
+    ],
+    [
+      "btn_start:2.l",
+      "btn_check:2.l",
+      "black",
+      [
+        "h-10",
+        "v60"
+      ]
+    ],
+    [
+      "btn_check:2.l",
+      "pico:GND.4",
+      "black",
+      [
+        "h-10",
+        "v53.67",
+        "h110",
+        "v-109.05"
+      ]
+    ],
+    [
+      "bz:1",
+      "pico:GND.5",
+      "black",
+      [
+        "v10",
+        "h-43",
+        "v-55.05"
+      ]
+    ],
+    [
+      "bz:2",
+      "pico:GP16",
+      "purple",
+      [
+        "v20",
+        "h-59.7",
+        "v-45.85"
+      ]
+    ]
+  ],
+  "dependencies": {}
+}
