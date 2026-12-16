@@ -5,48 +5,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ryan Suprijanto | Engineering Portfolio</title>
   <meta name="description" content="Engineering portfolio of Ryan Suprijanto, engineering student at Northeastern University.">
-  <meta name="theme-color" content="#0a0a0a">
+  <meta name="theme-color" content="#000000">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=11">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css?v=12">
   <script>document.documentElement.classList.add('js')</script>
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 </head>
 <body>
 
-<header class="topbar">
+<header class="topbar on-dark" id="topbar">
+  <a class="logo" href="#top">RYAN<span class="logo-dash"></span>SUPRIJANTO</a>
   <nav>
     <a href="#about">About</a>
+    <a href="#projects">Projects</a>
     <a href="#team-project">Team Project</a>
-    <a href="#projects">Pico Projects</a>
     <a href="https://github.com/rsuprijanto11">GitHub</a>
   </nav>
 </header>
 
 <!-- ===================== HERO ===================== -->
 <section class="hero" id="top">
-  <svg class="hero-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-    <line x1="0" y1="70" x2="100" y2="0" />
-    <line x1="50" y1="28" x2="100" y2="70" />
-    <line x1="50" y1="0" x2="50" y2="100" />
-  </svg>
-  <h1>Ryan<br>Suprijanto</h1>
-  <p class="hero-tag">[ Engineering Student ]</p>
+  <h1>Ryan <span class="nowrap">Suprijanto<span class="bar" aria-hidden="true"></span></span></h1>
+  <p class="hero-sub">Engineering student at <span class="red">Northeastern University.</span></p>
 </section>
 
 <main>
 
   <!-- ===================== ABOUT ===================== -->
-  <section class="frame about reveal" id="about">
-    <p class="label">[ About ]</p>
-    <p class="about-text">Engineering student at Northeastern University. Former intern at Braskem.</p>
+  <section class="section about reveal" id="about">
+    <p class="label">— About</p>
+    <p class="about-text">Former intern at Braskem, a petrochemical company. Below are my engineering projects, <span class="red">in order.</span></p>
+  </section>
+
+
+  <!-- ===================== PROJECTS ===================== -->
+  <section class="section projects reveal" id="projects">
+    <p class="label">— Projects</p>
+    <h2 class="big">What I've built.</h2>
+    <ol class="cards">
+      <li><a href="#team-project"><img src="assets/img/team/05-final.jpg" alt="" loading="lazy"><span class="card-num">Team Project</span><span class="card-title">Gym Machine Timer</span><span class="card-text">A countdown timer for gym machines, built with Sean Hunt.</span></a></li>
+      <li><a href="#pico-1"><img src="assets/img/pico1/thumb.jpg" alt="" loading="lazy"><span class="card-num">Pico 1</span><span class="card-title">Heat Warning Lights</span><span class="card-text">LEDs glow on one by one as the temperature rises.</span></a></li>
+      <li><a href="#pico-2"><img src="assets/img/pico2/demo-poster.jpg" alt="" loading="lazy"><span class="card-num">Pico 2</span><span class="card-title">Volume Knob with LED Meter</span><span class="card-text">A knob sets buzzer volume, with an LED volume bar.</span></a></li>
+      <li><a href="#pico-3"><img src="assets/img/pico3/demo-poster.jpg" alt="" loading="lazy"><span class="card-num">Pico 3</span><span class="card-title">Ultrasonic Proximity Alarm</span><span class="card-text">LEDs and a buzzer warn as objects get closer.</span></a></li>
+    </ol>
   </section>
 
   <!-- ===================== TEAM PROJECT ===================== -->
   <section class="block" id="team-project">
     <div class="frame project reveal">
-      <p class="label">[ Team Project · Cornerstones of Engineering 1 ]</p>
+      <p class="label">— Team Project · Cornerstones of Engineering 1</p>
       <h2 class="headline">Gym Machine Timer</h2>
       <p class="byline">Ryan Suprijanto &amp; Sean Hunt · Northeastern University · Fall 2026</p>
 
@@ -55,25 +64,25 @@
           <source src="assets/img/team/demo.mp4" type="video/mp4">
         </video>
         <dl class="facts">
-          <dt>[ Problem ]</dt>
+          <dt>Problem</dt>
           <dd>People waiting for machines at the gym, especially those short on time, can't tell when a machine will open up. That leads to wasted time and skipped exercises.</dd>
-          <dt>[ What it does ]</dt>
+          <dt>What it does</dt>
           <dd>A timer that sits on a gym machine. The user sets their sets, set time and rest time with a knob and buttons. The screen counts down so others can see when the machine will be free, and a buzzer sounds when time is up.</dd>
-          <dt>[ Components ]</dt>
+          <dt>Components</dt>
           <dd>Raspberry Pi Pico, 20×4 I2C LCD, potentiometer, 3 buttons, buzzer, laser-cut 3&nbsp;mm wood enclosure</dd>
-          <dt>[ My role ]</dt>
+          <dt>My role</dt>
           <dd>Designed and laser-cut the wood enclosure. Handled the wiring and interfacing, mainly the LCD screen and potentiometer. Wrote the countdown logic using <code>ticks_ms()</code> so the buttons stay responsive, and averaged the potentiometer readings for a steady set count.</dd>
         </dl>
       </div>
 
-      <p class="label sub-label">[ Process ]</p>
+      <p class="label sub-label">— Process</p>
       <ol class="process">
-        <li><img src="assets/img/team/01-sketch.jpg" alt="Hand sketch of the device mounted on a machine" loading="lazy"><span>[ 01 ] Sketch</span></li>
-        <li><img class="contain light" src="assets/img/team/02-flowchart.jpg" alt="Flowchart of using the timer" loading="lazy"><span>[ 02 ] Flowchart</span></li>
-        <li><img src="assets/img/team/03-cardboard.jpg" alt="Cardboard mock-up with LCD and knob positions" loading="lazy"><span>[ 03 ] Cardboard mock-up</span></li>
-        <li><a href="assets/img/team/wokwi-circuit.png"><img class="contain" src="assets/img/team/wokwi-circuit.png" alt="Full Wokwi circuit: 20x4 I2C LCD on GP20 and GP21 powered from VBUS, potentiometer on GP26, MODE, START and CHECK buttons on GP10 to GP12, buzzer on GP16" loading="lazy"></a><span>[ 04 ] Wokwi circuit</span></li>
-        <li><img src="assets/img/team/05-breadboard.jpg" alt="Working breadboard prototype: Pico, 20x4 LCD showing total, sets, set time and rest time, potentiometer and buzzer, next to the enclosure" loading="lazy"><span>[ 05 ] Working prototype</span></li>
-        <li><img src="assets/img/team/05-final.jpg" alt="Final laser-cut wooden enclosure with LCD and buttons" loading="lazy"><span>[ 06 ] Final build</span></li>
+        <li><img src="assets/img/team/01-sketch.jpg" alt="Hand sketch of the device mounted on a machine" loading="lazy"><span><b>01</b> Sketch</span></li>
+        <li><img class="contain light" src="assets/img/team/02-flowchart.jpg" alt="Flowchart of using the timer" loading="lazy"><span><b>02</b> Flowchart</span></li>
+        <li><img src="assets/img/team/03-cardboard.jpg" alt="Cardboard mock-up with LCD and knob positions" loading="lazy"><span><b>03</b> Cardboard mock-up</span></li>
+        <li><a href="assets/img/team/wokwi-circuit.png"><img class="contain" src="assets/img/team/wokwi-circuit.png" alt="Full Wokwi circuit: 20x4 I2C LCD on GP20 and GP21 powered from VBUS, potentiometer on GP26, MODE, START and CHECK buttons on GP10 to GP12, buzzer on GP16" loading="lazy"></a><span><b>04</b> Wokwi circuit</span></li>
+        <li><img src="assets/img/team/05-breadboard.jpg" alt="Working breadboard prototype: Pico, 20x4 LCD showing total, sets, set time and rest time, potentiometer and buzzer, next to the enclosure" loading="lazy"><span><b>05</b> Working prototype</span></li>
+        <li><img src="assets/img/team/05-final.jpg" alt="Final laser-cut wooden enclosure with LCD and buttons" loading="lazy"><span><b>06</b> Final build</span></li>
       </ol>
 
       <div class="pair">
@@ -81,61 +90,29 @@
           <model-viewer class="model" src="assets/models/enclosure-v1.glb" alt="3D model of the first laser-cut enclosure"
             camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="18deg" interaction-prompt="none"
             camera-orbit="-35deg 65deg auto" exposure="0.9" shadow-intensity="0.8" environment-image="neutral" loading="lazy"></model-viewer>
-          <figcaption>[ Enclosure v1 · 3D model from our laser-cut file · drag to rotate ]</figcaption>
+          <figcaption>Enclosure v1 · 3D model from our laser-cut file · drag to rotate</figcaption>
         </figure>
         <figure>
           <video class="video" controls playsinline preload="metadata" poster="assets/img/team/team-demo-poster.jpg">
             <source src="assets/img/team/team-demo.mp4" type="video/mp4">
           </video>
-          <figcaption>[ Team demo ]</figcaption>
+          <figcaption>Team demo</figcaption>
         </figure>
       </div>
 
       <p class="links">
-        <a href="assets/models/enclosure-v1.step" download>[ 3D model .step · Fusion 360 ]</a>
-        <a href="assets/models/enclosure-v1.stl" download>[ 3D model .stl ]</a>
-        <a href="assets/code/team-wokwi-diagram.json">[ Wokwi diagram.json ]</a>
+        <a href="assets/models/enclosure-v1.step" download>3D model .step · Fusion 360</a>
+        <a href="assets/models/enclosure-v1.stl" download>3D model .stl</a>
+        <a href="assets/code/team-wokwi-diagram.json">Wokwi diagram.json</a>
       </p>
     </div>
   </section>
 
-  <!-- ===================== PROJECTS (staircase) ===================== -->
-  <section class="block" id="projects">
-    <div class="frame stairs-wrap reveal">
-      <div class="stairs-head">
-        <p class="label">[ Projects ]</p>
-        <h2 class="headline">Raspberry Pi Pico projects, in order.</h2>
-      </div>
-      <ol class="stairs">
-        <li class="step">
-          <a href="#pico-1">
-            <span class="step-num">[ Pico 1 ]</span>
-            <span class="step-title">Heat Warning Lights</span>
-            <span class="step-meta">[ video · wiring · code ]</span>
-          </a>
-        </li>
-        <li class="step">
-          <a href="#pico-2">
-            <span class="step-num">[ Pico 2 ]</span>
-            <span class="step-title">Volume Knob with LED Meter</span>
-            <span class="step-meta">[ video · wiring · code ]</span>
-          </a>
-        </li>
-        <li class="step">
-          <a href="#pico-3">
-            <span class="step-num">[ Pico 3 ]</span>
-            <span class="step-title">Ultrasonic Proximity Alarm</span>
-            <span class="step-meta">[ video · wiring · code ]</span>
-          </a>
-        </li>
-      </ol>
-    </div>
-  </section>
 
   <!-- ===================== PICO 1 ===================== -->
   <section class="block" id="pico-1">
     <div class="frame project reveal">
-      <p class="label">[ Pico 1 · Challenge 5 ]</p>
+      <p class="label">— Pico 1 · Challenge 5</p>
       <h2 class="headline">Heat Warning Lights</h2>
       <p class="byline">Ryan Suprijanto · Northeastern University</p>
 
@@ -146,11 +123,11 @@
             referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
         </div>
         <dl class="facts">
-          <dt>[ What it does ]</dt>
+          <dt>What it does</dt>
           <dd>Holding the button heats things up. As the temperature rises, the green LED slowly glows on, then yellow, then red. Let go and it cools back down and the lights fade off. The thermistor measures the starting room temperature.</dd>
-          <dt>[ Components ]</dt>
+          <dt>Components</dt>
           <dd>Raspberry Pi Pico, push button, NTC thermistor, red, yellow and green LEDs, 3 × 220&nbsp;Ω resistors</dd>
-          <dt>[ Real-world uses ]</dt>
+          <dt>Real-world uses</dt>
           <dd>Overheat warning lights on stoves, kettles, car engines and 3D printers</dd>
         </dl>
       </div>
@@ -158,13 +135,13 @@
       <div class="pair single">
         <figure>
           <img src="assets/img/pico1/wokwi-diagram.png" alt="Wokwi wiring diagram: thermistor to 3V3, GND and GP26; red, yellow and green LEDs through 220 ohm resistors to GP11, GP12 and GP13; HEAT button to GP15 and GND" loading="lazy">
-          <figcaption>[ Wiring diagram · Wokwi · button held ]</figcaption>
+          <figcaption>Wiring diagram · Wokwi · button held</figcaption>
         </figure>
       </div>
 
       <p class="links">
-        <a href="assets/code/pico1-heat-warning-lights.py">[ Full code .py ]</a>
-        <a href="assets/code/pico1-wokwi-diagram.json">[ Wokwi diagram.json ]</a>
+        <a href="assets/code/pico1-heat-warning-lights.py">Full code .py</a>
+        <a href="assets/code/pico1-wokwi-diagram.json">Wokwi diagram.json</a>
       </p>
     </div>
   </section>
@@ -172,7 +149,7 @@
   <!-- ===================== PICO 2 ===================== -->
   <section class="block" id="pico-2">
     <div class="frame project reveal">
-      <p class="label">[ Pico 2 ]</p>
+      <p class="label">— Pico 2</p>
       <h2 class="headline">Volume Knob with LED Meter</h2>
       <p class="byline">Ryan Suprijanto · Northeastern University</p>
 
@@ -181,11 +158,11 @@
           <source src="assets/img/pico2/demo.mp4" type="video/mp4">
         </video>
         <dl class="facts">
-          <dt>[ What it does ]</dt>
+          <dt>What it does</dt>
           <dd>Turning a potentiometer knob controls how loud a buzzer is. Three LEDs work like a volume bar: green turns on first, then yellow, then red as the volume goes up. At the very bottom of the knob, the buzzer goes silent and all the LEDs turn off.</dd>
-          <dt>[ Components ]</dt>
+          <dt>Components</dt>
           <dd>Raspberry Pi Pico, potentiometer, 3 LEDs, 3 × 220&nbsp;Ω resistors, passive buzzer</dd>
-          <dt>[ Real-world uses ]</dt>
+          <dt>Real-world uses</dt>
           <dd>Volume knobs on speakers, radios and car stereos</dd>
         </dl>
       </div>
@@ -193,13 +170,13 @@
       <div class="pair single">
         <figure>
           <img src="assets/img/pico2/wokwi-diagram.png" alt="Wokwi wiring diagram: potentiometer to 3V3, GND and GP26; red, yellow and green LEDs through 220 ohm resistors to GP11, GP12 and GP13; buzzer to GP15" loading="lazy">
-          <figcaption>[ Wiring diagram · Wokwi ]</figcaption>
+          <figcaption>Wiring diagram · Wokwi</figcaption>
         </figure>
       </div>
 
       <p class="links">
-        <a href="assets/code/pico2-volume-knob.py">[ Full code .py ]</a>
-        <a href="assets/code/pico2-wokwi-diagram.json">[ Wokwi diagram.json ]</a>
+        <a href="assets/code/pico2-volume-knob.py">Full code .py</a>
+        <a href="assets/code/pico2-wokwi-diagram.json">Wokwi diagram.json</a>
       </p>
     </div>
   </section>
@@ -207,7 +184,7 @@
   <!-- ===================== PICO 3 ===================== -->
   <section class="block" id="pico-3">
     <div class="frame project reveal">
-      <p class="label">[ Pico 3 ]</p>
+      <p class="label">— Pico 3</p>
       <h2 class="headline">Ultrasonic Proximity Alarm</h2>
       <p class="byline">Ryan Suprijanto · Northeastern University</p>
 
@@ -216,11 +193,11 @@
           <source src="assets/img/pico3/demo.mp4" type="video/mp4">
         </video>
         <dl class="facts">
-          <dt>[ What it does ]</dt>
+          <dt>What it does</dt>
           <dd>LEDs light up green, then yellow, then red as an object gets closer to an ultrasonic sensor. Under 5&nbsp;cm, a buzzer beeps. Builds on my Task 2 distance-sensor challenge.</dd>
-          <dt>[ Components ]</dt>
+          <dt>Components</dt>
           <dd>Raspberry Pi Pico, HC-SR04 ultrasonic sensor, 3 LEDs, 3 × 220&nbsp;Ω resistors, buzzer</dd>
-          <dt>[ Real-world uses ]</dt>
+          <dt>Real-world uses</dt>
           <dd>Parking sensors, robot obstacle warnings, machinery safety alerts, doorway alarms</dd>
         </dl>
       </div>
@@ -228,17 +205,17 @@
       <div class="pair">
         <figure>
           <img src="assets/img/pico3/wokwi-diagram.png" alt="Wokwi wiring diagram: HC-SR04 sensor to VBUS, GND, GP2 and GP3; buzzer to GP13; green, yellow and red LEDs through 220 ohm resistors to GP14, GP15 and GP16" loading="lazy">
-          <figcaption>[ Wiring diagram · Wokwi ]</figcaption>
+          <figcaption>Wiring diagram · Wokwi</figcaption>
         </figure>
         <figure>
           <img src="assets/img/pico3/build.jpg" alt="The circuit built on a breadboard" loading="lazy">
-          <figcaption>[ The real build ]</figcaption>
+          <figcaption>The real build</figcaption>
         </figure>
       </div>
 
       <p class="links">
-        <a href="assets/code/pico3-distance-combo.py">[ Full code .py ]</a>
-        <a href="assets/code/pico3-wokwi-diagram.json">[ Wokwi diagram.json ]</a>
+        <a href="assets/code/pico3-distance-combo.py">Full code .py</a>
+        <a href="assets/code/pico3-wokwi-diagram.json">Wokwi diagram.json</a>
       </p>
     </div>
   </section>
@@ -249,7 +226,7 @@
   <div class="footer-name">Ryan Suprijanto</div>
   <div class="footer-row">
     <span>© 2026 Ryan Suprijanto</span>
-    <a href="https://github.com/rsuprijanto11">[ GitHub ]</a>
+    <a href="https://github.com/rsuprijanto11">GitHub</a>
   </div>
 </footer>
 
@@ -265,6 +242,13 @@
       entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
     }, { threshold: 0.08 });
     els.forEach(function (el) { io.observe(el); });
+  })();
+  // Header turns light once the black hero has scrolled away
+  (function () {
+    var bar = document.getElementById('topbar'), hero = document.getElementById('top');
+    if (!('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (e) { bar.classList.toggle('on-dark', e[0].isIntersecting); },
+      { rootMargin: '-60px 0px 0px 0px' }).observe(hero);
   })();
 </script>
 </body>
