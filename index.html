@@ -71,15 +71,10 @@
         <li><img src="assets/img/team/01-sketch.jpg" alt="Hand sketch of the device mounted on a machine" loading="lazy"><span>[ 01 ] Sketch</span></li>
         <li><img class="contain light" src="assets/img/team/02-flowchart.jpg" alt="Flowchart of using the timer" loading="lazy"><span>[ 02 ] Flowchart</span></li>
         <li><img src="assets/img/team/03-cardboard.jpg" alt="Cardboard mock-up with LCD and knob positions" loading="lazy"><span>[ 03 ] Cardboard mock-up</span></li>
-        <li><img class="contain" src="assets/img/team/04-wokwi.jpg" alt="First Wokwi draft with Pico, potentiometer, buzzer and LCD" loading="lazy"><span>[ 04 ] Wokwi draft</span></li>
+        <li><a href="assets/img/team/wokwi-circuit.png"><img class="contain" src="assets/img/team/wokwi-circuit.png" alt="Full Wokwi circuit: 20x4 I2C LCD on GP20 and GP21 powered from VBUS, potentiometer on GP26, MODE, START and CHECK buttons on GP10 to GP12, buzzer on GP16" loading="lazy"></a><span>[ 04 ] Wokwi circuit</span></li>
         <li><img src="assets/img/team/05-breadboard.jpg" alt="Working breadboard prototype: Pico, 20x4 LCD showing total, sets, set time and rest time, potentiometer and buzzer, next to the enclosure" loading="lazy"><span>[ 05 ] Working prototype</span></li>
         <li><img src="assets/img/team/05-final.jpg" alt="Final laser-cut wooden enclosure with LCD and buttons" loading="lazy"><span>[ 06 ] Final build</span></li>
       </ol>
-
-      <figure class="wide">
-        <img src="assets/img/team/wokwi-circuit.png" alt="Wokwi circuit: 20x4 I2C LCD on GP20 (SDA) and GP21 (SCL) powered from VBUS; potentiometer on GP26 and 3V3; MODE, START and CHECK buttons on GP10, GP11 and GP12; buzzer on GP16" loading="lazy">
-        <figcaption>[ Full circuit · rebuilt and running in Wokwi ]</figcaption>
-      </figure>
 
       <div class="pair">
         <figure>
@@ -120,8 +115,8 @@
         <li class="step">
           <a href="#pico-1">
             <span class="step-num">[ Pico 1 ]</span>
-            <span class="step-title">Challenge</span>
-            <span class="step-meta">[ video ]</span>
+            <span class="step-title">Heat Warning Lights</span>
+            <span class="step-meta">[ video · wiring · code ]</span>
           </a>
         </li>
         <li class="step">
@@ -145,13 +140,36 @@
   <!-- ===================== PICO 1 ===================== -->
   <section class="block" id="pico-1">
     <div class="frame project reveal">
-      <p class="label">[ Pico 1 ]</p>
-      <h2 class="headline">Challenge</h2>
-      <div class="video video-yt">
-        <iframe src="https://www.youtube-nocookie.com/embed/CPp25jTuT8Q" title="Pico 1 challenge video"
-          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+      <p class="label">[ Pico 1 · Challenge 5 ]</p>
+      <h2 class="headline">Heat Warning Lights</h2>
+
+      <div class="split">
+        <div class="video video-yt">
+          <iframe src="https://www.youtube-nocookie.com/embed/CPp25jTuT8Q" title="Pico 1 Challenge 5: Heat Warning Lights video"
+            allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <dl class="facts">
+          <dt>[ What it does ]</dt>
+          <dd>Holding the button heats things up. As the temperature rises, the green LED slowly glows on, then yellow, then red. Let go and it cools back down and the lights fade off. The thermistor measures the starting room temperature.</dd>
+          <dt>[ Components ]</dt>
+          <dd>Raspberry Pi Pico, push button, NTC thermistor, red, yellow and green LEDs, 3 × 220&nbsp;Ω resistors</dd>
+          <dt>[ Real-world uses ]</dt>
+          <dd>Overheat warning lights on stoves, kettles, car engines and 3D printers</dd>
+        </dl>
       </div>
+
+      <div class="pair single">
+        <figure>
+          <img src="assets/img/pico1/wokwi-diagram.png" alt="Wokwi wiring diagram: thermistor to 3V3, GND and GP26; red, yellow and green LEDs through 220 ohm resistors to GP11, GP12 and GP13; HEAT button to GP15 and GND" loading="lazy">
+          <figcaption>[ Wiring diagram · Wokwi · button held ]</figcaption>
+        </figure>
+      </div>
+
+      <p class="links">
+        <a href="assets/code/pico1-heat-warning-lights.py">[ Full code .py ]</a>
+        <a href="assets/code/pico1-wokwi-diagram.json">[ Wokwi diagram.json ]</a>
+      </p>
     </div>
   </section>
 
