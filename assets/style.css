@@ -86,15 +86,11 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 
 /* ---------- Sections ---------- */
 main { display: block; }
-.section, .block { padding: clamp(72px, 10vw, 140px) var(--pad); border-top: 1px solid var(--line); }
+.section { padding: clamp(72px, 10vw, 140px) var(--pad); border-top: 1px solid var(--line); }
 #about { border-top: 0; }
 #about .label, .about-text, .about-more { margin-left: 28%; }
 .about-more { margin-top: 24px; max-width: 52ch; color: var(--muted); }
 .about-text { font-size: clamp(24px, 2.6vw, 36px); line-height: 1.32; letter-spacing: -0.01em; max-width: 34ch; }
-.big, .headline {
-  margin: 0; font-weight: 600; font-size: clamp(40px, 6vw, 84px);
-  line-height: 1.04; letter-spacing: -0.02em; max-width: 16ch;
-}
 .byline { color: var(--muted); font-size: 16px; margin-top: 18px; }
 
 /* ---------- Project carousel ---------- */
@@ -159,7 +155,6 @@ main { display: block; }
 .resume-row ul li::before { content: ""; position: absolute; left: 0; top: .8em; width: 12px; height: 1.5px; background: var(--red); }
 
 /* ---------- Project pages ---------- */
-.frame, .project { display: block; }
 .split { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(28px, 4vw, 64px); align-items: start; margin-top: clamp(40px, 6vw, 72px); }
 .video { width: 100%; aspect-ratio: 16 / 9; background: #000; }
 .video-yt { position: relative; }
@@ -192,17 +187,20 @@ figcaption { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; t
 .model { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--panel); --poster-color: transparent; }
 
 /* ---------- Full write-ups ---------- */
-.story { margin-top: 32px; }
-.story summary, .story-end {
-  display: inline-flex; align-items: center; gap: 12px; padding: 10px 16px; cursor: pointer; list-style: none;
-  font: 500 15px/1.55 var(--sans); color: var(--ink); background: none; border: 1px solid var(--ink); transition: background .2s, color .2s;
-}
-.story summary::-webkit-details-marker { display: none; }
-.story summary:hover, .story-end:hover { background: var(--ink); color: var(--white); }
-.story summary::after { content: "+"; font-size: 20px; line-height: 1; color: var(--red); }
-.story[open] summary::after { content: "\2212"; }
-.s-close, .story[open] .s-open { display: none; }
-.story[open] .s-close { display: inline; }
+.block { margin: 0 var(--pad); border-top: 1px solid var(--line); }
+#homekey { border-bottom: 1px solid var(--line); margin-bottom: clamp(72px, 10vw, 140px); }
+.proj summary { display: grid; grid-template-columns: 28% 1fr 48px; align-items: baseline; padding: clamp(24px, 2.8vw, 40px) 0; cursor: pointer; list-style: none; }
+.proj summary::-webkit-details-marker { display: none; }
+.proj summary .label { margin: 0; padding-right: 20px; }
+.proj-name h2 { margin: 0; font-size: clamp(28px, 4vw, 56px); font-weight: 600; line-height: 1.08; letter-spacing: -0.02em; transition: color .2s; }
+.proj-name .byline { display: block; margin-top: 10px; }
+.proj summary:hover h2 { color: var(--red); }
+.proj summary::after { content: "+"; justify-self: end; font-size: clamp(34px, 3.4vw, 48px); font-weight: 400; line-height: 1; color: var(--red); }
+.proj[open] summary::after { content: "\2212"; }
+.proj-body { padding-bottom: clamp(56px, 7vw, 96px); }
+.proj-body .split { margin-top: clamp(8px, 1.5vw, 20px); }
+.proj-end { margin-top: 8px; padding: 10px 16px; font: 500 15px/1.55 var(--sans); color: var(--ink); background: none; border: 1px solid var(--ink); cursor: pointer; transition: background .2s, color .2s; }
+.proj-end:hover { background: var(--ink); color: var(--white); }
 .specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: clamp(32px, 4vw, 56px) 0 0; padding: 24px 0; border-top: 1px solid var(--line); }
 .specs dt { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .specs dd { margin: 6px 0 0; font-weight: 500; line-height: 1.4; }
@@ -212,21 +210,23 @@ figcaption { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; t
 .chap-body { min-width: 0; }
 .chap-body > * { margin-top: 0; }
 .chap-body > * + * { margin-top: 18px; }
-.chap-body > p, .chap-body > ul { max-width: 66ch; }
-.chap-body > ul { padding: 0; margin-bottom: 0; list-style: none; }
+.chap-body > p, .chap-body > ul, .chap-body > ol { max-width: 66ch; }
+.chap-body > ul, .chap-body > ol { padding: 0; margin-bottom: 0; list-style: none; counter-reset: step; }
 .chap-body li { position: relative; padding-left: 26px; }
 .chap-body li + li { margin-top: 12px; }
-.chap-body li::before { content: ""; position: absolute; left: 0; top: .8em; width: 12px; height: 1.5px; background: var(--red); }
+.chap-body ol li { padding-left: 34px; counter-increment: step; }
+.chap-body ul li::before { content: ""; position: absolute; left: 0; top: .8em; width: 12px; height: 1.5px; background: var(--red); }
 .chap-body b { font-weight: 600; }
+.chap-body ol li::before { content: counter(step); position: absolute; left: 0; top: .15em; font-family: var(--mono); font-size: 14px; color: var(--red); }
 blockquote { margin: 28px 0 0; max-width: 40ch; font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spacing: -0.01em; }
 blockquote cite { display: block; margin-top: 12px; font: normal 12px/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .chap-body .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
 .shots figure { margin: 0; min-width: 0; }
+.shots .video, .shots .model { aspect-ratio: 4 / 3; object-fit: contain; }
 .shots img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--panel); outline: 1px solid var(--line); outline-offset: -1px; }
 .shots img.contain { object-fit: contain; }
 .shots figcaption { font: 15px/1.5 var(--sans); letter-spacing: 0; text-transform: none; }
 .shots figcaption b { display: block; color: var(--ink); }
-.story-end { margin-top: 8px; }
 
 /* ---------- Tables ---------- */
 .shapes { width: 100%; border-collapse: collapse; }
@@ -279,6 +279,8 @@ blockquote cite { display: block; margin-top: 12px; font: normal 12px/1.5 var(--
   .topbar nav .nav-li { display: none; }
   .specs { grid-template-columns: 1fr 1fr; }
   .chap { grid-template-columns: 1fr; gap: 18px; }
+  .proj summary { grid-template-columns: 1fr 36px; row-gap: 8px; }
+  .proj summary .label { grid-column: 1 / -1; }
   .chap-body .shots { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {

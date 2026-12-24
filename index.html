@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=19">
+  <link rel="stylesheet" href="assets/style.css?v=20">
   <script>document.documentElement.classList.add('js')</script>
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 </head>
@@ -98,7 +98,7 @@
     </div>
     <dl class="skill-list">
       <div class="skill-row"><dt>Software</dt><dd><ul><li>Fusion 360 <em><a href="https://www.credly.com/badges/42f41ef5-7fd7-41d3-9596-0cf74e52b5e9/public_url">Certified User</a></em></li><li>AutoCAD</li><li>Wokwi</li></ul></dd></div>
-      <div class="skill-row"><dt>Programming</dt><dd><ul><li>Python</li><li>MicroPython</li><li>Java</li></ul></dd></div>
+      <div class="skill-row"><dt>Programming</dt><dd><ul><li>Python</li><li>MicroPython</li><li>C++</li></ul></dd></div>
       <div class="skill-row"><dt>Electronics</dt><dd><ul><li>Raspberry Pi Pico</li><li>Arduino</li><li>Breadboard wiring</li><li>Sensors</li><li>LCD screens</li></ul></dd></div>
       <div class="skill-row"><dt>Design and making</dt><dd><ul><li>Laser cutting</li><li>Enclosure design</li><li>Web design</li><li>Cardboard prototyping</li><li>Sketching</li></ul></dd></div>
       <div class="skill-row"><dt>Teamwork</dt><dd><ul><li>User interviews</li><li>Peer feedback</li></ul></dd></div>
@@ -150,18 +150,17 @@
 
   <!-- ===================== TEAM PROJECT ===================== -->
   <section class="block" id="team-project">
-    <div class="frame project reveal">
-      <p class="label">— Team Project · Cornerstones of Engineering 1</p>
-      <h2 class="headline">Gym Machine Timer</h2>
-      <p class="byline">Ryan Suprijanto &amp; Sean Hunt · Northeastern University · Fall 2026</p>
-
-      <div class="split">
+    <details class="proj">
+      <summary>
+        <span class="label">— Team Project · Cornerstones of Engineering 1</span>
+        <span class="proj-name"><h2>Gym Machine Timer</h2><span class="byline">Ryan Suprijanto &amp; Sean Hunt · Northeastern University · Fall 2026</span></span>
+      </summary>
+      <div class="proj-body">
+        <div class="split">
         <video class="video" controls playsinline preload="metadata" poster="assets/img/team/demo-poster.jpg">
           <source src="assets/img/team/demo.mp4" type="video/mp4">
         </video>
         <dl class="facts">
-          <dt>Problem</dt>
-          <dd>People waiting for machines at the gym, especially those short on time, can't tell when a machine will open up. That leads to wasted time and skipped exercises.</dd>
           <dt>What it does</dt>
           <dd>A timer that sits on a gym machine. The user sets their sets, set time and rest time with a knob and buttons. The screen counts down so others can see when the machine will be free, and a buzzer sounds when time is up.</dd>
           <dt>Components</dt>
@@ -171,58 +170,40 @@
         </dl>
       </div>
 
-      <div class="pair">
-        <figure>
-          <model-viewer class="model" src="assets/models/enclosure-v1.glb" alt="3D model of the first laser-cut enclosure"
-            camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="18deg" interaction-prompt="none"
-            camera-orbit="-35deg 65deg auto" exposure="0.9" shadow-intensity="0.8" environment-image="neutral" loading="lazy"></model-viewer>
-          <figcaption>Enclosure v1 · 3D model from our laser-cut file · drag to rotate</figcaption>
-        </figure>
-        <figure>
-          <video class="video" controls playsinline preload="metadata" poster="assets/img/team/team-demo-poster.jpg">
-            <source src="assets/img/team/team-demo.mp4" type="video/mp4">
-          </video>
-          <figcaption>Team demo</figcaption>
-        </figure>
-      </div>
-
       <p class="links">
         <a href="assets/models/enclosure-v1.step" download>3D model .step · Fusion 360</a>
         <a href="assets/models/enclosure-v1.stl" download>3D model .stl</a>
         <a href="assets/code/team-wokwi-diagram.json">Wokwi diagram.json</a>
       </p>
 
-      <details class="story">
-        <summary><span class="s-open">View full project</span><span class="s-close">Close project</span></summary>
         <dl class="specs"><div><dt>Course</dt><dd>Cornerstones of Engineering 1</dd></div><div><dt>Team</dt><dd>Ryan Suprijanto, Sean Hunt</dd></div><div><dt>Timeline</dt><dd>Oct 30 – Dec 7, 2026</dd></div><div><dt>My part</dt><dd>Enclosure, wiring, countdown code and knob</dd></div></dl>
         <div class="chap">
           <div class="chap-head"><span>01</span><h3>Problem</h3></div>
           <div class="chap-body">
-            <p>We started with a broad idea: help people manage their time in the gym at Northeastern. We had about a month, a limited set of electronics, and a laser cutter.</p>
-            <p>Then we interviewed three people who use the gym at NU Oakland.</p>
+            <p>We started with a broad idea: help people manage their time in the gym at Northeastern. Then we interviewed three people who use the gym at NU Oakland.</p>
             <ul>
               <li><b>Waits vary a lot.</b> Two of them had never waited much more than 10 minutes. The third once waited about 20 minutes for someone using two machines at once, then had to leave for class.</li>
               <li><b>People skip exercises.</b> If a machine is still taken when everything else is done, that exercise just doesn’t happen.</li>
               <li><b>Some machines are worse.</b> The lat pulldown was named as the longest wait.</li>
             </ul>
-            <p>We used an AI tool to question our first problem statement. It pointed out that “manage time” was vague, and that we were already listing solutions like an app and a queue. So we narrowed it down:</p>
+            <p>We also used an AI tool to question our first problem statement. It pointed out that “manage time” was vague, so we narrowed it down:</p>
             <blockquote>The people waiting for machines, and who have limited time at the gym, have a problem with knowing when machines are open, which can lead to wasted time and skipped exercises.<cite>Our problem statement, design notebook</cite></blockquote>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>02</span><h3>Design</h3></div>
+          <div class="chap-head"><span>02</span><h3>Goals</h3></div>
           <div class="chap-body">
-            <p>The result is one device that sits on the machine, with no app to install. The person using the machine enters their workout, and everyone else can see how long is left.</p>
-            <div class="shots">
-              <figure><a href="assets/img/team/01-sketch.jpg"><img src="assets/img/team/01-sketch.jpg" alt="Hand sketch of the device" loading="lazy"></a><figcaption><b>First sketch</b>A screen for sets and time, with green, yellow and red lights for status.</figcaption></figure>
-              <figure><a href="assets/img/team/02-flowchart.jpg"><img class=contain src="assets/img/team/02-flowchart.jpg" alt="Flowchart of using the timer" loading="lazy"></a><figcaption><b>Flowchart</b>What to do when a machine is free, and when it’s taken.</figcaption></figure>
-            </div>
+            <ul>
+              <li><b>Show availability.</b> Anyone nearby can tell if a machine is free, and how long until it is.</li>
+              <li><b>Track sets and rest.</b> The person working out sets how many sets, how long each one takes, and how long they rest.</li>
+              <li><b>Fit our limits.</b> About a month to build, a limited set of electronics, and a laser-cut box.</li>
+            </ul>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>03</span><h3>Electronics</h3></div>
+          <div class="chap-head"><span>03</span><h3>How it works</h3></div>
           <div class="chap-body">
-            <p>A Raspberry Pi Pico runs everything. You choose the number of sets, how long each set takes, and how long you rest. The total is every set plus the rests between them, so 3 sets of 1:15 with 1:15 rests comes to <b>6:15</b>.</p>
+            <p>A Raspberry Pi Pico runs everything. You enter your workout and press START, and the screen counts down. The total is every set plus the rests between them, so 3 sets of 1:15 with 1:15 rests comes to <b>6:15</b>.</p>
             <table class="shapes">
               <thead><tr><th scope="col">Control</th><th scope="col">What it does</th></tr></thead>
               <tbody>
@@ -234,58 +215,96 @@
                 <tr><th scope="row">Buzzer</th><td>Beeps when time is up</td></tr>
               </tbody>
             </table>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>04</span><h3>Use cases</h3></div>
+          <div class="chap-body">
+            <ul>
+              <li><b>You’re working out.</b> The timer keeps track of your sets and rests.</li>
+              <li><b>You’re waiting, and it’s short.</b> Check the time left, then ask to work in, or warm up until the buzzer sounds.</li>
+              <li><b>You’re waiting, and it’s long.</b> Do another exercise and come back, instead of standing around.</li>
+            </ul>
             <div class="shots">
-              <figure><a href="assets/img/team/wokwi-circuit.png"><img class=contain src="assets/img/team/wokwi-circuit.png" alt="Full Wokwi circuit of the timer" loading="lazy"></a><figcaption><b>Wokwi circuit</b>The full circuit, running in the simulator.</figcaption></figure>
-              <figure><a href="assets/img/team/05-breadboard.jpg"><img src="assets/img/team/05-breadboard.jpg" alt="Breadboard prototype next to the enclosure" loading="lazy"></a><figcaption><b>Working prototype</b>The screen, knob and buzzer on a breadboard, before going in the box.</figcaption></figure>
+              <figure><a href="assets/img/team/02-flowchart.jpg"><img class=contain src="assets/img/team/02-flowchart.jpg" alt="Flowchart of using the timer" loading="lazy"></a><figcaption><b>Flowchart</b>What to do when a machine is free, and when it’s taken.</figcaption></figure>
             </div>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>04</span><h3>Hard parts</h3></div>
+          <div class="chap-head"><span>05</span><h3>Design process</h3></div>
+          <div class="chap-body">
+            <ol>
+              <li><b>Oct 30, ideas.</b> We listed problems we could solve, including a medicine dispenser and a drinking water tester, and chose the gym.</li>
+              <li><b>Nov 3, interviews.</b> We talked to three gym-goers about how long they wait and what they do about it.</li>
+              <li><b>Nov 6 to 14, problem.</b> We rewrote our problem statement, drew the flowchart and made a parts list.</li>
+              <li><b>Nov 16 to 21, electronics.</b> Each of us tested our parts separately, then we joined the test scripts into one program.</li>
+              <li><b>Dec 4 to 7, final build.</b> The working breadboard moved into the finished wood box.</li>
+            </ol>
+            <div class="shots">
+              <figure><a href="assets/img/team/01-sketch.jpg"><img src="assets/img/team/01-sketch.jpg" alt="Hand sketch of the device" loading="lazy"></a><figcaption><b>First sketch</b>A screen for sets and time, with green, yellow and red lights for status.</figcaption></figure>
+              <figure><a href="assets/img/team/wokwi-circuit.png"><img class=contain src="assets/img/team/wokwi-circuit.png" alt="Full Wokwi circuit of the timer" loading="lazy"></a><figcaption><b>Wokwi circuit</b>The full circuit, running in the simulator.</figcaption></figure>
+            </div>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>06</span><h3>Iterations</h3></div>
+          <div class="chap-body">
+            <ol>
+              <li><b>Cardboard mock-up.</b> A quick box with the screen and knob drawn on, to plan where they go.</li>
+              <li><b>Breadboard prototype.</b> The first version that worked, with the screen, knob, buzzer and three status lights.</li>
+              <li><b>Enclosure version 1.</b> The first laser-cut design, 156 × 106 × 53&nbsp;mm, with a screen window and two round holes on one side.</li>
+              <li><b>Final box.</b> A new box with every control on the front, next to the screen.</li>
+            </ol>
+            <div class="shots">
+              <figure><a href="assets/img/team/03-cardboard.jpg"><img src="assets/img/team/03-cardboard.jpg" alt="Cardboard mock-up" loading="lazy"></a><figcaption><b>Cardboard mock-up</b>Marking where the screen and knob go.</figcaption></figure>
+              <figure><a href="assets/img/team/05-breadboard.jpg"><img src="assets/img/team/05-breadboard.jpg" alt="Breadboard prototype next to an early enclosure" loading="lazy"></a><figcaption><b>Breadboard prototype</b>The electronics working outside the box.</figcaption></figure>
+              <figure><model-viewer class="model" src="assets/models/enclosure-v1.glb" alt="3D model of the first laser-cut enclosure"
+            camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="18deg" interaction-prompt="none"
+            camera-orbit="-35deg 65deg auto" exposure="0.9" shadow-intensity="0.8" environment-image="neutral" loading="lazy"></model-viewer><figcaption><b>Enclosure version 1</b>Drag to rotate.</figcaption></figure>
+            </div>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>07</span><h3>Challenges</h3></div>
           <div class="chap-body">
             <ul>
-              <li><b>The timer froze.</b> My first version used <code>time.sleep(1)</code>, which stops the whole program. Button presses were ignored until the countdown finished. I rewrote it with <code>time.ticks_ms()</code> to check how much time has passed without stopping, and the buttons responded right away.</li>
+              <li><b>The timer froze.</b> My first version used <code>time.sleep(1)</code>, which stops the whole program, so button presses were ignored until the countdown finished. I rewrote it with <code>time.ticks_ms()</code>, which checks how much time has passed without stopping. The buttons responded right away.</li>
               <li><b>The knob jumped.</b> Near the edge between two values, the set count flickered back and forth. I averaged 10 readings and mapped the result to 1–5 sets, which gave a steady number.</li>
               <li><b>The screen was blank.</b> The backlight turned on but no text appeared. Sean scanned for the screen’s address and found 0x27, not the 0x3F in the example code. Adjusting the contrast and moving its power from 3.3 V to 5 V made the text clear.</li>
             </ul>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>05</span><h3>Enclosure</h3></div>
+          <div class="chap-head"><span>08</span><h3>Final design</h3></div>
           <div class="chap-body">
-            <p>I designed the box and laser-cut it from 3&nbsp;mm wood, with finger joints that lock the sides together. The first version, shown in the 3D model above, is 156 × 106 × 53&nbsp;mm.</p>
-            <p>The final box has openings for the screen, knob, three buttons and buzzer on the front, and each control is labeled on the wood.</p>
+            <p>The final timer is a laser-cut wood box with finger joints that lock the sides together. The screen, knob, three buttons and buzzer are all on the front, and each control is labeled on the wood.</p>
             <div class="shots">
-              <figure><a href="assets/img/team/03-cardboard.jpg"><img src="assets/img/team/03-cardboard.jpg" alt="Cardboard mock-up" loading="lazy"></a><figcaption><b>Cardboard mock-up</b>Marking where the screen and knob go.</figcaption></figure>
-              <figure><a href="assets/img/team/05-final.jpg"><img src="assets/img/team/05-final.jpg" alt="Final laser-cut enclosure" loading="lazy"></a><figcaption><b>Final build</b>The finished wood box with everything inside.</figcaption></figure>
+              <figure><a href="assets/img/team/05-final.jpg"><img src="assets/img/team/05-final.jpg" alt="Final laser-cut enclosure" loading="lazy"></a><figcaption><b>Final build</b>The finished box with everything inside.</figcaption></figure>
+              <figure><video class="video" controls playsinline preload="none" poster="assets/img/team/team-demo-poster.jpg"><source src="assets/img/team/team-demo.mp4" type="video/mp4"></video><figcaption><b>Team demo</b>Setting up a workout and starting the timer.</figcaption></figure>
             </div>
-          </div>
-        </div>
-        <div class="chap">
-          <div class="chap-head"><span>06</span><h3>What’s next</h3></div>
-          <div class="chap-body">
-            <p>The timer works, but peer feedback and our own notes point to what a next version should fix.</p>
+            <p>A next version should fix three things we wrote down along the way:</p>
             <ul>
-              <li><b>Seeing it from far away.</b> The screen’s text is small. We had red, yellow and green lights on the breadboard, but the final box relies on the screen and buzzer.</li>
+              <li><b>Seeing it from far away.</b> The screen’s text is small, and the final box doesn’t have the status lights we tested on the breadboard.</li>
               <li><b>Honest entries.</b> It depends on people entering their real number of sets.</li>
               <li><b>Mounting.</b> It needs a strap or clamp that doesn’t attach to the machine permanently.</li>
             </ul>
           </div>
         </div>
-        <button type="button" class="story-end">Close project</button>
-      </details>
-    </div>
+        <button type="button" class="proj-end">Close project</button>
+      </div>
+    </details>
   </section>
 
 
   <!-- ===================== CHEMISTRY ===================== -->
   <section class="block" id="keychains">
-    <div class="frame project reveal">
-      <p class="label">— Chemistry</p>
-      <h2 class="headline">VSEPR Shape Keychains</h2>
-      <p class="byline">Ryan Suprijanto · Northeastern University</p>
-
-      <div class="split">
+    <details class="proj">
+      <summary>
+        <span class="label">— Chemistry</span>
+        <span class="proj-name"><h2>VSEPR Shape Keychains</h2><span class="byline">Ryan Suprijanto · Northeastern University</span></span>
+      </summary>
+      <div class="proj-body">
+        <div class="split">
         <img class="shot" src="assets/img/chem/keychains.jpg" alt="Eight clear acrylic keychains on a wooden table, each with a molecule shape and its details" loading="lazy">
         <dl class="facts">
           <dt>What it does</dt>
@@ -299,21 +318,27 @@
         </dl>
       </div>
 
-
-      <details class="story">
-        <summary><span class="s-open">View full project</span><span class="s-close">Close project</span></summary>
         <dl class="specs"><div><dt>Type</dt><dd>Chemistry project</dd></div><div><dt>Material</dt><dd>Clear acrylic</dd></div><div><dt>Process</dt><dd>Laser cutter</dd></div><div><dt>Set</dt><dd>8 keychains</dd></div></dl>
         <div class="chap">
-          <div class="chap-head"><span>01</span><h3>Goal</h3></div>
+          <div class="chap-head"><span>01</span><h3>Problem</h3></div>
           <div class="chap-body">
-            <p>Molecule shapes are usually taught with a table in a textbook. I wanted that same table in a form you can hold: one shape per keychain, with its explanation next to it.</p>
-            <p>VSEPR says that pairs of electrons around an atom push each other as far apart as they can. That push decides the shape, and the shape affects how the molecule reacts.</p>
+            <p>The shape of a molecule depends on how its electron pairs push each other apart. This is called VSEPR. It’s usually taught as one big table, where every shape has its own type, angle and example, and it’s a lot to take in at once.</p>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>02</span><h3>What’s on them</h3></div>
+          <div class="chap-head"><span>02</span><h3>Goals</h3></div>
           <div class="chap-body">
-            <p>Each keychain has a drawing of the molecule, the shape’s name, its type, the bond angle, an example, its hybridization, and a short hint such as “flat triangle” or “6 equal bonds.”</p>
+            <ul>
+              <li><b>Show the differences.</b> Make it clear how each shape differs, and why.</li>
+              <li><b>Explain, not just label.</b> Put the explanation right next to the drawing.</li>
+              <li><b>Change the format.</b> Keep all the information of a table, but as keychains.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>03</span><h3>How it works</h3></div>
+          <div class="chap-body">
+            <p>Each keychain covers one shape. It has a drawing of the molecule, the shape’s name, its type, the bond angle, an example, its hybridization, and a short hint such as “flat triangle” or “6 equal bonds.”</p>
             <table class="shapes">
         <thead><tr><th scope="col">Shape</th><th scope="col">Type</th><th scope="col">Angle</th><th scope="col">Example</th></tr></thead>
         <tbody>
@@ -330,35 +355,52 @@
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>03</span><h3>Reading the set</h3></div>
+          <div class="chap-head"><span>04</span><h3>Use cases</h3></div>
           <div class="chap-body">
-            <p>Side by side, the keychains show a pattern that’s easy to miss in a table. Methane, ammonia and water all have four electron pairs, but the angle keeps shrinking:</p>
             <ul>
-              <li><b>CH₄, 109.5°.</b> Four bonds, no lone pairs.</li>
-              <li><b>NH₃, about 107°.</b> One lone pair pushes the bonds closer together.</li>
-              <li><b>H₂O, about 104.5°.</b> Two lone pairs push them closer still.</li>
+              <li><b>Studying.</b> Pull out one shape at a time, or quiz yourself by covering the name.</li>
+              <li><b>Comparing.</b> Methane, ammonia and water all have four electron pairs, but the angle shrinks from 109.5° to about 107° to about 104.5° as lone pairs replace bonds. Side by side, that’s easy to see.</li>
+              <li><b>Teaching.</b> Hand one to each person or group in a class.</li>
             </ul>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>04</span><h3>Making them</h3></div>
+          <div class="chap-head"><span>05</span><h3>Design process</h3></div>
           <div class="chap-body">
-            <p>The keychains are clear acrylic with rounded corners and a hole for a key ring. The outline, the molecule drawing and the text were all made with the laser.</p>
+            <ol>
+              <li><b>Idea.</b> I wanted the VSEPR table in a form you can hold.</li>
+              <li><b>Content.</b> The facts for the eight shapes are based on Zumdahl’s <cite>Chemistry</cite> textbook.</li>
+              <li><b>Layout.</b> Every keychain uses the same layout, with the drawing on top and the facts below, so they’re easy to compare.</li>
+              <li><b>Laser.</b> I made the set from clear acrylic on a laser cutter.</li>
+            </ol>
           </div>
         </div>
-        <button type="button" class="story-end">Close project</button>
-      </details>
-    </div>
+        <div class="chap">
+          <div class="chap-head"><span>06</span><h3>Challenges</h3></div>
+          <div class="chap-body">
+            <p>Clear acrylic looks clean, but the text is hard to read against a busy background, as the photo shows. They read best held up to something plain and dark.</p>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>07</span><h3>Final design</h3></div>
+          <div class="chap-body">
+            <p>A set of eight clear acrylic keychains with rounded corners and a hole for a key ring, going from two bonds (linear) to six (octahedral).</p>
+          </div>
+        </div>
+        <button type="button" class="proj-end">Close project</button>
+      </div>
+    </details>
   </section>
 
   <!-- ===================== PICO 1 ===================== -->
   <section class="block" id="pico-1">
-    <div class="frame project reveal">
-      <p class="label">— Pico 1 · Challenge 5</p>
-      <h2 class="headline">Heat Warning Lights</h2>
-      <p class="byline">Ryan Suprijanto · Northeastern University</p>
-
-      <div class="split">
+    <details class="proj">
+      <summary>
+        <span class="label">— Pico 1 · Challenge 5</span>
+        <span class="proj-name"><h2>Heat Warning Lights</h2><span class="byline">Ryan Suprijanto · Northeastern University</span></span>
+      </summary>
+      <div class="proj-body">
+        <div class="split">
         <div class="video video-yt">
           <iframe src="https://www.youtube-nocookie.com/embed/CPp25jTuT8Q" title="Pico 1 Challenge 5: Heat Warning Lights video"
             allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -369,16 +411,7 @@
           <dd>Holding the button heats things up. As the temperature rises, the green LED slowly glows on, then yellow, then red. Let go and it cools back down and the lights fade off. The thermistor measures the starting room temperature.</dd>
           <dt>Components</dt>
           <dd>Raspberry Pi Pico, push button, NTC thermistor, red, yellow and green LEDs, 3 × 220&nbsp;Ω resistors</dd>
-          <dt>Real-world uses</dt>
-          <dd>Overheat warning lights on stoves, kettles, car engines and 3D printers</dd>
         </dl>
-      </div>
-
-      <div class="pair single">
-        <figure>
-          <img src="assets/img/pico1/wokwi-diagram.png" alt="Wokwi wiring diagram: thermistor to 3V3, GND and GP26; red, yellow and green LEDs through 220 ohm resistors to GP11, GP12 and GP13; HEAT button to GP15 and GND" loading="lazy">
-          <figcaption>Wiring diagram · Wokwi · button held</figcaption>
-        </figure>
       </div>
 
       <p class="links">
@@ -386,29 +419,30 @@
         <a href="assets/code/pico1-wokwi-diagram.json">Wokwi diagram.json</a>
       </p>
 
-      <details class="story">
-        <summary><span class="s-open">View full project</span><span class="s-close">Close project</span></summary>
         <dl class="specs"><div><dt>Assignment</dt><dd>Pico 1, Challenge 5</dd></div><div><dt>Board</dt><dd>Raspberry Pi Pico</dd></div><div><dt>Input</dt><dd>Button, thermistor</dd></div><div><dt>Output</dt><dd>3 LEDs</dd></div></dl>
         <div class="chap">
-          <div class="chap-head"><span>01</span><h3>Goal</h3></div>
+          <div class="chap-head"><span>01</span><h3>Problem</h3></div>
           <div class="chap-body">
-            <p>The challenge was to design a project that combines at least three components from the first two Pico assignments. This one uses a button, a temperature sensor and three LEDs to show heat building up.</p>
+            <p>You can’t see heat. By the time you notice something is too hot, you may have already touched it or damaged it.</p>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>02</span><h3>How it works</h3></div>
+          <div class="chap-head"><span>02</span><h3>Goals</h3></div>
           <div class="chap-body">
             <ul>
-              <li><b>Sensing.</b> A thermistor’s resistance changes with temperature. The Pico reads that as a voltage and converts it to degrees.</li>
-              <li><b>Heating.</b> Holding the button raises the temperature value. Letting go brings it back down to room temperature.</li>
-              <li><b>Glowing.</b> The LEDs fade instead of snapping on. The Pico switches each one on and off very quickly, and the longer it’s on each time, the brighter it looks. This is called PWM.</li>
+              <li><b>Show heat building up.</b> Use light to show how hot it’s getting, not just “on” or “off.”</li>
+              <li><b>Meet the challenge.</b> Combine at least three components from the first two Pico assignments.</li>
             </ul>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>03</span><h3>Testing it</h3></div>
+          <div class="chap-head"><span>03</span><h3>How it works</h3></div>
           <div class="chap-body">
-            <p>In the Wokwi simulation the room started at 22&nbsp;°C. Holding the button took it to 37&nbsp;°C, and each LED faded in over a 5-degree step.</p>
+            <ul>
+              <li><b>Sensing.</b> A thermistor’s resistance changes with temperature. The Pico reads that as a voltage and converts it to degrees.</li>
+              <li><b>Heating.</b> Holding the button raises the temperature value. Letting go brings it back down to room temperature.</li>
+              <li><b>Glowing.</b> The Pico switches each LED on and off very quickly. The longer it’s on each time, the brighter it looks. This is called PWM.</li>
+            </ul>
             <table class="shapes">
               <thead><tr><th scope="col">Above room temperature</th><th scope="col">Lights</th></tr></thead>
               <tbody>
@@ -419,19 +453,52 @@
             </table>
           </div>
         </div>
-        <button type="button" class="story-end">Close project</button>
-      </details>
-    </div>
+        <div class="chap">
+          <div class="chap-head"><span>04</span><h3>Use cases</h3></div>
+          <div class="chap-body">
+            <p>The same idea works anywhere heat builds up slowly:</p>
+            <ul>
+              <li><b>At home.</b> Stoves and kettles.</li>
+              <li><b>In cars.</b> Engine temperature warnings.</li>
+              <li><b>In workshops.</b> 3D printer beds and nozzles.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>05</span><h3>Design process</h3></div>
+          <div class="chap-body">
+            <p>The circuit was rebuilt and tested in the Wokwi simulator. The room started at 22&nbsp;°C, and holding the button took it to 37&nbsp;°C with all three LEDs on.</p>
+            <div class="shots">
+              <figure><a href="assets/img/pico1/wokwi-diagram.png"><img class=contain src="assets/img/pico1/wokwi-diagram.png" alt="Wokwi wiring diagram: thermistor to 3V3, GND and GP26; red, yellow and green LEDs through 220 ohm resistors to GP11, GP12 and GP13; HEAT button to GP15 and GND" loading="lazy"></a><figcaption><b>Wiring diagram</b>Built in the Wokwi simulator.</figcaption></figure>
+            </div>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>06</span><h3>Challenges</h3></div>
+          <div class="chap-body">
+            <p>LEDs don’t look like they brighten evenly. They seem to jump to bright, then barely change. The simulation code adjusts for that, so each light fades in smoothly.</p>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>07</span><h3>Final design</h3></div>
+          <div class="chap-body">
+            <p>A breadboard circuit with one button, one thermistor and three LEDs, shown working in the video above.</p>
+          </div>
+        </div>
+        <button type="button" class="proj-end">Close project</button>
+      </div>
+    </details>
   </section>
 
   <!-- ===================== PICO 2 ===================== -->
   <section class="block" id="pico-2">
-    <div class="frame project reveal">
-      <p class="label">— Pico 2</p>
-      <h2 class="headline">Volume Knob with LED Meter</h2>
-      <p class="byline">Ryan Suprijanto · Northeastern University</p>
-
-      <div class="split">
+    <details class="proj">
+      <summary>
+        <span class="label">— Pico 2</span>
+        <span class="proj-name"><h2>Volume Knob with LED Meter</h2><span class="byline">Ryan Suprijanto · Northeastern University</span></span>
+      </summary>
+      <div class="proj-body">
+        <div class="split">
         <video class="video" controls playsinline preload="metadata" poster="assets/img/pico2/demo-poster.jpg">
           <source src="assets/img/pico2/demo.mp4" type="video/mp4">
         </video>
@@ -440,16 +507,7 @@
           <dd>Turning a potentiometer knob controls how loud a buzzer is. Three LEDs work like a volume bar: green turns on first, then yellow, then red as the volume goes up. At the very bottom of the knob, the buzzer goes silent and all the LEDs turn off.</dd>
           <dt>Components</dt>
           <dd>Raspberry Pi Pico, potentiometer, 3 LEDs, 3 × 220&nbsp;Ω resistors, passive buzzer</dd>
-          <dt>Real-world uses</dt>
-          <dd>Volume knobs on speakers, radios and car stereos</dd>
         </dl>
-      </div>
-
-      <div class="pair single">
-        <figure>
-          <img src="assets/img/pico2/wokwi-diagram.png" alt="Wokwi wiring diagram: potentiometer to 3V3, GND and GP26; red, yellow and green LEDs through 220 ohm resistors to GP11, GP12 and GP13; buzzer to GP15" loading="lazy">
-          <figcaption>Wiring diagram · Wokwi</figcaption>
-        </figure>
       </div>
 
       <p class="links">
@@ -457,17 +515,25 @@
         <a href="assets/code/pico2-wokwi-diagram.json">Wokwi diagram.json</a>
       </p>
 
-      <details class="story">
-        <summary><span class="s-open">View full project</span><span class="s-close">Close project</span></summary>
         <dl class="specs"><div><dt>Assignment</dt><dd>Pico 2 challenge</dd></div><div><dt>Board</dt><dd>Raspberry Pi Pico</dd></div><div><dt>Input</dt><dd>Potentiometer</dd></div><div><dt>Output</dt><dd>Buzzer, 3 LEDs</dd></div></dl>
         <div class="chap">
-          <div class="chap-head"><span>01</span><h3>Goal</h3></div>
+          <div class="chap-head"><span>01</span><h3>Problem</h3></div>
           <div class="chap-body">
-            <p>Make a volume knob you can see as well as hear. Turning it changes how loud the buzzer is, and the LEDs show the level like the meter on a stereo.</p>
+            <p>A plain volume knob doesn’t show you how loud it’s set until the sound plays.</p>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>02</span><h3>How it works</h3></div>
+          <div class="chap-head"><span>02</span><h3>Goals</h3></div>
+          <div class="chap-body">
+            <ul>
+              <li><b>Control the sound.</b> Turn one knob to change how loud the buzzer is.</li>
+              <li><b>Show the level.</b> Light up LEDs like the meter on a stereo.</li>
+              <li><b>Go fully silent.</b> At the very bottom, no sound and no lights.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>03</span><h3>How it works</h3></div>
           <div class="chap-body">
             <p>The knob is a potentiometer, which gives the Pico a voltage that depends on how far it’s turned. The code reads that as a level from 0 to 100% and uses it for both the sound and the lights.</p>
             <table class="shapes">
@@ -482,28 +548,58 @@
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>03</span><h3>Details</h3></div>
+          <div class="chap-head"><span>04</span><h3>Use cases</h3></div>
           <div class="chap-body">
             <ul>
-              <li><b>One note.</b> The buzzer always plays 440&nbsp;Hz, the note A, so only the loudness changes.</li>
-              <li><b>Quick response.</b> The knob is checked about 20 times a second, so the lights follow your hand.</li>
-              <li><b>Clean stop.</b> When the program ends, the buzzer and every LED turn off.</li>
+              <li><b>Audio.</b> Volume knobs on speakers, radios and car stereos.</li>
+              <li><b>Other levels.</b> The same knob and lights could show brightness, speed or heat.</li>
             </ul>
           </div>
         </div>
-        <button type="button" class="story-end">Close project</button>
-      </details>
-    </div>
+        <div class="chap">
+          <div class="chap-head"><span>05</span><h3>Design process</h3></div>
+          <div class="chap-body">
+            <p>The program does three things in a loop, about 20 times a second:</p>
+            <ol>
+              <li><b>Read</b> the knob.</li>
+              <li><b>Set</b> the buzzer’s loudness.</li>
+              <li><b>Light</b> the LEDs that match the level.</li>
+            </ol>
+            <p>The levels where each LED turns on are set at the top of the code, so they’re easy to adjust.</p>
+            <div class="shots">
+              <figure><a href="assets/img/pico2/wokwi-diagram.png"><img class=contain src="assets/img/pico2/wokwi-diagram.png" alt="Wokwi wiring diagram: potentiometer to 3V3, GND and GP26; red, yellow and green LEDs through 220 ohm resistors to GP11, GP12 and GP13; buzzer to GP15" loading="lazy"></a><figcaption><b>Wiring diagram</b>Built in the Wokwi simulator.</figcaption></figure>
+            </div>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>06</span><h3>Challenges</h3></div>
+          <div class="chap-body">
+            <ul>
+              <li><b>Reaching zero.</b> A knob turned all the way down doesn’t always read exactly zero, so anything under 5% counts as off.</li>
+              <li><b>Keeping one note.</b> The buzzer always plays 440&nbsp;Hz, the note A, so turning the knob changes only the loudness.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>07</span><h3>Final design</h3></div>
+          <div class="chap-body">
+            <p>A breadboard circuit where one knob controls the sound and the lights together. When the program stops, the buzzer and every LED turn off.</p>
+          </div>
+        </div>
+        <button type="button" class="proj-end">Close project</button>
+      </div>
+    </details>
   </section>
 
   <!-- ===================== PICO 3 ===================== -->
   <section class="block" id="pico-3">
-    <div class="frame project reveal">
-      <p class="label">— Pico 3</p>
-      <h2 class="headline">Ultrasonic Proximity Alarm</h2>
-      <p class="byline">Ryan Suprijanto · Northeastern University</p>
-
-      <div class="split">
+    <details class="proj">
+      <summary>
+        <span class="label">— Pico 3</span>
+        <span class="proj-name"><h2>Ultrasonic Proximity Alarm</h2><span class="byline">Ryan Suprijanto · Northeastern University</span></span>
+      </summary>
+      <div class="proj-body">
+        <div class="split">
         <video class="video" controls playsinline preload="metadata" poster="assets/img/pico3/demo-poster.jpg">
           <source src="assets/img/pico3/demo.mp4" type="video/mp4">
         </video>
@@ -512,20 +608,7 @@
           <dd>LEDs light up green, then yellow, then red as an object gets closer to an ultrasonic sensor. Under 5&nbsp;cm, a buzzer beeps. Builds on my Task 2 distance-sensor challenge.</dd>
           <dt>Components</dt>
           <dd>Raspberry Pi Pico, HC-SR04 ultrasonic sensor, 3 LEDs, 3 × 220&nbsp;Ω resistors, buzzer</dd>
-          <dt>Real-world uses</dt>
-          <dd>Parking sensors, robot obstacle warnings, machinery safety alerts, doorway alarms</dd>
         </dl>
-      </div>
-
-      <div class="pair">
-        <figure>
-          <img src="assets/img/pico3/wokwi-diagram.png" alt="Wokwi wiring diagram: HC-SR04 sensor to VBUS, GND, GP2 and GP3; buzzer to GP13; green, yellow and red LEDs through 220 ohm resistors to GP14, GP15 and GP16" loading="lazy">
-          <figcaption>Wiring diagram · Wokwi</figcaption>
-        </figure>
-        <figure>
-          <img src="assets/img/pico3/build.jpg" alt="The circuit built on a breadboard" loading="lazy">
-          <figcaption>The real build</figcaption>
-        </figure>
       </div>
 
       <p class="links">
@@ -533,17 +616,25 @@
         <a href="assets/code/pico3-wokwi-diagram.json">Wokwi diagram.json</a>
       </p>
 
-      <details class="story">
-        <summary><span class="s-open">View full project</span><span class="s-close">Close project</span></summary>
         <dl class="specs"><div><dt>Assignment</dt><dd>Pico 3, Task 5</dd></div><div><dt>Board</dt><dd>Raspberry Pi Pico</dd></div><div><dt>Input</dt><dd>HC-SR04 distance sensor</dd></div><div><dt>Output</dt><dd>3 LEDs, buzzer</dd></div></dl>
         <div class="chap">
-          <div class="chap-head"><span>01</span><h3>Goal</h3></div>
+          <div class="chap-head"><span>01</span><h3>Problem</h3></div>
           <div class="chap-body">
-            <p>Warn someone before they get too close to something. I took my distance-sensor challenge from Task 2 and added a buzzer, so the warning works even when you aren’t looking at the lights.</p>
+            <p>It’s easy to get too close to something you can’t see, or aren’t looking at, like a wall behind a car.</p>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>02</span><h3>How it works</h3></div>
+          <div class="chap-head"><span>02</span><h3>Goals</h3></div>
+          <div class="chap-body">
+            <ul>
+              <li><b>Warn in stages.</b> Show safe, close and too close, instead of one sudden alarm.</li>
+              <li><b>Use sound too.</b> The warning should work even when you aren’t looking at the lights.</li>
+              <li><b>Build on earlier work.</b> Reuse my Task 2 distance sensor challenge.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>03</span><h3>How it works</h3></div>
           <div class="chap-body">
             <p>The sensor sends out a pulse of sound too high to hear and times how long the echo takes to come back. The Pico turns that time into a distance.</p>
             <table class="shapes">
@@ -557,7 +648,36 @@
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>03</span><h3>Hard part</h3></div>
+          <div class="chap-head"><span>04</span><h3>Use cases</h3></div>
+          <div class="chap-body">
+            <ul>
+              <li><b>Parking.</b> Sensors that warn you before you hit something.</li>
+              <li><b>Robots.</b> Stopping before an obstacle.</li>
+              <li><b>Machinery.</b> Alerts when someone gets too close.</li>
+              <li><b>Doorways.</b> An alarm when someone walks through.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>05</span><h3>Design process</h3></div>
+          <div class="chap-body">
+            <p>The distance reading starts from the picozero library’s example code, as adapted by Prof. Keyvani. The LED zones and the alarm were added for this project.</p>
+            <div class="shots">
+              <figure><a href="assets/img/pico3/wokwi-diagram.png"><img class=contain src="assets/img/pico3/wokwi-diagram.png" alt="Wokwi wiring diagram: HC-SR04 sensor to VBUS, GND, GP2 and GP3; buzzer to GP13; green, yellow and red LEDs through 220 ohm resistors to GP14, GP15 and GP16" loading="lazy"></a><figcaption><b>Wiring diagram</b>Built in the Wokwi simulator.</figcaption></figure>
+            </div>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>06</span><h3>Iterations</h3></div>
+          <div class="chap-body">
+            <ol>
+              <li><b>Task 2.</b> The sensor and three LEDs, with a color for each distance.</li>
+              <li><b>Task 5.</b> The same circuit with a buzzer added for the closest zone.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>07</span><h3>Challenges</h3></div>
           <div class="chap-body">
             <p>The trickiest part was writing the first version of the code, then getting the buzzer to work well with the rest of it.</p>
             <ul>
@@ -567,32 +687,34 @@
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>04</span><h3>Credit</h3></div>
+          <div class="chap-head"><span>08</span><h3>Final design</h3></div>
           <div class="chap-body">
-            <p>The distance reading starts from the picozero library’s example code, as adapted by Prof. Keyvani. The LED zones and the alarm were added for this project.</p>
+            <p>A breadboard circuit that goes from green to a beeping red alarm as your hand gets closer.</p>
+            <div class="shots">
+              <figure><a href="assets/img/pico3/build.jpg"><img src="assets/img/pico3/build.jpg" alt="The circuit built on a breadboard" loading="lazy"></a><figcaption><b>The real build</b>The sensor, buzzer and LEDs wired to the Pico.</figcaption></figure>
+            </div>
           </div>
         </div>
-        <button type="button" class="story-end">Close project</button>
-      </details>
-    </div>
+        <button type="button" class="proj-end">Close project</button>
+      </div>
+    </details>
   </section>
 
   <!-- ===================== HOMEKEY ===================== -->
   <section class="block" id="homekey">
-    <div class="frame project reveal">
-      <p class="label">— Web app</p>
-      <h2 class="headline">Homekey</h2>
-      <p class="byline">Ryan Suprijanto</p>
-
-      <div class="split">
+    <details class="proj">
+      <summary>
+        <span class="label">— Web app</span>
+        <span class="proj-name"><h2>Homekey</h2><span class="byline">Ryan Suprijanto</span></span>
+      </summary>
+      <div class="proj-body">
+        <div class="split">
         <a href="https://rsuprijanto11.github.io/homekey/"><img class="shot" src="assets/img/homekey/app.jpg" alt="Homekey practice screen with a range check and a list of singing exercises" loading="lazy"></a>
         <dl class="facts">
           <dt>What it does</dt>
           <dd>A singing practice app in a single web page. It checks your range, pitches every exercise to your voice, and shows your pitch as a live line while you sing.</dd>
           <dt>Features</dt>
           <dd>Guided 5 or 10 minute practices, a song key finder, slow down and loop for hard parts, and recording with feedback against the original vocal</dd>
-          <dt>Privacy</dt>
-          <dd>Range, history and recordings stay in the browser. Nothing is uploaded.</dd>
         </dl>
       </div>
 
@@ -601,20 +723,42 @@
         <a href="https://github.com/rsuprijanto11/homekey">Code on GitHub</a>
       </p>
 
-      <details class="story">
-        <summary><span class="s-open">View full project</span><span class="s-close">Close project</span></summary>
-        <dl class="specs"><div><dt>Type</dt><dd>Web app</dd></div><div><dt>Runs in</dt><dd>Chrome or Edge</dd></div><div><dt>Install</dt><dd>None, one web page</dd></div><div><dt>Data</dt><dd>Stays in the browser</dd></div></dl>
+        <dl class="specs"><div><dt>Type</dt><dd>Web app</dd></div><div><dt>Runs in</dt><dd>Chrome or Edge</dd></div><div><dt>Built with</dt><dd>Claude Code, an AI coding tool</dd></div><div><dt>Data</dt><dd>Stays in the browser</dd></div></dl>
         <div class="chap">
-          <div class="chap-head"><span>01</span><h3>Goal</h3></div>
+          <div class="chap-head"><span>01</span><h3>Problem</h3></div>
           <div class="chap-body">
-            <p>Put a whole singing practice on one web page: a range check, exercises, a live pitch line, songs and a record of your progress.</p>
-            <p>Everyone’s voice sits in a different place, so it starts by finding your lowest and highest notes. Every exercise after that is set to fit them.</p>
+            <p>Everyone’s voice sits in a different place, so an exercise that fits one singer can be too high or too low for another. It’s also hard to tell on your own whether you’re hitting the right note.</p>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>02</span><h3>Hearing the note</h3></div>
+          <div class="chap-head"><span>02</span><h3>Goals</h3></div>
           <div class="chap-body">
-            <p>The app listens through the microphone and works out which note you’re singing. It compares the sound wave with a delayed copy of itself. The delay where the two line up best gives the pitch. This is called autocorrelation.</p>
+            <ul>
+              <li><b>Fit your voice.</b> Set every exercise to your own range.</li>
+              <li><b>Show the note.</b> Let you see your pitch while you sing.</li>
+              <li><b>Keep it simple.</b> One web page, with nothing to install.</li>
+              <li><b>Keep it private.</b> Recordings never leave your browser.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>03</span><h3>How it works</h3></div>
+          <div class="chap-body">
+            <ul>
+              <li><b>Hearing the note.</b> The app compares the sound wave from your microphone with a delayed copy of itself. The delay where they line up best gives the pitch. This is called autocorrelation.</li>
+              <li><b>Turning down the singer.</b> Lead vocals are usually identical in the left and right speakers. The app lowers whatever matches in both, but keeps the lowest sounds, because the bass and kick drum are there too.</li>
+              <li><b>Giving feedback.</b> It compares your recording with the original vocal every 20 milliseconds. Octaves don’t count against you, so you can sing it higher or lower.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>04</span><h3>Use cases</h3></div>
+          <div class="chap-body">
+            <ul>
+              <li><b>Daily practice.</b> Follow a guided 5 or 10 minute session.</li>
+              <li><b>Learning a song.</b> Find the right key, then slow down and loop the hard parts.</li>
+              <li><b>Recording.</b> Sing along, get feedback, mix your voice with the music and download it.</li>
+            </ul>
             <div class="shots">
               <figure><a href="assets/img/homekey/live-pitch.jpg"><img src="assets/img/homekey/live-pitch.jpg" alt="Homekey live pitch screen" loading="lazy"></a><figcaption><b>Live pitch</b>Sing anything and watch the line follow your voice.</figcaption></figure>
               <figure><a href="assets/img/homekey/songs.jpg"><img src="assets/img/homekey/songs.jpg" alt="Homekey songs screen" loading="lazy"></a><figcaption><b>Songs</b>Enter a song’s highest and lowest notes to find your key.</figcaption></figure>
@@ -622,24 +766,30 @@
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>03</span><h3>Working with songs</h3></div>
+          <div class="chap-head"><span>05</span><h3>Iterations</h3></div>
           <div class="chap-body">
-            <ul>
-              <li><b>Turning down the singer.</b> Lead vocals are usually identical in the left and right speakers. The app lowers whatever matches in both, but keeps the lowest sounds, because the bass and kick drum are there too.</li>
-              <li><b>Feedback.</b> It compares your recording with the original vocal every 20 milliseconds. Octaves don’t count against you, so you can sing it higher or lower.</li>
-              <li><b>Hard parts.</b> You can slow a section down and loop it.</li>
-            </ul>
+            <ol>
+              <li><b>Practice app.</b> Range check, guided exercises and the live pitch line.</li>
+              <li><b>Song feedback.</b> Recording yourself over a song and comparing it with the original vocal.</li>
+              <li><b>Mixing.</b> Saved songs, music with the singer turned down, and mixing your voice on top.</li>
+            </ol>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>04</span><h3>Privacy</h3></div>
+          <div class="chap-head"><span>06</span><h3>Challenges</h3></div>
           <div class="chap-body">
-            <p>Your range, history and recordings are saved only in your own browser. Nothing is uploaded, and one button deletes everything.</p>
+            <p>Finding the melody in a full song is much harder than in a solo recording, because the instruments get in the way. The app looks for strong notes in the center of the stereo sound, where vocals usually sit, then follows the smoothest line through them.</p>
           </div>
         </div>
-        <button type="button" class="story-end">Close project</button>
-      </details>
-    </div>
+        <div class="chap">
+          <div class="chap-head"><span>07</span><h3>Final design</h3></div>
+          <div class="chap-body">
+            <p>A single web page with five tabs: Practice, My range, Live pitch, Songs and Progress. Your history stays in your browser, and one button deletes everything.</p>
+          </div>
+        </div>
+        <button type="button" class="proj-end">Close project</button>
+      </div>
+    </details>
   </section>
 
 </main>
@@ -707,13 +857,25 @@
     document.addEventListener('click', function (e) { if (m.open && !e.target.closest('summary')) m.open = false; });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus(); } });
   })();
-  // The button at the end of a write-up closes it and returns to its start
-  document.querySelectorAll('.story-end').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var d = b.closest('details'); d.open = false;
-      d.querySelector('summary').focus({ preventScroll: true }); d.scrollIntoView({ block: 'center' });
+  // Project dropdowns: links to a project open it, and the end button closes it
+  (function () {
+    function show(hash) {
+      var d = /^#[\w-]+$/.test(hash) && document.querySelector(hash + ' > .proj');
+      if (d) { d.open = true; d.scrollIntoView(); }
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#"]');
+      if (a && !e.defaultPrevented) setTimeout(show, 0, a.getAttribute('href'));
     });
-  });
+    addEventListener('hashchange', function () { show(location.hash); });
+    show(location.hash);
+    document.querySelectorAll('.proj-end').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var d = b.closest('details'); d.open = false;
+        d.querySelector('summary').focus({ preventScroll: true }); d.scrollIntoView({ block: 'center' });
+      });
+    });
+  })();
   // Project carousel: arrows, arrow keys, swipe, and click a side slide to centre it
   (function () {
     var track = document.getElementById('track'), slides = [].slice.call(track.children);
