@@ -188,19 +188,47 @@ figcaption { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; t
 }
 .links a:hover { background: var(--ink); }
 
-/* ---------- Team project ---------- */
-.sub-label { margin: clamp(48px, 6vw, 72px) 0 20px; }
-.process { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.process li { min-width: 0; }
-.process a { display: block; }
-.process img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--panel); }
-.process img.contain { object-fit: contain; }
-.process img.light { background: #fff; outline: 1px solid var(--line); outline-offset: -1px; }
-.process span { display: block; font-family: var(--mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
-.process span b { color: var(--red); font-weight: 400; margin-right: 6px; }
+/* ---------- 3D model ---------- */
 .model { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--panel); --poster-color: transparent; }
 
-/* ---------- Keychain table ---------- */
+/* ---------- Full write-ups ---------- */
+.story { margin-top: 32px; }
+.story summary, .story-end {
+  display: inline-flex; align-items: center; gap: 12px; padding: 10px 16px; cursor: pointer; list-style: none;
+  font: 500 15px/1.55 var(--sans); color: var(--ink); background: none; border: 1px solid var(--ink); transition: background .2s, color .2s;
+}
+.story summary::-webkit-details-marker { display: none; }
+.story summary:hover, .story-end:hover { background: var(--ink); color: var(--white); }
+.story summary::after { content: "+"; font-size: 20px; line-height: 1; color: var(--red); }
+.story[open] summary::after { content: "\2212"; }
+.s-close, .story[open] .s-open { display: none; }
+.story[open] .s-close { display: inline; }
+.specs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin: clamp(32px, 4vw, 56px) 0 0; padding: 24px 0; border-top: 1px solid var(--line); }
+.specs dt { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.specs dd { margin: 6px 0 0; font-weight: 500; line-height: 1.4; }
+.chap { display: grid; grid-template-columns: 28% 1fr; padding: clamp(32px, 4vw, 60px) 0; border-top: 1px solid var(--line); }
+.chap-head span { font-family: var(--mono); font-size: 12px; color: var(--red); }
+.chap-head h3 { margin: 4px 0 0; padding-right: 20px; font-size: clamp(22px, 2.3vw, 32px); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+.chap-body { min-width: 0; }
+.chap-body > * { margin-top: 0; }
+.chap-body > * + * { margin-top: 18px; }
+.chap-body > p, .chap-body > ul { max-width: 66ch; }
+.chap-body > ul { padding: 0; margin-bottom: 0; list-style: none; }
+.chap-body li { position: relative; padding-left: 26px; }
+.chap-body li + li { margin-top: 12px; }
+.chap-body li::before { content: ""; position: absolute; left: 0; top: .8em; width: 12px; height: 1.5px; background: var(--red); }
+.chap-body b { font-weight: 600; }
+blockquote { margin: 28px 0 0; max-width: 40ch; font-size: clamp(20px, 2vw, 28px); line-height: 1.35; letter-spacing: -0.01em; }
+blockquote cite { display: block; margin-top: 12px; font: normal 12px/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.chap-body .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
+.shots figure { margin: 0; min-width: 0; }
+.shots img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--panel); outline: 1px solid var(--line); outline-offset: -1px; }
+.shots img.contain { object-fit: contain; }
+.shots figcaption { font: 15px/1.5 var(--sans); letter-spacing: 0; text-transform: none; }
+.shots figcaption b { display: block; color: var(--ink); }
+.story-end { margin-top: 8px; }
+
+/* ---------- Tables ---------- */
 .shapes { width: 100%; border-collapse: collapse; }
 .shapes th, .shapes td { text-align: left; padding: 13px 16px 13px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
 .shapes thead th { font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -208,6 +236,11 @@ figcaption { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; t
 
 /* ---------- Footer ---------- */
 .footer { background: var(--black); color: var(--white); padding: clamp(56px, 7vw, 96px) var(--pad) 28px; }
+.contact { text-align: center; padding: clamp(24px, 4vw, 64px) 0 clamp(72px, 9vw, 136px); }
+.contact-line { font-size: clamp(28px, 4vw, 56px); font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
+.contact-line a { color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.contact-line a:hover { color: var(--white); }
+.footer-cols { padding-top: clamp(40px, 5vw, 72px); border-top: 1px solid #2a2a2a; }
 .footer-cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; padding-bottom: clamp(40px, 5vw, 72px); border-bottom: 1px solid #2a2a2a; }
 .footer h3 { margin: 0 0 14px; font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: #8c8c8c; }
 .footer-cols a { display: block; width: fit-content; text-decoration: none; font-size: 16px; line-height: 1.9; }
@@ -237,13 +270,16 @@ figcaption { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; t
   .footer-cols div:first-child { grid-column: 1 / -1; }
   .split, .pair { grid-template-columns: 1fr; }
   .split > *, .pair > * { min-width: 0; }
-  .process { grid-template-columns: repeat(2, 1fr); gap: 16px; }
 }
 @media (max-width: 760px) {
   .shapes { font-size: 15px; }
   .shapes th, .shapes td { padding-right: 10px; }
   .shapes thead th { font-size: 11px; letter-spacing: .02em; }
   .skill-row, .resume-row { grid-template-columns: 1fr; gap: 8px; }
+  .topbar nav .nav-li { display: none; }
+  .specs { grid-template-columns: 1fr 1fr; }
+  .chap { grid-template-columns: 1fr; gap: 18px; }
+  .chap-body .shots { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
   .topbar nav .nav-about { display: none; }   /* About is one scroll away */
