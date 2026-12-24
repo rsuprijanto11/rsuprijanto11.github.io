@@ -264,7 +264,7 @@ figcaption { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; t
 .card .wip { background: rgba(255,178,62,.15); color: #ffb84d; }
 .card .wip::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 7px 1px 0; border-radius: 50%; background: currentColor; }
 [data-theme="light"] .card .wip { background: #ffe7bd; color: #7a4a00; }
-.credit { padding: 20px 0 24px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.proj-credit { padding: 20px 0 24px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 .soon { color: #8c8c8c; }
 .card h2 { margin: 10px 0 0; font-size: clamp(24px, 2.2vw, 30px); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
 .card-desc { margin-top: 8px; max-width: 58ch; font-size: 15.5px; line-height: 1.5; color: var(--muted); }
