@@ -2,7 +2,9 @@
 // The page writes sounds to `input` and patches to `patches`, calls a function, then reads `output`.
 #include <iterator>
 #include "analysis.hpp"
+#include "compose.hpp"
 #include "examples.hpp"
+#include "kit.hpp"
 
 #define EXPORT(name) __attribute__((export_name(#name))) name
 
@@ -10,6 +12,8 @@ static Sound input, output;
 static std::vector<Patch> patches(1);
 static std::vector<uint8_t> message;
 static Shape target;
+static std::vector<int> hits;
+static Pattern pattern;
 static char name[10];
 
 extern "C" {
@@ -43,13 +47,22 @@ double EXPORT(scoreSound)() {
 }
 int EXPORT(outputSize)() { return int(output.size()); }
 
-void EXPORT(newPatch)() { patches[0] = randomPatch(); }
-int EXPORT(breedPatches)(double rate) { return breed(patches, rate); }
+void EXPORT(newPatch)(int tuned) { patches[0] = randomPatch(tuned); }
+int EXPORT(breedPatches)(double rate, int tuned) { return breed(patches, rate, tuned); }
 char* EXPORT(nameSpace)() { return name; }   // 10 letters
 void EXPORT(namePatch)() { setName(patches[0], std::string(name, 10)); }
 const uint8_t* EXPORT(sysex)(int channel) { message = toSysex(patches[0], channel); return message.data(); }
 
 const uint8_t* EXPORT(cartridge)() { message = toCartridge(patches); return message.data(); }
+
+int EXPORT(drumSound)(int drum, unsigned number) {
+  output = makeDrum(input, Drum(drum), number);
+  return int(output.size());
+}
+int EXPORT(heldTone)(int deep) { output = holdTone(input, deep); return int(output.size()); }
+int EXPORT(hitCount)() { hits = findHits(input); return int(hits.size()); }
+int EXPORT(hitPlace)(int i) { return hits[i]; }
+const uint8_t* EXPORT(newPattern)() { pattern = compose(); return pattern.data(); }
 
 int EXPORT(exampleCount)() { return int(std::size(EXAMPLES)); }
 const char* EXPORT(exampleName)(int i) { return EXAMPLES[i].name; }

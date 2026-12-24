@@ -1,5 +1,5 @@
 import { SR, BANDS, EXAMPLES, render, trim, detectNote, setTarget as aimAt, randomPatch, breed, rename, toSysex, toCartridge, algorithmOf } from './engine.js';
-import { BuiltIn, Hardware, Microphone } from './players.js';
+import { BuiltIn, Hardware, Microphone, readFile } from './players.js';
 
 const $ = (id) => document.getElementById(id);
 const percent = (v) => Math.round(v * 100) + '%';
@@ -307,13 +307,11 @@ function usePart() {
 async function openFile(file) {
   if (!file || run || recording) return;
   try {
-    const buffer = await new OfflineAudioContext(1, 1, SR).decodeAudioData(await file.arrayBuffer());
-    const mono = new Float32Array(buffer.length);
-    for (let c = 0; c < buffer.numberOfChannels; c++) buffer.getChannelData(c).forEach((v, i) => { mono[i] += v / buffer.numberOfChannels; });
+    const mono = await readFile(file);
     if (run) return;
     useOwn(mono, file.name);
   } catch (e) {
-    say(e.name === 'EncodingError' ? 'That file is not audio this browser can read.' : explain(e), true);
+    say(explain(e), true);
   }
 }
 

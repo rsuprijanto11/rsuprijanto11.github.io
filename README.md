@@ -12,13 +12,34 @@ Plain HTML and CSS, with no build step.
 - `assets/img/`: photos and videos, one folder per project.
 - `assets/models/`: 3D model files for the gym timer enclosure.
 - `assets/code/`: downloadable code and Wokwi diagrams.
-- `patch-breeder/`: a web app that evolves DX7 synth patches to match a sound. Nothing on the site links to it yet.
-  - `cpp/` is the engine, in C++: `dx7.hpp` is the patch format and synth, `analysis.hpp` compares sounds, `evolve.hpp` does the breeding, and `examples.hpp` has the example sounds.
-  - The page runs that engine as `engine.wasm`. After changing the C++, rebuild it with `cpp/build.sh`, which needs [Emscripten](https://emscripten.org/docs/getting_started/downloads.html).
-  - `cpp/main.cpp` is the same engine without the page. It needs only a C++17 compiler, and the command is at the top of the file.
-  - The JavaScript runs the page: `app.js` is the buttons and pictures, `players.js` handles MIDI and the microphone, and `engine.js` connects to the C++.
-  - It needs a web server, so to try it locally run `python3 -m http.server` and open http://localhost:8000/patch-breeder/
+- `dsynth/`: Dsynth, a web app and electronics kit. Nothing on the site links to it yet. See below.
 
 To add a project, add its section, then add it to the carousel, the Projects menu, the footer and the carousel dashes.
 
 Changes go live about a minute after they're pushed to `main`.
+
+## Dsynth
+
+**The problem:** synthesis automation. Create software and hardware that take sound bites you wouldn't normally consider music, and turn them into musical sounds.
+
+**Who it's for:** people who aren't musically inclined, and people who want a unique sound to spice up the music they make.
+
+It has three pages:
+
+- `index.html` is the app: pick a sound, play the instruments made from it, and make a song. `dsynth.js` runs it.
+- `kit.html` is the guide to building the board. The board's code is `hardware/dsynth/dsynth.ino`, and `board.js` receives its sound over USB.
+- `breeder.html` shows an instrument evolving to copy a sound, and exports DX7 patches. `breeder.js` runs it.
+
+The sound engine is C++, in `cpp/`:
+
+- `kit.hpp` makes the drums and finds the best moment in a recording.
+- `compose.hpp` writes the beats and tunes.
+- `dx7.hpp` is the synth, `evolve.hpp` breeds its patches, and `analysis.hpp` compares sounds.
+- `examples.hpp` has the example sounds.
+- `main.cpp` is the patch breeder as a standalone program. The command to build it is at the top of the file.
+
+The pages run the engine as `engine.wasm`. After changing the C++, rebuild it with `cpp/build.sh`, which needs [Emscripten](https://emscripten.org/docs/getting_started/downloads.html).
+
+The pages need a web server, so to try them locally run `python3 -m http.server` and open http://localhost:8000/dsynth/
+
+The bass and melody are bred with the approach described for the [MIDImutant](https://thentrythis.org/projects/midimutant/) by Then Try This and Aphex Twin. The code here is separate from theirs.

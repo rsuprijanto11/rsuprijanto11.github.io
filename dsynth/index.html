@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dsynth | Ryan Suprijanto</title>
+  <meta name="description" content="Turn any sound into instruments, then make a song with them. No music experience needed.">
+  <meta name="theme-color" content="#0c0d0f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="../assets/theme.js?v=1"></script>
+  <link rel="stylesheet" href="../assets/style.css?v=25">
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="dsynth.css?v=1">
+  <script type="module" src="dsynth.js?v=1"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="logo" href="../">RYAN<span class="logo-dash"></span>SUPRIJANTO</a>
+  <nav aria-label="Main">
+    <a class="nav-about" href="../#about">About</a>
+    <a href="../#projects">Projects</a>
+    <a href="../resume.html">Resume</a>
+    <button type="button" class="theme" aria-label="Switch between dark and light"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sun" d="M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/><path class="moon" d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z"/></svg></button>
+  </nav>
+</header>
+
+<main class="app">
+  <div class="intro">
+    <h1>Dsynth</h1>
+    <p>Turn any sound into music. Record a door, a laugh or a set of keys, and Dsynth builds a drum kit and two instruments from it.</p>
+  </div>
+
+  <section class="box" aria-labelledby="h-sound">
+    <div class="box-head"><h2 id="h-sound">1. Pick a sound</h2><button type="button" class="pill" id="play-source">Play</button></div>
+    <canvas id="source-pic" class="wave" role="img" aria-label="Your sound over time"></canvas>
+    <div class="row">
+      <button type="button" class="pill go" id="record">Record</button>
+      <button type="button" class="pill" id="open">Upload a sound</button>
+      <input type="file" id="file" accept="audio/*" hidden>
+      <button type="button" class="pill" id="board">Connect Dsynth board</button>
+      <label>Sound <select id="example"></select></label>
+      <button type="button" class="pill" id="another" hidden>Use another part</button>
+    </div>
+    <p id="sound-status" class="status" role="status"></p>
+  </section>
+
+  <section class="box" aria-labelledby="h-kit">
+    <div class="box-head"><h2 id="h-kit">2. Play your instruments</h2><p class="hint">Tap one, or press 1 to 6 on your keyboard.</p></div>
+    <div id="kit" class="kit"></div>
+  </section>
+
+  <section class="box" aria-labelledby="h-song">
+    <h2 id="h-song">3. Make a song</h2>
+    <div class="row">
+      <button type="button" class="pill go" id="play">Play</button>
+      <button type="button" class="pill" id="compose">Write a part for me</button>
+      <button type="button" class="pill" id="undo" disabled>Undo</button>
+      <button type="button" class="pill" id="clear">Clear</button>
+      <label>Mood <select id="mood"></select></label>
+      <label class="grow speed">Speed <input type="range" id="tempo" min="60" max="180" step="1"> <output id="tempo-out"></output></label>
+    </div>
+    <div class="row">
+      <div class="parts" id="parts" role="group" aria-label="Part to edit"></div>
+      <label>Play <select id="loop"><option value="part">This part</option><option value="song">Every part in order</option></select></label>
+      <label>Times each <select id="repeat"><option>1</option><option>2</option><option>4</option></select></label>
+      <button type="button" class="pill" id="save">Save song</button>
+    </div>
+    <div class="grid-scroll"><div id="grid" class="grid"></div></div>
+    <p id="song-status" class="status" role="status">Tap squares to add sounds. Every note fits the mood, so nothing sounds wrong.</p>
+  </section>
+
+  <section class="about">
+    <div>
+      <h2>The problem</h2>
+      <p>Synthesis automation: create software and hardware that take sound bites you wouldn't normally consider music, and turn them into musical sounds.</p>
+    </div>
+    <div>
+      <h2>Who it's for</h2>
+      <p>People who aren't musically inclined, and people who want a unique sound to spice up the music they make.</p>
+    </div>
+    <div>
+      <h2>Look inside</h2>
+      <p><a href="kit.html">Build the board</a> and learn how each part works, or <a href="breeder.html">watch an instrument evolve</a> to copy a sound.</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -4,6 +4,31 @@ import { SR, toSysex, trim, scoreSound } from './engine.js';
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
+// Joins pieces of a recording and converts them to 44.1 kHz
+export async function resample(chunks, rate) {
+  const length = chunks.reduce((n, c) => n + c.length, 0);
+  if (!length) return new Float32Array(0);
+  const offline = new OfflineAudioContext(1, Math.ceil(length * SR / rate), SR);
+  const buffer = offline.createBuffer(1, length, rate);
+  let at = 0;
+  for (const c of chunks) { buffer.copyToChannel(c, 0, at); at += c.length; }
+  const source = offline.createBufferSource();
+  source.buffer = buffer;
+  source.connect(offline.destination);
+  source.start();
+  return (await offline.startRendering()).getChannelData(0);
+}
+
+// Reads any audio file the browser understands, as mono
+export async function readFile(file) {
+  let buffer;
+  try { buffer = await new OfflineAudioContext(1, 1, SR).decodeAudioData(await file.arrayBuffer()); }
+  catch { throw new Error('That file is not audio this browser can read.'); }
+  const mono = new Float32Array(buffer.length);
+  for (let c = 0; c < buffer.numberOfChannels; c++) buffer.getChannelData(c).forEach((v, i) => { mono[i] += v / buffer.numberOfChannels; });
+  return mono;
+}
+
 export class BuiltIn {
   constructor() {
     this.size = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));   // patches played at once
@@ -46,19 +71,9 @@ export class Microphone {
   }
   start() { this.chunks = []; }
   async stop() {
-    const chunks = this.chunks, rate = this.context.sampleRate;
+    const chunks = this.chunks;
     this.chunks = null;
-    const length = chunks.reduce((n, c) => n + c.length, 0);
-    if (!length) return new Float32Array(0);
-    const offline = new OfflineAudioContext(1, Math.ceil(length * SR / rate), SR);
-    const buffer = offline.createBuffer(1, length, rate);
-    let at = 0;
-    for (const c of chunks) { buffer.copyToChannel(c, 0, at); at += c.length; }
-    const source = offline.createBufferSource();
-    source.buffer = buffer;
-    source.connect(offline.destination);
-    source.start();
-    return (await offline.startRendering()).getChannelData(0);
+    return resample(chunks, this.context.sampleRate);
   }
   close() {
     this.stream?.getTracks().forEach((t) => t.stop());

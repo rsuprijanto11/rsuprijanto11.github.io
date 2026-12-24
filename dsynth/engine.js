@@ -45,15 +45,16 @@ export function scoreSound(sound) {
   return { score, mels: output(cpp.outputSize()) };
 }
 
-export function randomPatch() {
+// `tuned` keeps a patch in tune at every note
+export function randomPatch(tuned = false) {
   cpp.patchSpace(1);
-  cpp.newPatch();
+  cpp.newPatch(tuned);
   return getPatch(0, 1);
 }
 // Takes patches sorted best first. The first `survivors` carry on and `children` replace the rest.
-export function breed(patches, rate) {
+export function breed(patches, rate, tuned = false) {
   putPatches(patches);
-  const survivors = cpp.breedPatches(rate), children = [];
+  const survivors = cpp.breedPatches(rate, tuned), children = [];
   for (let i = survivors; i < patches.length; i++) children.push(getPatch(i, patches.length));
   return { survivors, children };
 }
@@ -73,6 +74,21 @@ export function toCartridge(patches) {
   return bytes(cpp.cartridge(), 4104).slice();
 }
 export const algorithmOf = (patch) => patch[134] + 1;
+
+// Makes drum 0 to 3 (kick, snare, hi-hat, your sound). A different seed gives a different drum.
+export function makeDrum(sound, drum, seed) {
+  input(sound);
+  return output(cpp.drumSound(drum, seed));
+}
+export function holdTone(sound, deep) {   // its loudest moment, as a one-second note
+  input(sound);
+  return output(cpp.heldTone(deep));
+}
+export function findHits(sound) {        // sample positions, strongest first
+  input(sound);
+  return Array.from({ length: cpp.hitCount() }, (_, i) => cpp.hitPlace(i));
+}
+export const compose = () => bytes(cpp.newPattern(), 256).slice();   // 16 rows of 16 steps
 
 function text(at) {
   const all = bytes(at, 64);

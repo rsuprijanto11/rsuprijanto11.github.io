@@ -1,0 +1,159 @@
+// Turns any sound into drum hits. The same sound and seed always give the same drum, and a new seed gives a new one.
+#pragma once
+#include "evolve.hpp"
+
+namespace detail {
+
+// A standard two-pole filter. `high` keeps what's above the cutoff, otherwise what's below.
+inline Sound filter(const Sound& in, double cutoff, bool high) {
+  const double w = 2 * PI * std::min(cutoff, SR * 0.45) / SR, c = std::cos(w), alpha = std::sin(w) / std::sqrt(2);
+  const double a0 = 1 + alpha, a1 = -2 * c / a0, a2 = (1 - alpha) / a0;
+  const double b0 = (high ? 1 + c : 1 - c) / 2 / a0, b1 = high ? -2 * b0 : 2 * b0;
+  double x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  Sound out(in.size());
+  for (size_t i = 0; i < in.size(); i++) {
+    const double y = b0 * in[i] + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2;
+    x2 = x1; x1 = in[i];
+    y2 = y1; y1 = y;
+    out[i] = float(y);
+  }
+  return out;
+}
+
+inline void setPeak(Sound& s, double level) {
+  double peak = 0;
+  for (float v : s) peak = std::max(peak, double(std::abs(v)));
+  if (peak > 1e-6) for (float& v : s) v = float(v * level / peak);
+}
+
+// The first `seconds` of a sound at full level, looping it if it's too short
+inline Sound piece(const Sound& source, double seconds) {
+  Sound s(size_t(seconds * SR));
+  if (!source.empty()) for (size_t i = 0; i < s.size(); i++) s[i] = source[i % source.size()];
+  setPeak(s, 1);
+  return s;
+}
+
+}  // namespace detail
+
+enum Drum { KICK, SNARE, HAT, YOURS };
+
+inline Sound makeDrum(const Sound& source, Drum drum, unsigned seed) {
+  using namespace detail;
+  std::mt19937 random(seed);
+  const auto between = [&](double a, double b) { return std::uniform_real_distribution<double>(a, b)(random); };
+  Sound out;
+
+  if (drum == KICK) {
+    // A tone that drops fast, with the front of your sound as the knock
+    const double low = between(42, 56), drop = between(80, 190), speed = between(22, 45), decay = between(9, 15);
+    const double knock = between(0.4, 0.8);
+    out.resize(size_t(0.42 * SR));
+    Sound front = filter(piece(source, 0.08), between(900, 2600), false);
+    setPeak(front, knock);
+    double phase = 0;
+    for (size_t i = 0; i < out.size(); i++) {
+      const double t = double(i) / SR;
+      phase += (low + drop * std::exp(-speed * t)) / SR;
+      out[i] = float(std::sin(2 * PI * phase) * std::exp(-decay * t));
+      if (i < front.size()) out[i] += float(front[i] * std::exp(-60 * t));
+    }
+  } else if (drum == SNARE) {
+    // The middle of your sound, roughened with noise, over a short drum tone
+    const double pitch = between(165, 230), decay = between(14, 24), rough = between(0.35, 0.8);
+    out = piece(source, 0.3);
+    for (float& v : out) v = float(v * (1 - rough) + (0.3 + std::abs(v)) * rough * between(-1, 1));
+    out = filter(filter(out, between(300, 900), true), between(5000, 11000), false);
+    setPeak(out, 0.8);
+    for (size_t i = 0; i < out.size(); i++) {
+      const double t = double(i) / SR;
+      out[i] = float(out[i] * std::exp(-decay * t) + 0.6 * std::sin(2 * PI * pitch * t) * std::exp(-28 * t));
+    }
+  } else if (drum == HAT) {
+    // Your sound multiplied by clashing metallic tones, which moves it up where hi-hats live
+    double tone[5], place[5];
+    for (int k = 0; k < 5; k++) { tone[k] = between(3000, 9500); place[k] = between(0, 1); }
+    const double decay = between(35, 80), yours = between(0.5, 0.9);
+    out = piece(source, 0.18);
+    for (size_t i = 0; i < out.size(); i++) {
+      double metal = 0;
+      for (int k = 0; k < 5; k++) metal += std::fmod(place[k] + tone[k] * i / SR, 1) < 0.5 ? 0.2 : -0.2;
+      out[i] = float(metal * (1 - yours + yours * out[i]));
+    }
+    out = filter(filter(out, between(5500, 8000), true), 6000, true);
+    for (size_t i = 0; i < out.size(); i++) out[i] *= float(std::exp(-decay * i / SR));
+  } else {
+    // Your sound as it is, sometimes sped up or slowed down
+    const double speeds[] = {1, 0.75, 1.5, 0.5, 2}, speed = seed ? speeds[random() % 5] : 1;
+    const size_t n = size_t(std::min(0.8, source.size() / speed / SR) * SR);
+    out.resize(n);
+    for (size_t i = 0; i < n; i++) {
+      const double at = i * speed;
+      const size_t a = size_t(at), b = std::min(a + 1, source.size() - 1);
+      out[i] = float(source[a] + (source[b] - source[a]) * (at - a));
+    }
+  }
+  // End at silence so nothing clicks
+  const size_t fade = std::min(out.size(), size_t(0.02 * SR));
+  for (size_t i = 0; i < fade; i++) out[out.size() - 1 - i] *= float(i) / fade;
+  setPeak(out, 0.95);
+  return out;
+}
+
+// Holds the loudest moment of a sound as a one-second note that slowly fades. The bass and melody are
+// bred from this, because a click or a knock on its own is too short to play a tune with.
+// `deep` slows it to a quarter speed, two octaves lower, so even a high ping can become a bass.
+inline Sound holdTone(const Sound& source, bool deep) {
+  constexpr int GRAIN = SR / 8, HOP = GRAIN / 4;
+  int best = 0;
+  double most = -1;
+  for (int at = 0; at == 0 || at + GRAIN <= int(source.size()); at += HOP) {
+    double e = 0;
+    for (int i = at; i < std::min(at + GRAIN, int(source.size())); i++) e += double(source[i]) * source[i];
+    if (e > most) { most = e; best = at; }
+  }
+  // Level the moment out, so its own fade isn't heard again on every repeat
+  Sound grain(GRAIN);
+  double loud = 0;
+  for (int i = 0; i < GRAIN; i++) {
+    const int at = best + (deep ? i / 4 : i);
+    const double v = at < int(source.size()) ? source[at] : 0;
+    loud = std::max(std::abs(v), loud * 0.998);
+    grain[i] = loud > 1e-5 ? float(v / loud) : 0;
+  }
+  // Overlap copies of it that fade in and out
+  Sound out(SR);
+  for (int start = -GRAIN; start < SR; start += HOP) for (int i = 0; i < GRAIN; i++) {
+    const int at = start + i;
+    if (at >= 0 && at < SR) out[at] += float(grain[i] * (0.5 - 0.5 * std::cos(2 * PI * i / GRAIN)));
+  }
+  for (int i = 0; i < SR; i++) out[i] *= float(std::exp(-2.5 * i / SR) * std::min(1.0, i / 200.0));
+  if (deep) out = detail::filter(out, 1500, false);   // also smooths the steps left by slowing it down
+  detail::setPeak(out, 0.95);
+  return out;
+}
+
+// Where the sudden sounds in a recording start, as sample positions, strongest first
+inline std::vector<int> findHits(const Sound& sound) {
+  constexpr int STEP = 512, BACK = 4, APART = SR / 4 / STEP;
+  const int frames = int(sound.size()) / STEP;
+  std::vector<double> loud(frames), jump(frames);
+  for (int f = 0; f < frames; f++) {
+    double e = 0;
+    for (int i = 0; i < STEP; i++) e += double(sound[f * STEP + i]) * sound[f * STEP + i];
+    loud[f] = std::sqrt(e / STEP);
+    double before = f ? loud[f - 1] : 0;
+    for (int b = 1; b <= std::min(BACK, f); b++) before = std::min(before, loud[f - b]);
+    jump[f] = loud[f] - before;
+  }
+  std::vector<int> hits;
+  while (hits.size() < 16) {
+    const auto top = std::max_element(jump.begin(), jump.end());
+    if (top == jump.end() || *top < 0.004 || (!hits.empty() && *top < 0.15 * loud[hits[0]])) break;
+    const int f = int(top - jump.begin());
+    hits.push_back(f);
+    std::fill(jump.begin() + std::max(0, f - APART), jump.begin() + std::min(frames, f + APART), 0.0);
+  }
+  for (int& f : hits) f = std::max(0, (f - 1) * STEP);
+  return hits;
+}

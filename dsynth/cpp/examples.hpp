@@ -1,4 +1,4 @@
-// Three sounds to aim for when you have none to hand. None of them is made with FM.
+// Sounds to try when you have none to hand: three musical ones, then three everyday ones. None is made with FM.
 #pragma once
 #include "evolve.hpp"
 
@@ -54,10 +54,46 @@ inline Sound voice() {
   });
 }
 
+// A handful of small metal clinks
+inline Sound keys() {
+  struct Clink { double start, pitch, volume; };
+  std::vector<Clink> clinks;
+  for (int i = 0; i < 14; i++) clinks.push_back({i ? chance() * 0.7 : 0, 2400 + chance() * 4200, 0.3 + chance() * 0.7});
+  return make(1.1, [&](double t) {
+    double s = 0;
+    for (const Clink& c : clinks) if (t >= c.start) {
+      const double u = t - c.start;
+      s += c.volume * std::exp(-28 * u) * (tone(c.pitch, u) + 0.6 * tone(c.pitch * 1.47, u) + 0.4 * tone(c.pitch * 2.09, u));
+    }
+    return s / 5;
+  });
+}
+
+// A mug hit with a spoon
+inline Sound mug() {
+  return make(0.7, [](double t) {
+    return 0.35 * (tone(1180, t) * std::exp(-11 * t) + 0.7 * tone(2730, t) * std::exp(-19 * t) + 0.4 * tone(4890, t) * std::exp(-32 * t))
+      + 0.3 * (chance() * 2 - 1) * std::exp(-260 * t);
+  });
+}
+
+// A hinge that sticks and slips, quicker and then slower
+inline Sound door() {
+  double place = 0;
+  return make(1.2, [&](double t) {
+    place += (95 + 130 * std::sin(PI * t / 1.2) + 14 * tone(7, t)) / SR;
+    const double u = std::fmod(place, 1) / 150;
+    return 0.6 * (tone(820, u) * std::exp(-500 * u) + 0.6 * tone(1930, u) * std::exp(-700 * u)) * std::sin(PI * t / 1.2);
+  });
+}
+
 }  // namespace detail
 
 inline const Example EXAMPLES[] = {
   {"Plucked string", 48, 1.4, detail::pluckedString},
   {"Bell", 60, 0.3, detail::bell},
   {"Voice \"ah\"", 50, 1.0, detail::voice},
+  {"Jingling keys", 60, 0.8, detail::keys},
+  {"Tapped mug", 60, 0.5, detail::mug},
+  {"Squeaky door", 60, 0.9, detail::door},
 };
