@@ -15,6 +15,14 @@ $('homescreen').hidden = installed || !phone || Date.now() < quietUntil;
 $('homescreen-later').onclick = later;
 $('homescreen-add').onclick = () => { if (ask) install(); else { showSteps(); later(); } };
 
+// Computers show the link for opening Dsynth on a phone
+const LINK = 'https://rsuprijanto11.github.io/dsynth/';
+$('onphone').hidden = phone;
+$('copy-link').onclick = async () => {
+  try { await navigator.clipboard.writeText(LINK); $('copied').textContent = 'Copied. Send it to your phone.'; }
+  catch { $('copied').textContent = 'It couldn\'t be copied. Type the link instead.'; }
+};
+
 // Android and desktop Chrome can install with one press. iPhones have to use the Share menu.
 let ask = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ask = e; });
