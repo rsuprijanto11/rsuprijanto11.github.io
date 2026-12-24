@@ -10,7 +10,7 @@
 const int MIC_CLOCK = 26, MIC_SELECT = 25, MIC_DATA = 33;   // SCK, WS and SD on the microphone
 const int RECORD_BUTTON = 27;
 const int PADS[] = {18, 19, 21, 22};                        // kick, snare, hi-hat, your sound
-const int LIGHT = 2;                                        // the small light on most ESP32 boards
+const int LIGHT = 2;                                        // the kit's light, and the small one on most ESP32 boards
 
 const int RATE = 16000;              // sound measurements per second
 const int CHUNK = 128;               // how many to handle at a time, which takes 8 thousandths of a second

@@ -32,7 +32,11 @@ It has three files to open:
   - `studio.js` is the timeline, and `library.js` is the window of sounds that opens from Add track.
   - `guide.js` is the tutorial and the project ideas. To add an idea, edit the `IDEAS` list.
   - `files.js` keeps projects in the browser and saves WAV files.
-- `kit.html` is the guide to building the board. The board's code is `hardware/dsynth/dsynth.ino`, and `board.js` receives its sound over USB.
+- `kit.html` is the design for the kit, with instructions for building it. The kit is a mock-up, and no real one has been built yet.
+  - `hardware/dsynth/dsynth.ino` is the code for the ESP32, and `board.js` receives its sound over USB.
+  - `hardware/case/case.svg` is the laser-cutting file. `make_case.py` makes it, so change the wood thickness there.
+  - `hardware/Dsynth-Build-Guide.pdf` is the printed guide. After editing `kit.html`, run `tools/make-kit-guide-pdf.sh` to rebuild it.
+  - `img/` has the pictures.
 - `breeder.html` shows an instrument evolving to copy a sound, and exports DX7 patches. `breeder.js` runs it.
 
 The sound engine is C++, in `cpp/`:
