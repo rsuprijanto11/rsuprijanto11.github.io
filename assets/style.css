@@ -198,6 +198,12 @@ figcaption { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; t
 .process span b { color: var(--red); font-weight: 400; margin-right: 6px; }
 .model { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--panel); --poster-color: transparent; }
 
+/* ---------- Keychain table ---------- */
+.shapes { width: 100%; border-collapse: collapse; }
+.shapes th, .shapes td { text-align: left; padding: 13px 16px 13px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.shapes thead th { font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.shapes tbody th { font-weight: 600; }
+
 /* ---------- Footer ---------- */
 .footer { background: var(--black); color: var(--white); padding: clamp(56px, 7vw, 96px) var(--pad) 28px; }
 .footer-cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; padding-bottom: clamp(40px, 5vw, 72px); border-bottom: 1px solid #2a2a2a; }
@@ -232,6 +238,9 @@ figcaption { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; t
   .process { grid-template-columns: repeat(2, 1fr); gap: 16px; }
 }
 @media (max-width: 760px) {
+  .shapes { font-size: 15px; }
+  .shapes th, .shapes td { padding-right: 10px; }
+  .shapes thead th { font-size: 11px; letter-spacing: .02em; }
   .skill-row, .resume-row { grid-template-columns: 1fr; gap: 8px; }
 }
 @media (max-width: 480px) {

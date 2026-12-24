@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=16">
+  <link rel="stylesheet" href="assets/style.css?v=17">
   <script>document.documentElement.classList.add('js')</script>
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 </head>
@@ -25,6 +25,7 @@
       <summary>Projects</summary>
       <div class="menu-panel">
         <a href="#team-project"><span>Team Project</span>Gym Machine Timer</a>
+        <a href="#keychains"><span>Chemistry</span>VSEPR Shape Keychains</a>
         <a href="#pico-1"><span>Pico 1</span>Heat Warning Lights</a>
         <a href="#pico-2"><span>Pico 2</span>Volume Knob with LED Meter</a>
         <a href="#pico-3"><span>Pico 3</span>Ultrasonic Proximity Alarm</a>
@@ -48,6 +49,10 @@
       <img src="assets/img/team/05-final.jpg" alt="">
       <span class="slide-text"><span class="slide-kind">Team Project</span><span class="slide-title">Gym Machine Timer</span><span class="slide-sub">A countdown timer for gym machines, built with Sean Hunt.</span></span>
     </a></li>
+    <li class="slide"><a href="#keychains">
+      <img src="assets/img/chem/keychains.jpg" alt="">
+      <span class="slide-text"><span class="slide-kind">Chemistry</span><span class="slide-title">VSEPR Shape Keychains</span><span class="slide-sub">A molecule shape chart you can carry on your keys.</span></span>
+    </a></li>
     <li class="slide"><a href="#pico-1">
       <img src="assets/img/pico1/thumb.jpg" alt="">
       <span class="slide-text"><span class="slide-kind">Pico 1</span><span class="slide-title">Heat Warning Lights</span><span class="slide-sub">LEDs glow on one by one as the temperature rises.</span></span>
@@ -66,7 +71,7 @@
     </a></li>
   </ol>
   <div class="carousel-bar">
-    <div class="dashes" id="dashes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="dashes" id="dashes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="arrows">
       <button type="button" id="prev" aria-label="Previous project"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
       <button type="button" id="next" aria-label="Next project"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
@@ -196,6 +201,44 @@
     </div>
   </section>
 
+
+  <!-- ===================== CHEMISTRY ===================== -->
+  <section class="block" id="keychains">
+    <div class="frame project reveal">
+      <p class="label">— Chemistry</p>
+      <h2 class="headline">VSEPR Shape Keychains</h2>
+      <p class="byline">Ryan Suprijanto · Northeastern University</p>
+
+      <div class="split">
+        <img class="shot" src="assets/img/chem/keychains.jpg" alt="Eight clear acrylic keychains on a wooden table, each with a molecule shape and its details" loading="lazy">
+        <dl class="facts">
+          <dt>What it does</dt>
+          <dd>Turns a chemistry reference table into eight keychains. Each one shows a molecule shape and explains it, using VSEPR (valence shell electron pair repulsion): electron pairs push each other apart, and that sets the shape.</dd>
+          <dt>Made from</dt>
+          <dd>Clear acrylic, made on a laser cutter</dd>
+          <dt>My role</dt>
+          <dd>Came up with the idea and made the keychains</dd>
+          <dt>Reference</dt>
+          <dd>Zumdahl et al., <cite>Chemistry</cite>, 10th ed., Cengage, 2018</dd>
+        </dl>
+      </div>
+
+      <p class="label sub-label">— On the keychains</p>
+      <table class="shapes">
+        <thead><tr><th scope="col">Shape</th><th scope="col">Type</th><th scope="col">Angle</th><th scope="col">Example</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Linear</th><td>AX₂</td><td>180°</td><td>CO₂</td></tr>
+          <tr><th scope="row">Bent</th><td>AX₂E</td><td>~119°</td><td>SO₂</td></tr>
+          <tr><th scope="row">Trigonal planar</th><td>AX₃</td><td>120°</td><td>BF₃</td></tr>
+          <tr><th scope="row">Trigonal pyramidal</th><td>AX₃E</td><td>~107°</td><td>NH₃</td></tr>
+          <tr><th scope="row">Tetrahedral</th><td>AX₄</td><td>109.5°</td><td>CH₄</td></tr>
+          <tr><th scope="row">Bent</th><td>AX₂E₂</td><td>~104.5°</td><td>H₂O</td></tr>
+          <tr><th scope="row">Trigonal bipyramidal</th><td>AX₅</td><td>90°, 120°</td><td>PCl₅</td></tr>
+          <tr><th scope="row">Octahedral</th><td>AX₆</td><td>90°</td><td>SF₆</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
   <!-- ===================== PICO 1 ===================== -->
   <section class="block" id="pico-1">
@@ -340,6 +383,7 @@
   <div class="footer-cols">
     <div><h3>Projects</h3>
       <a href="#team-project">Gym Machine Timer</a>
+      <a href="#keychains">VSEPR Shape Keychains</a>
       <a href="#pico-1">Heat Warning Lights</a>
       <a href="#pico-2">Volume Knob with LED Meter</a>
       <a href="#pico-3">Ultrasonic Proximity Alarm</a>
