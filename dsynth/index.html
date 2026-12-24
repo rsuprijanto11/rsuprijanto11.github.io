@@ -18,9 +18,9 @@
   <script src="../assets/theme.js?v=1"></script>
   <link rel="stylesheet" href="../assets/style.css?v=25">
   <link rel="stylesheet" href="style.css?v=3">
-  <link rel="stylesheet" href="dsynth.css?v=20">
+  <link rel="stylesheet" href="dsynth.css?v=21">
   <script type="module" src="dsynth.js?v=17"></script>
-  <script type="module" src="install.js?v=1"></script>
+  <script type="module" src="install.js?v=2"></script>
 </head>
 <body>
 
@@ -47,6 +47,11 @@
 
 <main class="app broad">
   <div id="page-home" hidden>
+    <section class="homescreen" id="homescreen" aria-labelledby="homescreen-title" hidden>
+      <img src="app/icon-192.png" width="52" height="52" alt="">
+      <div><h2 id="homescreen-title">Put Dsynth on your home screen</h2><p>It opens like an app, and works without the internet.</p></div>
+      <div class="row"><button type="button" class="pill go" id="homescreen-add">Add it</button><button type="button" class="pill" id="homescreen-later">Not now</button></div>
+    </section>
     <div class="intro">
       <h1><svg class="logo-big" viewBox="0 0 412.1 72.0" role="img" aria-label="Dsynth"><use href="#logo"/></svg></h1>
       <p>Make music from any sound. Record a door, a laugh or your own name, and turn it into a band. You don't need to know anything about music.</p>
@@ -250,8 +255,9 @@
 <dialog class="library small app" id="install" aria-labelledby="install-title">
   <div class="library-head"><h2 id="install-title">Get the app</h2><button type="button" class="mini close" id="install-close" aria-label="Close">×</button></div>
   <p>Put Dsynth on your phone or computer. It works without the internet once it's set up.</p>
+  <p id="install-now" hidden><button type="button" class="pill go">Install</button></p>
   <div id="install-windows"><h3>Windows</h3><p><a class="pill go" href="https://github.com/rsuprijanto11/rsuprijanto11.github.io/releases/latest/download/Dsynth-Setup.exe">Download for Windows</a></p><p class="hint">Windows may warn you, because the app is new and isn't signed by a company. Press <b>More info</b>, then <b>Run anyway</b>.</p></div>
-  <div id="install-android"><h3>Android</h3><p class="row"><button type="button" class="pill go" id="install-now" hidden>Install</button><a class="pill" href="https://github.com/rsuprijanto11/rsuprijanto11.github.io/releases/latest/download/Dsynth.apk">Download the APK</a></p><p class="hint">Without the APK: open Dsynth in Chrome, press <b>⋮</b>, then <b>Add to Home screen</b>.</p></div>
+  <div id="install-android"><h3>Android</h3><ol><li>Open Dsynth in Chrome.</li><li>Tap <b>⋮</b> at the top.</li><li>Choose <b>Add to Home screen</b>, then <b>Install</b>.</li></ol></div>
   <div id="install-iphone"><h3>iPhone or iPad</h3><ol><li>Open Dsynth in Safari.</li><li>Tap <b>Share</b>, the square with an arrow pointing up.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
   <div id="install-scan"><h3>Open it on your phone</h3><img src="app/qr.svg" width="150" height="150" alt="QR code for rsuprijanto11.github.io/dsynth"><p>Scan this with your phone's camera, or type <b>rsuprijanto11.github.io/dsynth</b>.</p></div>
 </dialog>
@@ -288,6 +294,7 @@
   </div>
 </dialog>
 
+<div class="nudge" id="update" role="status" hidden><p>There's a new version of Dsynth. Your song is saved, so you can update now.</p><div class="row"><button type="button" class="pill go" id="update-now">Update</button><button type="button" class="pill" id="update-later">Later</button></div></div>
 <div class="nudge" id="nudge" role="status" hidden><p id="nudge-text"></p><div class="row"><button type="button" class="pill go" id="nudge-do">Download song</button><button type="button" class="pill" id="nudge-ok">OK</button></div></div>
 
 <dialog class="library small app" id="naming" aria-labelledby="naming-title">

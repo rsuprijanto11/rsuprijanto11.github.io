@@ -1,5 +1,0 @@
-<resources>
-    <color name="background">#0c0d0f</color>
-    <color name="icon">#e2231a</color>
-    <string name="asset_statements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://rsuprijanto11.github.io\" } }]</string>
-</resources>

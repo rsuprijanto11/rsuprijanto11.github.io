@@ -11,6 +11,7 @@ const HOW = [
   ['Add an effect', 'echo reverb robot distortion crunch plugin plug-in', ['Tap a track, then Effects.', 'Choose one from Add an effect, and move its sliders.', 'Try Robot on your voice, or Echo on a melody.']],
   ['Use your own plug-ins', 'plugin plug-in vst upload dx7 syx javascript code', ['For effects, open a track\'s Effects and press Upload a plug-in. Dsynth plug-ins end in .js. Get the example there to make your own.', 'For DX7 sounds, press Add track, then DX7 sounds, and upload a .syx file.', 'Only add files from people you trust.']],
   ['Make a sound fuller', 'layer depth thicker sounds', ['Tap a track, then Sounds.', 'Press Add a layer, or Layer it for me.', 'Move the Left/right sliders apart so each layer has its own space.']],
+  ['Put Dsynth on your home screen', 'install app phone android iphone ipad download offline update', ['On Android, open Dsynth in Chrome, tap ⋮, and choose Add to Home screen.', 'On an iPhone or iPad, open it in Safari, tap Share, and choose Add to Home Screen.', 'When there\'s a new version, Dsynth asks if you want to update.']],
   ['Share or download your song', 'export wav save file send', ['Open your song on the Timeline.', 'Press Download. On a phone, it\'s the arrow next to Save.', 'You get a WAV file that plays anywhere.']],
 ];
 const PROBLEMS = [

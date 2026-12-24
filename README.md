@@ -55,13 +55,12 @@ People can add two kinds of plug-in file:
 
 VST and AU plug-ins can't run in Dsynth, including in the Windows app.
 
-### Phone and Windows apps
+### Windows app and home screen
 
 - `apps/windows/` puts the whole app inside a Windows program, so it works offline. In that folder, run `npm install`, `node copy-site.js` and `npx electron-builder --win dir --x64 --publish never`, then make the installer with `makensis installer.nsi`. Do this again whenever `dsynth/` changes.
-- `apps/android/` is an Android app that opens the live site, so it only needs rebuilding when something in that folder changes: `gradle :app:assembleRelease -Pkey=<signing key file> -Ppassword=<its password>`. `.well-known/assetlinks.json` proves that the app and the site belong together.
-- The Download window links to `Dsynth-Setup.exe` and `Dsynth.apk` in the repository's latest GitHub release.
-
-The Android signing key isn't in this repository, and must never be added to it. Keep it safe: Android only accepts an update signed with the same key.
+- On phones, the home page asks people to add Dsynth to their home screen. It's the live site, so there's nothing separate to build.
+- **When you publish a change**, raise the number in `sw.js` and `VERSION` in `install.js` together. Copies of the app that are already open then ask to update.
+- The Download window links to `Dsynth-Setup.exe` in the repository's latest GitHub release.
 
 ### Sound engine
 

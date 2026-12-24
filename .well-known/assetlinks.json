@@ -1,4 +1,0 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": { "namespace": "android_app", "package_name": "io.github.rsuprijanto11.dsynth", "sha256_cert_fingerprints": ["60:6C:2F:BE:E0:92:5B:C1:57:38:E3:9B:E0:F4:CB:9D:13:2C:9F:16:12:83:2C:3F:D1:F8:91:72:AC:82:86:71"] }
-}]
