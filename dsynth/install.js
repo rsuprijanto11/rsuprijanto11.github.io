@@ -1,6 +1,6 @@
 // Putting Dsynth on a phone's home screen or a computer, and updating it once it's there
-const VERSION = 3;                         // when you publish a change, raise this and the number in sw.js together
-const WINDOWS_READY = false;               // make this true once Dsynth-Setup.exe is in a GitHub release
+const VERSION = 4;                         // when you publish a change, raise this and the number in sw.js together
+const WINDOWS_READY = true;                // make this true once Dsynth-Setup.exe is in a GitHub release
 const $ = (id) => document.getElementById(id);
 const windowsApp = location.protocol === 'app:', installed = windowsApp || matchMedia('(display-mode: standalone)').matches || !!navigator.standalone;
 if (installed) document.documentElement.classList.add('in-app');
