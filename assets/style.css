@@ -88,7 +88,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 main { display: block; }
 .section, .block { padding: clamp(72px, 10vw, 140px) var(--pad); border-top: 1px solid var(--line); }
 #about { border-top: 0; }
-#about .label, .about-text { margin-left: 28%; }
+#about .label, .about-text, .about-more { margin-left: 28%; }
+.about-more { margin-top: 24px; max-width: 52ch; color: var(--muted); }
 .about-text { font-size: clamp(24px, 2.6vw, 36px); line-height: 1.32; letter-spacing: -0.01em; max-width: 34ch; }
 .big, .headline {
   margin: 0; font-weight: 600; font-size: clamp(40px, 6vw, 84px);
@@ -198,7 +199,7 @@ figcaption { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; t
   .logo { font-size: 13px; }
   .hero { grid-template-columns: 1fr; min-height: 78vh; padding-top: 120px; }
   .hero-sub { grid-column: 1; }
-  #about .label, .about-text { margin-left: 0; }
+  #about .label, .about-text, .about-more { margin-left: 0; }
   .carousel { --slide: calc(100vw - 56px); }
   .slide img { aspect-ratio: 4 / 5; }
   .footer-cols { grid-template-columns: 1fr 1fr; }
