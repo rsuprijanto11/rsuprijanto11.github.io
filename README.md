@@ -60,7 +60,7 @@ VST and AU plug-ins can't run in Dsynth, including in the Windows app.
 - `apps/windows/` puts the whole app inside a Windows program, so it works offline. In that folder, run `npm install`, `node copy-site.js` and `npx electron-builder --win dir --x64 --publish never`, then make the installer with `makensis installer.nsi`. Do this again whenever `dsynth/` changes.
 - On phones, the home page asks people to add Dsynth to their home screen. It's the live site, so there's nothing separate to build.
 - **When you publish a change**, raise the number in `sw.js` and `VERSION` in `install.js` together. Copies of the app that are already open then ask to update.
-- The Download window links to `Dsynth-Setup.exe` in the repository's latest GitHub release.
+- The Download window links to `Dsynth-Setup.exe` in the repository's latest GitHub release. The link stays hidden until `WINDOWS_READY` in `install.js` is `true`.
 
 ### Sound engine
 

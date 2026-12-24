@@ -1,5 +1,6 @@
 // Putting Dsynth on a phone's home screen or a computer, and updating it once it's there
 const VERSION = 3;                         // when you publish a change, raise this and the number in sw.js together
+const WINDOWS_READY = false;               // make this true once Dsynth-Setup.exe is in a GitHub release
 const $ = (id) => document.getElementById(id);
 const windowsApp = location.protocol === 'app:', installed = windowsApp || matchMedia('(display-mode: standalone)').matches || !!navigator.standalone;
 if (installed) document.documentElement.classList.add('in-app');
@@ -36,7 +37,7 @@ async function install() {
 }
 function showSteps() {
   $('install-now').hidden = !ask;
-  $('install-windows').hidden = phone;
+  $('install-windows').hidden = phone || !WINDOWS_READY;
   $('install-android').hidden = iphone || (phone && !!ask);
   $('install-iphone').hidden = phone && !iphone;
   $('install-scan').hidden = phone;
