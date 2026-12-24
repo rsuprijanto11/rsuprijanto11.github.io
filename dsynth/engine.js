@@ -102,6 +102,11 @@ export const EXAMPLES = Array.from({ length: cpp.exampleCount() }, (_, i) => ({
   make: () => output(cpp.exampleSound(i)),
 }));
 
+// Ready-made instruments for each of the six slots: { name } for the list, and the sound or patch by number
+export const PRESETS = Array.from({ length: 6 }, (_, slot) => Array.from({ length: cpp.presetCount(slot) }, (_, i) => text(cpp.presetName(slot, i))));
+export const presetDrum = (slot, i) => output(cpp.presetDrum(slot, i));
+export function presetPatch(slot, i) { cpp.presetPatch(slot, i); return getPatch(0, 1); }
+
 /* Writing music. Parts are four bars of 16 steps, as [{ row, at, len }]. */
 export const GENRES = Array.from({ length: cpp.genreCount() }, (_, i) => {
   const [slowest, fastest, mood, swing, bass, melody] = Array.from({ length: 6 }, (_, f) => cpp.genreFact(i, f));

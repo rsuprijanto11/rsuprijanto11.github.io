@@ -20,6 +20,14 @@ inline Sound filter(const Sound& in, double cutoff, bool high) {
   return out;
 }
 
+inline double tone(double hz, double t) { return std::sin(2 * PI * hz * t); }
+
+template <class F> Sound make(double seconds, F f) {
+  Sound s(size_t(seconds * SR));
+  for (size_t i = 0; i < s.size(); i++) s[i] = float(f(double(i) / SR));
+  return s;
+}
+
 inline void setPeak(Sound& s, double level) {
   double peak = 0;
   for (float v : s) peak = std::max(peak, double(std::abs(v)));

@@ -5,6 +5,7 @@
 #include "compose.hpp"
 #include "examples.hpp"
 #include "kit.hpp"
+#include "presets.hpp"
 
 #define EXPORT(name) __attribute__((export_name(#name))) name
 
@@ -93,6 +94,13 @@ int EXPORT(genreFact)(int i, int fact) {
 }
 int EXPORT(styleCount)(int melody) { return int(melody ? std::size(MELODY_STYLES) : std::size(BASS_STYLES)); }
 const char* EXPORT(styleName)(int melody, int i) { return melody ? MELODY_STYLES[i] : BASS_STYLES[i]; }
+
+// Ready-made instruments. Slots 0 to 3 are drums, 4 is bass and 5 is melody.
+static const std::vector<PatchPreset>& patchPresets(int slot) { return slot == 4 ? bassPresets() : melodyPresets(); }
+int EXPORT(presetCount)(int slot) { return int(slot < 4 ? drumPresets(slot).size() : patchPresets(slot).size()); }
+const char* EXPORT(presetName)(int slot, int i) { return slot < 4 ? drumPresets(slot)[i].name : patchPresets(slot)[i].name; }
+int EXPORT(presetDrum)(int slot, int i) { output = drumPresets(slot)[i].make(); return int(output.size()); }
+void EXPORT(presetPatch)(int slot, int i) { patches.assign(1, patchPresets(slot)[i].patch); }
 
 int EXPORT(exampleCount)() { return int(std::size(EXAMPLES)); }
 const char* EXPORT(exampleName)(int i) { return EXAMPLES[i].name; }

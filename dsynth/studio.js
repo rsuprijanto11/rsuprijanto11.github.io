@@ -1,7 +1,7 @@
 // The editing space: tracks and clips on a timeline, with a note editor underneath.
 // Time is counted in steps. A step is a sixteenth note, so a beat is 4 steps and a bar is 16.
 import { SR, GENRES, BASS_STYLES, MELODY_STYLES, newChords, writeDrums, writeBass, writeMelody } from './engine.js';
-import { kit, NAMES, BASS, MELODY, MOODS, MOST_LAYERS, ROWS, noteOf, rowName, soundOf, toBuffer, loudest } from './instruments.js';
+import { kit, SLOTS, EXTRA, BASS, MELODY, nameOf, isOff, ownSound, MOODS, MOST_LAYERS, ROWS, noteOf, rowName, soundOf, toBuffer, loudest } from './instruments.js';
 import { Microphone, readFile, withoutClick } from './players.js';
 import { saveWav } from './files.js';
 import { did } from './guide.js';
@@ -16,12 +16,13 @@ const MOST_AUDIO = 240;                    // longest recording or file, in seco
 //   audio: { sound, skip, seconds }                            part of a recording, in seconds
 // A track's `layers` are the sounds that play together on every note: [{ from, octave, volume, pan }].
 // `from` is one of the six instruments. A drums track has a list like that for each of its four rows.
-export const song = {
+const BLANK = {
   tracks: [], clips: [], tempo: 105, mood: 'Happy', swing: 0, loop: { on: false, from: 0, to: 64 },
   chords: null,                            // four bars of chords, which every written part follows
   // `own` lists which of tempo, mood and swing you set yourself, so writing a song leaves them alone
   style: { genre: 0, drums: 0, bass: GENRES[0].bass, melody: GENRES[0].melody, layered: true, own: {} },
 };
+export const song = structuredClone(BLANK);
 export const sounds = new Map();           // recordings by id
 let picked = { track: null, clip: null }, playhead = 0, zoom = 9, lastLength = 2;
 let changed = () => {};                    // called after every edit, to save it
@@ -140,7 +141,7 @@ function writeSong() {
   song.chords = newChords(scale());
   // Every chorus uses the same notes, and so does every verse, so the song has something to remember
   const partFor = (kind, energy) => (written[kind + energy] ??= {
-    drums: () => writeDrums(style.drums, energy),
+    drums: () => writeDrums(style.drums, energy).filter((n) => !isOff(n.row)),
     bass: () => writeBass(style.bass, scale(), song.chords, kicksIn(partFor('drums', energy))),
     melody: () => writeMelody(style.genre, style.melody, energy, scale(), song.chords),
     chords: () => writeMelody(style.genre, MELODY_STYLES.length - 1, energy, scale(), song.chords),
@@ -149,7 +150,9 @@ function writeSong() {
   const old = song.tracks.find((t) => t.role === 'chords');
   if (old && !style.layered) removeTrack(old);
   let first;
+  const off = { bass: isOff(BASS), melody: isOff(MELODY), chords: isOff(MELODY) };   // instruments you chose not to use
   for (const kind of ['drums', 'bass', 'melody', ...(style.layered ? ['chords'] : [])]) {
+    if (off[kind] && !song.tracks.some((t) => t.kind === kind)) continue;
     let track = song.tracks.find((t) => (kind === 'chords' ? t.role === 'chords' : t.kind === kind && !t.role));
     if (!track) {
       track = addTrack(kind === 'chords' ? 'melody' : kind);
@@ -158,17 +161,19 @@ function writeSong() {
     if (!track.layers || track.autoLayers) layerForMe(track, style.layered);
     song.clips = song.clips.filter((c) => c.track !== track.id);
     let start = 0;
+    if (off[kind]) continue;
     for (const [, letter, bars] of genre.sections.matchAll(/(\w)(\d)/g)) {
       const [label, energy] = SECTIONS[letter], length = bars * BAR;
       if (PLAYS_IN[kind].includes(letter)) {
         const notes = partFor(kind, kind === 'melody' && letter === 'b' ? 2 : energy);
+        if (!notes.length) { start += length; continue; }
         const clip = Object.assign(addClip(track, start, FOUR_BARS, structuredClone(notes)), { length, label });
         first ??= clip;
       }
       start += length;
     }
   }
-  picked = { track: first.track, clip: first.id };
+  picked = { track: first?.track ?? null, clip: first?.id ?? null };
 }
 
 // Writes one clip again in the chosen pattern, to fit the chords and drums around it
@@ -209,13 +214,15 @@ function layerForMe(track, layered = true) {
   track.autoLayers = true;
   track.layers = plain(track);
   if (!layered) return;
+  const own = !!ownSound(EXTRA);           // only your own sound suits being mixed into everything
   if (track.kind === 'drums') {
+    if (!own) return;
     track.layers[0].push(layer(3, 0.25, -1));
     track.layers[1].push(layer(3, 0.3));
     track.layers[2].push(layer(3, 0.15, 1, 0.35));
     track.layers[3].push(layer(3, 0.3, 1, -0.4));
   } else if (track.kind === 'bass') track.layers.push(layer(MELODY, 0.3, 1));
-  else track.layers.push(layer(MELODY, 0.35, 1, 0.45), layer(3, 0.35, 0, -0.45));
+  else track.layers.push(layer(MELODY, 0.35, 1, 0.45), own ? layer(EXTRA, 0.35, 0, -0.45) : layer(BASS, 0.35, 0, -0.45));
 }
 
 /* ---------- Sound ---------- */
@@ -819,7 +826,7 @@ function showLayers(track) {
   };
   $('layers').replaceChildren(...groups.map((row) => {
     const group = make('div', 'layer-group'), top = make('div', 'layer-top'), list = layersOf(track, row);
-    const name = track.kind === 'drums' ? NAMES[row] : track.name, listen = make('button', 'pill', 'Play');
+    const name = track.kind === 'drums' ? nameOf(row) : track.name, listen = make('button', 'pill', 'Play');
     listen.setAttribute('aria-label', `Play ${name} with its layers`);
     listen.onclick = () => playRow(track.kind, row, track);
     top.append(make('h4', '', name), listen);
@@ -833,7 +840,7 @@ function showLayers(track) {
         return el;
       };
       const from = make('select'), octave = make('select');
-      from.append(...NAMES.map((n, k) => new Option(n, k)));
+      from.append(...SLOTS.map((_, k) => new Option(isOff(k) ? `${nameOf(k)} (not used)` : nameOf(k), k)));
       octave.append(...[[2, '2 octaves up'], [1, '1 octave up'], [0, 'Same pitch'], [-1, '1 octave down'], [-2, '2 octaves down']].map(([v, n]) => new Option(n, v)));
       const slider = (min) => Object.assign(make('input'), { type: 'range', min, max: 1, step: 0.05 });
       const volume = make('label', '', 'Volume'), side = make('label', '', 'Left/right'), loud = slider(0), pan = slider(-1);
@@ -1058,7 +1065,7 @@ addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout
 
 addEventListener('keydown', (e) => {
   const typing = e.target.matches('select, input:not([type=range], [type=checkbox])');
-  if (typing || e.altKey || $('welcome').open) return;
+  if (typing || e.altKey || $('page-timeline').hidden) return;
   const key = e.key.toLowerCase(), track = trackOf(picked.track);
   if (e.ctrlKey || e.metaKey) {
     if (key === 'z') e.shiftKey ? step(redo, undo) : step(undo, redo);
@@ -1082,20 +1089,32 @@ addEventListener('keydown', (e) => {
 });
 
 /* ---------- Opening a song ---------- */
+// Opens a project's music, or an empty song with the usual three tracks
 export function openSong(saved, onChange) {
-  if (saved) Object.assign(song, saved);
-  else {
-    for (const kind of ['drums', 'bass', 'melody']) addTrack(kind);
-    writeSong();
-  }
+  changed = () => {};
+  if (playing) stop();
+  undo.length = redo.length = 0;
+  audioBuffers.clear();
+  for (const key of Object.keys(song)) delete song[key];
+  Object.assign(song, structuredClone(BLANK), saved);
+  if (!saved) for (const kind of ['drums', 'bass', 'melody']) addTrack(kind);
   song.style.own ??= {};
   song.swing = { 0.22: 0.5, 0.3: 1 }[song.swing] ?? song.swing;   // how older songs stored it
-  picked.track ??= song.tracks[0]?.id ?? null;
+  picked = { track: song.tracks[0]?.id ?? null, clip: null };
+  playhead = 0;
+  view = 'notes';
   changed = onChange;
+}
+// Draws everything, now that the page is showing
+export function showTimeline() {
   refresh();
+  $('timeline').scrollLeft = 0;
+  say(song.clips.length ? 'Drag clips to move them, and drag their edges to repeat or shorten them. Pick one to change its notes or sounds.'
+    : 'Your song is empty. Pick a genre and press "Write a song for me", or press + on a track to start your own.');
 }
 // Songs from before the timeline had four one-bar parts of 16 rows by 16 steps
 export function fromParts({ parts, tempo, mood, repeat }) {
+  Object.assign(song, structuredClone(BLANK));
   const tracks = ['drums', 'bass', 'melody'].map(addTrack);
   let start = 0;
   for (const part of parts) {
@@ -1108,7 +1127,7 @@ export function fromParts({ parts, tempo, mood, repeat }) {
     }
     start += BAR * repeat;
   }
-  return { ...song, tempo, mood };
+  return { ...structuredClone(song), tempo, mood };
 }
 // Only the recordings the song or Undo still needs
 export function soundsInUse() {

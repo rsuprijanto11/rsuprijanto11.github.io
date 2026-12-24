@@ -1,20 +1,44 @@
-// Keeps your work in this browser, and saves sounds as WAV files
+// Keeps projects in this browser, and saves sounds as WAV files
 import { SR } from './engine.js';
 
-function store(mode, work) {
+// Each project is stored whole in `projects`. `cards` has just enough to list them without loading every sound.
+function store(names, mode, work) {
   return new Promise((done, fail) => {
-    const open = indexedDB.open('dsynth', 1);
-    open.onupgradeneeded = () => open.result.createObjectStore('work');
+    const open = indexedDB.open('dsynth', 2);
+    open.onupgradeneeded = () => {
+      for (const name of ['work', 'projects', 'cards']) if (!open.result.objectStoreNames.contains(name)) open.result.createObjectStore(name);
+    };
     open.onerror = () => fail(open.error);
+    open.onblocked = () => fail(new Error('Close your other Dsynth tabs, then reload this page.'));
     open.onsuccess = () => {
-      const change = open.result.transaction('work', mode), request = work(change.objectStore('work'));
-      change.oncomplete = () => { open.result.close(); done(request.result); };
-      change.onerror = change.onabort = () => { open.result.close(); fail(change.error); };
+      const db = open.result;
+      db.onversionchange = () => db.close();
+      const change = db.transaction(names, mode), request = work(...names.map((n) => change.objectStore(n)));
+      change.oncomplete = () => { db.close(); done(request?.result); };
+      change.onerror = change.onabort = () => { db.close(); fail(change.error); };
     };
   });
 }
-export const keep = (project) => store('readwrite', (s) => s.put(project, 'project'));
-export const recall = () => store('readonly', (s) => s.get('project'));
+export const saveProject = (project, card) => store(['projects', 'cards'], 'readwrite', (p, c) => { p.put(project, project.id); return c.put(card, card.id); });
+export const loadProject = (id) => store(['projects'], 'readonly', (p) => p.get(id));
+export const deleteProject = (id) => store(['projects', 'cards'], 'readwrite', (p, c) => { p.delete(id); return c.delete(id); });
+export const listProjects = async () => (await store(['cards'], 'readonly', (c) => c.getAll())).sort((a, b) => b.edited - a.edited);
+
+// Dsynth used to keep only one song. This takes it out, so it can become a project.
+export async function takeOldSong() {
+  const work = await store(['work'], 'readonly', (w) => w.get('project'));
+  if (work?.kit?.source) return { kit: work.kit, song: work.song, sounds: work.sounds };
+  let old = null;
+  try { old = JSON.parse(localStorage.getItem('dsynth')); } catch { /* storage is off, or it isn't a song */ }
+  if (!old?.source) return null;
+  const raw = Uint8Array.from(atob(old.source), (c) => c.charCodeAt(0));
+  return { parts: old, sounds: new Map(), kit: { name: old.name, seeds: old.seeds, volumes: old.volumes,
+    source: Float32Array.from(new Int16Array(raw.buffer), (v) => v / 32767), patches: old.patches.map((p) => p && Uint8Array.from(p)) } };
+}
+export async function forgetOldSong() {
+  await store(['work'], 'readwrite', (w) => w.delete('project'));
+  try { localStorage.removeItem('dsynth'); } catch { /* storage is off */ }
+}
 
 // `channels` is one sound for mono, or two for stereo
 export function saveWav(channels, name) {

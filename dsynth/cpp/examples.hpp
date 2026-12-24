@@ -1,18 +1,10 @@
 // Sounds to try when you have none to hand: three musical ones, then three everyday ones. None is made with FM.
 #pragma once
-#include "evolve.hpp"
+#include "kit.hpp"
 
 struct Example { const char* name; int note; double hold; Sound (*make)(); };
 
 namespace detail {
-
-inline double tone(double hz, double t) { return std::sin(2 * PI * hz * t); }
-
-template <class F> Sound make(double seconds, F f) {
-  Sound s(size_t(seconds * SR));
-  for (size_t i = 0; i < s.size(); i++) s[i] = float(f(double(i) / SR));
-  return s;
-}
 
 // Karplus-Strong: a burst of noise going round a loop that slowly softens it
 inline Sound pluckedString() {

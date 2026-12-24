@@ -12,8 +12,8 @@
   <script src="../assets/theme.js?v=1"></script>
   <link rel="stylesheet" href="../assets/style.css?v=25">
   <link rel="stylesheet" href="style.css?v=3">
-  <link rel="stylesheet" href="dsynth.css?v=8">
-  <script type="module" src="dsynth.js?v=6"></script>
+  <link rel="stylesheet" href="dsynth.css?v=9">
+  <script type="module" src="dsynth.js?v=7"></script>
 </head>
 <body>
 
@@ -23,41 +23,90 @@
     <a class="nav-about" href="../#about">About</a>
     <a href="../#projects">Projects</a>
     <a href="../resume.html">Resume</a>
+    <button type="button" class="help-link" id="help">Tutorial</button>
     <button type="button" class="theme" aria-label="Switch between dark and light"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sun" d="M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/><path class="moon" d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z"/></svg></button>
   </nav>
 </header>
 
+<nav class="steps" id="steps" aria-label="Project" hidden>
+  <a href="#home">My projects</a>
+  <input type="text" class="project-name" id="project-name" maxlength="40" aria-label="Project name" spellcheck="false" autocomplete="off">
+  <div class="stages"><button type="button" class="pill" id="go-sounds">1. Sounds</button><button type="button" class="pill" id="go-timeline">2. Timeline</button></div>
+  <span class="saved" id="saved" role="status"></span>
+  <button type="button" class="pill" id="save-project">Save project</button>
+</nav>
+
 <main class="app broad">
-  <div class="intro">
-    <h1>Dsynth</h1>
-    <p>Turn any sound into music. Record a door, a laugh or a set of keys, and Dsynth builds a drum kit and two instruments from it.</p>
-    <div class="row help"><button type="button" class="pill go" id="help">How to use it</button><button type="button" class="pill" id="help-ideas">Project ideas</button></div>
+  <div id="page-home" hidden>
+    <div class="intro">
+      <h1>Dsynth</h1>
+      <p>Make music from any sound. Record a door, a laugh or your own name, and turn it into a band. You don't need to know anything about music.</p>
+      <div class="row start"><button type="button" class="pill go big" id="new-project">New project</button><button type="button" class="pill big" id="learn">Show me how</button></div>
+    </div>
+    <h2 class="list-title">My projects</h2>
+    <p class="hint" id="no-projects">Nothing here yet. Press New project to make your first song, or Show me how to learn by doing.</p>
+    <p class="status bad" id="home-status" role="status"></p>
+    <div class="projects" id="projects"></div>
+    <p class="hint">Projects and recordings stay on this computer and are never sent anywhere.</p>
+    <section class="about">
+    <div>
+      <h2>The problem</h2>
+      <p>Synthesis automation: create software and hardware that take sound bites you wouldn't normally consider music, and turn them into musical sounds.</p>
+    </div>
+    <div>
+      <h2>Who it's for</h2>
+      <p>People who aren't musically inclined, and people who want a unique sound to spice up the music they make.</p>
+    </div>
+    <div>
+      <h2>Look inside</h2>
+      <p><a href="kit.html">Build the board</a> and learn how each part works, or <a href="breeder.html">watch an instrument evolve</a> to copy a sound.</p>
+    </div>
+  </section>
   </div>
 
-  <section class="box" id="pick" aria-labelledby="h-sound">
-    <div class="box-head"><h2 id="h-sound">1. Pick a sound</h2><button type="button" class="pill" id="play-source">Play</button></div>
-    <canvas id="source-pic" class="wave" role="img" aria-label="Your sound over time"></canvas>
-    <div class="row">
-      <button type="button" class="pill go" id="record">Record a sound</button>
-      <button type="button" class="pill" id="open">Upload a sound</button>
-      <input type="file" id="file" accept="audio/*" hidden>
-      <button type="button" class="pill" id="board">Connect Dsynth board</button>
-      <label>Sound <select id="example"></select></label>
-      <button type="button" class="pill" id="another" hidden>Use another part</button>
+  <div id="page-new" hidden>
+    <div class="intro">
+      <p class="back"><a href="#home">My projects</a></p>
+      <h1>New project</h1>
+      <p>Pick an idea to get a short list of steps, or start from scratch and do anything you like.</p>
     </div>
-    <p id="sound-status" class="status" role="status"></p>
-  </section>
+    <button type="button" class="scratch" id="from-scratch"><strong>Start from scratch</strong><span>An empty project with every instrument ready to use.</span></button>
+    <h2 class="list-title">Project ideas</h2>
+    <div class="ideas" id="ideas"></div>
+    <p class="hint">Like building things? <a href="kit.html">Make your own Dsynth board</a> with a microphone and drum pads.</p>
+  </div>
 
-  <section class="box" aria-labelledby="h-kit">
-    <div class="box-head"><h2 id="h-kit">2. Play your instruments</h2><p class="hint">Tap one, or press 1 to 6 on your keyboard.</p></div>
-    <div id="kit" class="kit"></div>
-  </section>
+  <div id="page-sounds" class="stack" hidden>
+    <div class="intro">
+      <h1>Sounds</h1>
+      <p>Add sounds of your own, then choose what each instrument plays.</p>
+    </div>
+    <section class="box" id="add-sounds" aria-labelledby="h-sounds">
+      <div class="box-head"><h2 id="h-sounds">Your sounds</h2></div>
+      <div class="row">
+        <button type="button" class="pill go" id="record">Record a sound</button>
+        <button type="button" class="pill" id="open">Upload a sound</button>
+        <input type="file" id="file" accept="audio/*" hidden>
+        <select id="everyday" aria-label="Add an everyday sound"><option value="">Add an everyday sound</option></select>
+        <button type="button" class="pill" id="board">Connect Dsynth board</button>
+      </div>
+      <p id="sound-status" class="status" role="status"></p>
+      <p class="hint" id="no-sounds">No sounds yet. The first one you add turns into a whole band.</p>
+      <div class="my-sounds" id="my-sounds"></div>
+    </section>
+    <section class="box" aria-labelledby="h-kit">
+      <div class="box-head"><h2 id="h-kit">Your band</h2><p class="hint">Tap one, or press 1 to 6 on your keyboard.</p></div>
+      <div id="kit" class="kit"></div>
+    </section>
+    <div class="next"><button type="button" class="pill go big" id="next">Next: make a song</button></div>
+  </div>
 
+  <div id="page-timeline" class="stack" hidden>
   <section class="studio" id="studio" aria-labelledby="h-song">
     <div class="tools">
-      <h2 id="h-song">3. Make a song</h2>
+      <h1 id="h-song">Timeline</h1>
       <span class="zoom">Zoom <button type="button" class="pill" id="zoom-out" aria-label="Zoom out">−</button><button type="button" class="pill" id="zoom-in" aria-label="Zoom in">+</button></span>
-      <button type="button" class="pill" id="save">Save song</button>
+      <button type="button" class="pill" id="save">Download song</button>
       <button type="button" class="pill" id="full">Full screen</button>
     </div>
     <div class="tools writer">
@@ -129,47 +178,7 @@
     </dl>
   </details>
 
-  <section class="about">
-    <div>
-      <h2>The problem</h2>
-      <p>Synthesis automation: create software and hardware that take sound bites you wouldn't normally consider music, and turn them into musical sounds.</p>
-    </div>
-    <div>
-      <h2>Who it's for</h2>
-      <p>People who aren't musically inclined, and people who want a unique sound to spice up the music they make.</p>
-    </div>
-    <div>
-      <h2>Look inside</h2>
-      <p><a href="kit.html">Build the board</a> and learn how each part works, or <a href="breeder.html">watch an instrument evolve</a> to copy a sound.</p>
-    </div>
-  </section>
+  </div>
 </main>
-
-<dialog class="welcome app" id="welcome" aria-labelledby="welcome-title">
-  <div id="welcome-start">
-    <h1 id="welcome-title">Make music from any sound</h1>
-    <p>A clap, a door, your dog, your name. Dsynth turns it into a band, and you make the song. You don't need to know anything about music.</p>
-    <div class="choices">
-      <button type="button" class="choice main" id="choose-lesson" autofocus>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5a1.8 1.8 0 0 1 3.6 0v6l5 1.1a2 2 0 0 1 1.5 2.4l-1.1 5A2.6 2.6 0 0 1 15.400 21.500H12a4 4 0 0 1-3.200-1.600L5 14.800a1.700 1.700 0 0 1 2.600-2.200L9 14"/></svg>
-        <strong>Show me how</strong><span>Learn by doing. It takes about 3 minutes.</span></button>
-      <button type="button" class="choice" id="choose-ideas">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500a6.500 6.500 0 0 0-4 11.600c.8.7 1.200 1.500 1.300 2.400h5.400c.1-.9.500-1.700 1.300-2.400a6.500 6.500 0 0 0-4-11.600zM9.500 19.500h5M10.500 22h3"/></svg>
-        <strong>Give me an idea</strong><span>Projects for school or for fun.</span></button>
-      <button type="button" class="choice" id="choose-play">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12-7.500z"/></svg>
-        <strong id="play-title">Let me play</strong><span>Go straight to Dsynth.</span></button>
-    </div>
-    <p class="hint">Turn your sound on first. Your recordings stay on this computer and are never sent anywhere.</p>
-    <label class="hint"><input type="checkbox" id="welcome-off"> Don't show this when Dsynth opens</label>
-  </div>
-  <div id="welcome-ideas" hidden>
-    <h1 id="ideas-title">Pick a project</h1>
-    <p>Each one gives you a short list of steps to follow.</p>
-    <div class="ideas" id="ideas"></div>
-    <p class="hint">Like building things? <a href="kit.html">Make your own Dsynth board</a> with a microphone and drum pads.</p>
-    <div class="row"><button type="button" class="pill" id="ideas-back">Back</button><button type="button" class="pill" id="ideas-close">Close</button></div>
-  </div>
-</dialog>
 </body>
 </html>

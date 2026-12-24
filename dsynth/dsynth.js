@@ -1,227 +1,179 @@
-// The page: choosing a sound, playing the instruments made from it, and saving everything
-import { SR, EXAMPLES, trim, findHits } from './engine.js';
-import { kit, NAMES, BASS, MELODY, soundOf, remakeDrum, grow, stillGrowing, loudest } from './instruments.js';
-import { Microphone, readFile, withoutClick } from './players.js';
-import { Board } from './board.js';
-import { keep, recall, saveWav } from './files.js';
-import { song, sounds, openSong, fromParts, soundsInUse, playRow, playSound, hush } from './studio.js';
-import { did, openGuide } from './guide.js';
+// Moves between the pages, and opens, saves and lists projects
+import { GENRES } from './engine.js';
+import { kit, newKit } from './instruments.js';
+import { openKit, showSoundsPage, stopListening } from './sounds.js';
+import { song, sounds, openSong, fromParts, soundsInUse, showTimeline, hush } from './studio.js';
+import { saveProject, loadProject, deleteProject, listProjects, takeOldSong, forgetOldSong } from './files.js';
+import { IDEAS, did, openIdea, closeIdea, ideaProgress, setUpGuide } from './guide.js';
 
 const $ = (id) => document.getElementById(id);
-const LONGEST = 1.5;                       // seconds of sound the instruments are made from
-const EVERYDAY = EXAMPLES.slice(3);
+const make = (tag, className, text) => Object.assign(document.createElement(tag), { className: className ?? '', textContent: text ?? '' });
+const PAGES = ['home', 'new', 'sounds', 'timeline'];
+let project = null;                        // { id, name, created }, with its sounds in `kit` and its music in `song`
 
-let full = null, hits = [], place = 0;     // the whole recording, and where its best moments are
-let waiting = false;                       // the status line says the bass and melody are on their way
-
-function say(text, bad = false) {
-  waiting = false;
-  $('sound-status').textContent = text;
-  $('sound-status').classList.toggle('bad', bad);
+/* ---------- Pages ---------- */
+// The page is kept in the address, so the browser's Back button works
+export function go(page) {
+  if (location.hash === '#' + page) return show(page);
+  location.hash = page;
 }
+async function show(page) {
+  if (!PAGES.includes(page)) page = 'home';
+  if ((page === 'sounds' || page === 'timeline') && !project) return location.replace('#home');
+  if (page !== 'timeline') await hush();
+  if (page !== 'sounds') stopListening();
+  for (const p of PAGES) $('page-' + p).hidden = p !== page;
+  const working = page === 'sounds' || page === 'timeline';
+  $('steps').hidden = !working;
+  document.body.classList.toggle('working', working);
+  for (const p of ['sounds', 'timeline']) $('go-' + p).setAttribute('aria-current', p === page ? 'page' : 'false');
+  if (page === 'home') { await saveNow(); await showProjects(); }
+  if (page === 'sounds') showSoundsPage();
+  if (page === 'timeline') showTimeline();
+  scrollTo({ top: 0, behavior: 'instant' });
+  did('page ' + page);
+}
+addEventListener('hashchange', () => show(location.hash.slice(1)));
 
-let saving;
+/* ---------- Saving ---------- */
+let saving = null;
 function save() {
+  if (!project) return;
   clearTimeout(saving);
-  saving = setTimeout(() => keep({ kit, song, sounds: soundsInUse() }).catch(() => {}), 400);   // storage can be full or turned off
+  $('saved').textContent = 'Saving…';
+  saving = setTimeout(saveNow, 500);
 }
-
-/* ---------- Instruments ---------- */
-const kindOf = (i) => (i < BASS ? 'drums' : i === BASS ? 'bass' : 'melody');
-const homeRow = (i) => (i < BASS ? i : i === BASS ? 0 : 5);
-const cardSound = (i) => soundOf(i, i < BASS ? null : i === BASS ? 36 : 60);
-
-function tap(i) {
-  playRow(kindOf(i), homeRow(i));
-  const { pad } = cards[i];
-  pad.classList.add('hit');
-  setTimeout(() => pad.classList.remove('hit'), 140);
-  did('tap');
-}
-function showCard(i) {
-  const { pad, save, canvas } = cards[i], buffer = cardSound(i);
-  pad.disabled = save.disabled = !buffer;
-  if (buffer) drawWave(canvas, buffer.getChannelData(0));
-}
-function growCard(i) {
-  const { note } = cards[i];
-  grow(i, (done) => { note.textContent = Math.round(done * 100) + '%'; }, (failed) => {
-    note.textContent = failed ? 'Failed' : i + 1;
-    if (failed) return say(`The ${NAMES[i].toLowerCase()} couldn't be made. Press New version to try again.`, true);
-    showCard(i);
-    if (waiting && !stillGrowing()) say('All six instruments are ready.');
-    save();
-  });
-  showCard(i);
-}
-function buildKit() {
-  drawWave($('source-pic'), kit.source);
-  for (let i = 0; i < BASS; i++) { remakeDrum(i); showCard(i); }
-  for (const i of [BASS, MELODY]) if (kit.patches[i - BASS]) showCard(i); else growCard(i);
-}
-function newVersion(i) {
-  if (i >= BASS) growCard(i);
-  else {
-    kit.seeds[i] = 1 + Math.floor(Math.random() * 1e9);
-    remakeDrum(i);
-    showCard(i);
-    playRow(kindOf(i), homeRow(i));
-  }
-  did('version');
-  save();
-}
-
-function drawWave(canvas, sound) {
-  const w = canvas.width = canvas.clientWidth * devicePixelRatio, h = canvas.height = canvas.clientHeight * devicePixelRatio;
-  const c = canvas.getContext('2d'), bar = 3 * devicePixelRatio, count = Math.floor(w / bar), peak = loudest(sound) || 1;
-  c.fillStyle = '#f03228';
-  for (let i = 0; i < count; i++) {
-    const from = Math.floor(i * sound.length / count), to = Math.max(from + 1, Math.floor((i + 1) * sound.length / count));
-    const tall = Math.max(devicePixelRatio, loudest(sound.subarray(from, to)) / peak * h * 0.94);
-    c.fillRect(i * bar, (h - tall) / 2, bar * 0.66, tall);
-  }
-}
-
-const cards = NAMES.map((name, i) => {
-  const make = (tag, className, text) => Object.assign(document.createElement(tag), { className, textContent: text });
-  const card = make('div', 'inst', ''), pad = make('button', 'pad', name), note = make('small', '', i + 1), canvas = make('canvas', '', '');
-  const two = make('div', 'two', ''), again = make('button', 'pill', 'New version'), saveButton = make('button', 'pill', 'Save');
-  const label = make('label', '', 'Volume'), volume = make('input', '', '');
-  pad.disabled = saveButton.disabled = true;   // until there's a sound to play
-  pad.append(note, canvas);
-  pad.addEventListener('pointerdown', () => tap(i));
-  pad.addEventListener('click', (e) => { if (e.detail === 0) tap(i); });   // Enter or Space
-  again.setAttribute('aria-label', `Make a new ${name.toLowerCase()}`);
-  again.onclick = () => newVersion(i);
-  saveButton.setAttribute('aria-label', `Save the ${name.toLowerCase()} as a WAV file`);
-  saveButton.onclick = () => saveWav([cardSound(i).getChannelData(0)], name);
-  Object.assign(volume, { type: 'range', min: 0, max: 1, step: 0.05 });
-  volume.oninput = () => { kit.volumes[i] = +volume.value; save(); };
-  label.append(volume);
-  two.append(again, saveButton);
-  card.append(pad, two, label);
-  $('kit').append(card);
-  return { pad, note, canvas, volume, save: saveButton };
-});
-
-/* ---------- Choosing a sound ---------- */
-function useMoment() {
-  const from = hits[place] ?? 0, cut = trim(full.slice(from, from + LONGEST * SR), LONGEST);
-  if (cut.length < SR * 0.03) throw new Error('That was too quiet or too short. Try again, closer to the microphone.');
-  Object.assign(kit, { source: cut, seeds: [0, 0, 0, 0], patches: [null, null] });
-  buildKit();
-  $('another').hidden = hits.length < 2;
-  say(hits.length > 1 ? `Using moment ${place + 1} of ${hits.length} from your recording. Your bass and melody will be ready in a few seconds.`
-    : 'Your drums are ready. Your bass and melody will be ready in a few seconds.');
-  waiting = true;
-  did('sound');
-  save();
-}
-function useSound(sound, name) {
-  const old = { full, hits, place };
-  full = sound;
-  // A sound right at the end may be cut off, so only moments with enough after them count
-  hits = findHits(sound).filter((at) => trim(sound.slice(at, at + LONGEST * SR), LONGEST).length >= SR * 0.06);
-  place = 0;
-  try { useMoment(); } catch (e) { ({ full, hits, place } = old); did('no sound'); throw e; }
-  nameSound(name);
-}
-function nameSound(name) {
-  kit.name = name;
-  $('example').querySelector('[value=own]')?.remove();
-  const known = EVERYDAY.findIndex((e) => e.label === name);
-  if (known >= 0) $('example').value = known;
-  else $('example').add(new Option(name.length > 24 ? name.slice(0, 23) + '…' : name, 'own', true, true));
-}
-function attempt(work) {
-  return Promise.resolve().then(work).catch((e) => {
-    if (e.name === 'NotFoundError' && /port/i.test(e.message)) return;   // closed the board list without choosing
-    const blocked = e.name === 'NotAllowedError' || e.name === 'SecurityError';
-    const none = e.name === 'NotFoundError' || e.name === 'OverconstrainedError';
-    say(blocked ? 'The browser blocked the microphone. Allow it for this page, then try again.'
-      : none ? 'No microphone was found.' : e.name === 'NetworkError' || e.name === 'InvalidStateError'
-        ? 'The board is busy. Close the Arduino IDE or any other Dsynth tab, then try again.' : e.message, true);
-  });
-}
-
-const mic = new Microphone();
-let recording = null;
-async function toggleRecording() {
-  const button = $('record');
-  if (recording) {
-    clearTimeout(recording);
-    recording = null;
-    button.textContent = 'Record a sound';
-    const sound = await mic.stop();
-    mic.close();
-    return useSound(withoutClick(sound), 'Your recording');
-  }
-  await hush();
-  button.disabled = true;
+async function saveNow() {
+  if (!saving || !project) return;
+  clearTimeout(saving);
+  saving = null;
+  const edited = Date.now(), { id, name } = project, kinds = Object.fromEntries(song.tracks.map((t) => [t.id, t.kind]));
+  // The card's picture is a tiny copy of the timeline
+  const picture = song.clips.map((c) => [song.tracks.findIndex((t) => t.id === c.track), kinds[c.track], c.start, c.sound ? c.seconds * song.tempo / 15 : c.length]);
   try {
-    await mic.open();
-    mic.start();
-    recording = setTimeout(() => attempt(toggleRecording), 5000);
-    button.textContent = 'Stop';
-    say('Listening. Make a noise, then press Stop.');
-  } catch (e) { mic.close(); throw e; } finally { button.disabled = false; }
+    await saveProject({ ...project, kit: { ...kit }, song: { ...song }, sounds: soundsInUse(), idea: ideaProgress() }, { id, name, edited, picture, tracks: song.tracks.length });
+    $('saved').textContent = 'Saved';
+    $('saved').classList.remove('bad');
+  } catch {
+    $('saved').textContent = 'Couldn\'t save here. Download your song to keep it.';
+    $('saved').classList.add('bad');
+  }
 }
+addEventListener('pagehide', saveNow);
+document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+$('save-project').onclick = async () => { saving ??= -1; await saveNow(); did('saved'); };
 
-const board = new Board({
-  onRecord: () => { hush(); say('The board is listening. Let go when you\'re done.'); },
-  onSound: (sound) => attempt(() => useSound(sound, 'Board recording')),
-  onPad: (i) => { if (i < 4) tap(i); },
-  onLost: () => { $('board').disabled = false; $('board').textContent = 'Connect Dsynth board'; say('The board was disconnected.', true); },
-});
-
-$('example').append(...EVERYDAY.map((e, i) => new Option(e.label, i)));
-$('example').onchange = () => { const e = EVERYDAY[$('example').value]; if (e) attempt(() => useSound(e.make(), e.label)); };
-$('play-source').onclick = () => playSound(kit.source);
-$('another').onclick = () => attempt(() => { place = (place + 1) % hits.length; useMoment(); });
-$('record').onclick = () => attempt(toggleRecording);
-$('open').onclick = () => $('file').click();
-const openFile = (file) => file && !recording && attempt(async () => useSound(await readFile(file), file.name));
-$('file').onchange = () => { openFile($('file').files[0]); $('file').value = ''; };
-addEventListener('dragover', (e) => e.preventDefault());
-addEventListener('drop', (e) => { e.preventDefault(); openFile(e.dataTransfer.files[0]); });
-$('board').onclick = () => attempt(async () => {
-  await board.connect();
-  $('board').disabled = true;
-  $('board').textContent = 'Board connected';
-  say('Connected. Hold the record button on the board and make a noise.');
-});
-addEventListener('keydown', (e) => {
-  if ($('welcome').open || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('select, input:not([type=range], [type=checkbox])')) return;
-  if (e.key >= '1' && e.key <= '6') tap(e.key - 1);
-});
-addEventListener('resize', () => { drawWave($('source-pic'), kit.source); cards.forEach((_, i) => showCard(i)); });
-
-/* ---------- Opening the page ---------- */
-// Your last song, or null. Older versions kept it in localStorage.
-async function lastWork() {
-  try {
-    const work = await recall();
-    if (work?.kit?.source) return work;
-    const old = JSON.parse(localStorage.getItem('dsynth'));
-    if (!old?.source) return null;
-    const raw = Uint8Array.from(atob(old.source), (c) => c.charCodeAt(0));
-    return { song: fromParts(old), sounds: new Map(), kit: { name: old.name, seeds: old.seeds, volumes: old.volumes,
-      source: Float32Array.from(new Int16Array(raw.buffer), (v) => v / 32767), patches: [0, 1].map((i) => old.patches[i] && Uint8Array.from(old.patches[i])) } };
-  } catch { return null; }
+/* ---------- Opening projects ---------- */
+function open(saved) {
+  project = { id: saved.id, name: saved.name, created: saved.created };
+  for (const key of Object.keys(kit)) delete kit[key];
+  Object.assign(kit, newKit(), saved.kit);
+  sounds.clear();
+  for (const [id, sound] of saved.sounds ?? []) sounds.set(id, sound);
+  $('project-name').value = project.name;
+  $('saved').textContent = '';
+  try { sessionStorage.setItem('dsynth-open', project.id); } catch { /* storage is off */ }
+  openSong(saved.song, save);
+  openKit(save, go);
+  closeIdea();
+  if (saved.idea) openIdea(saved.idea);
 }
-
-const work = await lastWork();
-if (work) {
-  Object.assign(kit, work.kit);
-  for (const [id, sound] of work.sounds) sounds.set(id, sound);
-  full = kit.source;
-  nameSound(kit.name);
-  buildKit();
-  say('Your last song is back.');
-} else {
-  useSound(EVERYDAY[0].make(), EVERYDAY[0].label);
-  say('This is an example. Record or upload your own to replace it.');
+export async function startProject(name, idea = null) {
+  await saveNow();
+  const names = (await listProjects().catch(() => [])).map((p) => p.name);
+  let title = name;
+  for (let n = 2; names.includes(title); n++) title = `${name} ${n}`;
+  open({ id: Math.random().toString(36).slice(2, 12), name: title, created: Date.now(), idea: idea && { id: idea.id, ticks: [] } });
+  if (idea) {
+    const genre = GENRES.findIndex((g) => g.name === idea.genre);
+    Object.assign(song.style, { genre, drums: genre, bass: GENRES[genre].bass, melody: GENRES[genre].melody });
+  }
+  save();
+  go('sounds');
 }
-cards.forEach((c, i) => { c.volume.value = kit.volumes[i]; });
-openSong(work?.song, save);
-openGuide(!!work);
+async function openSaved(id, page = 'timeline') {
+  await saveNow();
+  const saved = await loadProject(id);
+  if (!saved) return showProjects();
+  open(saved);
+  go(page);
+}
+$('project-name').onchange = () => { project.name = $('project-name').value.trim() || 'My project'; $('project-name').value = project.name; save(); };
+
+/* ---------- Home ---------- */
+const COLORS = { drums: '#cf2a20', bass: '#2b63cf', melody: '#7a48cc', audio: '#1b7a4b' };
+function drawCard(canvas, { picture, tracks }) {
+  const c = canvas.getContext('2d'), end = Math.max(256, ...picture.map(([, , start, length]) => start + length)), tall = 90 / Math.max(3, tracks);
+  canvas.width = 300;
+  canvas.height = 90;
+  for (const [track, kind, start, length] of picture) {
+    c.fillStyle = COLORS[kind];
+    c.fillRect(start / end * 300, track * tall + 1.5, Math.max(2, length / end * 300 - 1.5), tall - 3);
+  }
+}
+function whenEdited(time) {
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(time).setHours(0, 0, 0, 0)) / 864e5);
+  return days < 1 ? 'Today' : days === 1 ? 'Yesterday' : days < 7 ? `${days} days ago` : new Date(time).toLocaleDateString();
+}
+async function showProjects() {
+  let list = [];
+  try { list = await listProjects(); $('home-status').textContent = ''; }
+  catch (e) { $('home-status').textContent = e.message || 'This browser won\'t let Dsynth keep projects.'; }
+  $('no-projects').hidden = !!list.length;
+  $('projects').replaceChildren(...list.map((card) => {
+    const box = make('div', 'project'), opener = make('button', 'project-open'), canvas = make('canvas'), remove = make('button', 'mini', '×');
+    opener.type = remove.type = 'button';
+    opener.append(canvas, make('strong', '', card.name), make('small', '', card.picture.length ? whenEdited(card.edited) : `${whenEdited(card.edited)}, no music yet`));
+    opener.onclick = () => openSaved(card.id, card.picture.length ? 'timeline' : 'sounds');
+    remove.title = 'Delete';
+    remove.setAttribute('aria-label', `Delete ${card.name}`);
+    remove.onclick = async () => {
+      if (!confirm(`Delete "${card.name}"? You can't get it back.`)) return;
+      if (project?.id === card.id) { project = null; clearTimeout(saving); saving = null; closeIdea(); }
+      await deleteProject(card.id);
+      showProjects();
+    };
+    drawCard(canvas, card);
+    box.append(opener, remove);
+    return box;
+  }));
+}
+$('new-project').onclick = () => go('new');
+
+/* ---------- New project ---------- */
+for (const idea of IDEAS) {
+  const card = make('button', 'idea');
+  card.type = 'button';
+  card.append(make('strong', '', idea.name), make('span', '', idea.about), make('small', '', `You need: ${idea.need.toLowerCase()}`));
+  card.onclick = () => startProject(idea.name, idea);
+  $('ideas').append(card);
+}
+$('from-scratch').onclick = () => startProject('My project');
+$('go-sounds').onclick = () => go('sounds');
+$('go-timeline').onclick = $('next').onclick = () => go('timeline');
+
+/* ---------- Starting up ---------- */
+// The one song older versions kept becomes the first project
+async function moveOldSong() {
+  const old = await takeOldSong();
+  if (!old) return;
+  const { name, source, seeds, patches, volumes } = old.kit, own = 'first', id = 'my-first-song', now = Date.now();
+  const whole = old.parts ? fromParts(old.parts) : old.song;
+  const picture = whole.clips.map((c) => { const at = whole.tracks.findIndex((t) => t.id === c.track); return [at, whole.tracks[at].kind, c.start, c.sound ? c.seconds * whole.tempo / 15 : c.length]; });
+  await saveProject({ id, name: 'My first song', created: now, song: whole, sounds: old.sounds,
+    kit: { sounds: [{ id: own, name, source, seeds, patches }], slots: Array.from({ length: 6 }, () => ({ own })), volumes } },
+  { id, name: 'My first song', edited: now, picture, tracks: whole.tracks.length });
+  await forgetOldSong();
+}
+setUpGuide({ go, startProject, onProgress: save });
+try { await moveOldSong(); } catch { /* it stays where it is, to try again next time */ }
+
+// A reload carries on in the same project. A fresh visit starts at home.
+const page = location.hash.slice(1);
+let last = null;
+try { last = sessionStorage.getItem('dsynth-open'); } catch { /* storage is off */ }
+if ((page === 'sounds' || page === 'timeline') && last) {
+  const saved = await loadProject(last).catch(() => null);
+  if (saved) open(saved);
+}
+await show(page || 'home');

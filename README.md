@@ -24,18 +24,21 @@ Changes go live about a minute after they're pushed to `main`.
 
 **Who it's for:** people who aren't musically inclined, and people who want a unique sound to spice up the music they make.
 
-It has three pages:
+It has three files to open:
 
-- `index.html` is the app: pick a sound, play the instruments made from it, and make a song.
-  - `dsynth.js` handles choosing a sound, `instruments.js` makes the six instruments, and `studio.js` is the editing space.
-  - `guide.js` is the start screen, the tutorial and the project ideas. To add an idea, edit the `IDEAS` list.
-  - `files.js` keeps your work in the browser and saves WAV files.
+- `index.html` is the app. It has four pages: home (your projects), new project, sounds, and the timeline.
+  - `dsynth.js` moves between the pages, and opens and saves projects.
+  - `sounds.js` is the Sounds page, and `instruments.js` makes the six instruments in the band.
+  - `studio.js` is the timeline.
+  - `guide.js` is the tutorial and the project ideas. To add an idea, edit the `IDEAS` list.
+  - `files.js` keeps projects in the browser and saves WAV files.
 - `kit.html` is the guide to building the board. The board's code is `hardware/dsynth/dsynth.ino`, and `board.js` receives its sound over USB.
 - `breeder.html` shows an instrument evolving to copy a sound, and exports DX7 patches. `breeder.js` runs it.
 
 The sound engine is C++, in `cpp/`:
 
 - `kit.hpp` makes the drums, finds the best moment in a recording, and plays any sound in tune.
+- `presets.hpp` has the ready-made instruments.
 - `compose.hpp` writes drums, bass and melody that fit a genre and each other. To change a genre or add one, edit the `GENRES` list.
 - `dx7.hpp` is the synth, `evolve.hpp` breeds its patches, and `analysis.hpp` compares sounds.
 - `examples.hpp` has the example sounds.
