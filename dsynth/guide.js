@@ -23,17 +23,17 @@ const LESSON = [
     text: 'You don\'t have to use your sound for everything. Open the list under Melody and pick a ready-made one, like Bells.' },
   { page: 'sounds', at: '#next', when: 'page timeline', title: 'On to the music',
     text: 'Happy with your band? Press Next to go to the timeline, where songs get made.' },
-  { page: 'timeline', at: '.writer', when: 'write', title: 'Make a whole song',
-    text: 'Pick a genre, like Hip-hop or House. Then press Write a song for me.' },
+  { page: 'timeline', at: '#writer', when: 'write', title: 'Make a whole song',
+    text: 'Pick a genre, like Hip-hop or House. Then press Write a song for me.', before: openWriter },
   { page: 'timeline', at: '#timeline', when: 'clip', title: 'Look at your song',
     text: 'The song plays from left to right. Each colored block is a bit of music. Click any block to look inside it.' },
   { page: 'timeline', at: '#roll-box', when: 'note', title: 'Change the music',
     text: 'Each small box is one sound. Click an empty space to add one, or click a box to take it away. You can\'t break it, because Undo brings everything back.',
     before: () => $('tab-notes').disabled || $('tab-notes').click() },
-  { page: 'timeline', at: '.transport', when: 'voice', title: 'Add your voice',
-    text: 'Press Record voice. Wait for four clicks, then say or sing anything, and press Stop recording. Your voice lands right on the timeline.' },
+  { page: 'timeline', at: '.transport .main', when: 'voice', title: 'Add your voice',
+    text: 'Press the red Voice button. Wait for four clicks, then say or sing anything, and press Stop. Your voice lands right on the timeline.' },
   { page: 'timeline', at: '#save', title: 'Keep your song',
-    text: 'Your project saves by itself, and you\'ll find it on the home page. Press Download song to get a file you can share or hand in.' },
+    text: 'Press Save project to name it, and you\'ll find it on the home page. Press Download song to get a file you can share or hand in.' },
 ];
 
 let step = -1, count = 0, moving = null;
@@ -43,6 +43,7 @@ coach.setAttribute('aria-live', 'polite');
 coach.setAttribute('aria-label', 'Tutorial');
 document.body.append(spot, coach);
 
+function openWriter() { if ($('writer').hidden) $('open-writer').click(); }
 let go = () => {}, startProject = () => {}, progress = () => {};
 async function startLesson() { await startProject('My first song'); showStep(0); }
 function endLesson() {
@@ -59,7 +60,7 @@ function showStep(to) {
   step = to;
   count = 0;
   const { at, when, title, text, before } = LESSON[step];
-  before?.();
+  setTimeout(() => { if (step === to) before?.(); }, 40);
   const head = make('p', 'coach-step', `Step ${step + 1} of ${LESSON.length}`), done = make('p', 'coach-done'), buttons = make('div', 'row');
   const back = make('button', 'pill', 'Back'), next = make('button', when ? 'pill' : 'pill go', when ? 'Skip this step' : 'Finish'), quit = make('button', 'coach-quit', 'Close tutorial');
   back.hidden = !step;
@@ -109,9 +110,10 @@ function place(el) {
 
 // Lights up one thing for a moment, for "Where is it?"
 let pointing;
-async function pointTo({ page, at }) {
+async function pointTo({ page, at, before }) {
   if (step >= 0) return;
   if (page !== here) { go(page); await new Promise((done) => setTimeout(done, 200)); }
+  before?.();
   const el = document.querySelector(at);
   if (!el) return;
   el.scrollIntoView({ block: 'center' });
@@ -130,7 +132,7 @@ async function pointTo({ page, at }) {
 
 /* ---------- Project ideas ---------- */
 // `when` ticks a step off by itself. `page` and `at` are where "Where is it?" points.
-const RECORD = { when: 'sound', page: 'sounds', at: '#record' }, WRITE = { when: 'write', page: 'timeline', at: '#write-song' };
+const RECORD = { when: 'sound', page: 'sounds', at: '#record' }, WRITE = { when: 'write', page: 'timeline', at: '#writer', before: openWriter };
 const SAVE = { text: 'Press Download song to get a file you can hand in.', when: 'save', page: 'timeline', at: '#save' };
 const VOICE = { when: 'voice', page: 'timeline', at: '#rec-voice' };
 export const IDEAS = [
@@ -147,7 +149,7 @@ export const IDEAS = [
     { text: 'Pick a scene. Record a sound from it, like footsteps or a door.', ...RECORD },
     { text: 'Press Next, then Write a song for me.', ...WRITE },
     { text: 'Change Mood to match the scene. Dark is good for scary parts.', when: 'mood', page: 'timeline', at: '#mood' },
-    { text: 'Press Record voice, wait for four clicks, and read your scene over the music.', ...VOICE }, SAVE] },
+    { text: 'Press the red Voice button, wait for four clicks, and read your scene over the music.', ...VOICE }, SAVE] },
   { id: 'science', name: 'Sound detective', about: 'Find out why metal, wood and plastic sound different.', need: 'Three things to tap, and paper', genre: 'Rock', steps: [
     { text: 'Record a tap on something metal, and name it Metal.', ...RECORD },
     { text: 'Do the same with wood, then plastic.', when: 'sound', times: 2, page: 'sounds', at: '#record' },
@@ -163,7 +165,7 @@ export const IDEAS = [
     { text: 'Record a sound your invention would make.', ...RECORD },
     { text: 'Press Next, then Write a song for me.', ...WRITE },
     { text: 'Keep the best part. Click the blocks you don\'t want and press Delete.', when: 'delete', page: 'timeline', at: '#timeline' },
-    { text: 'Press Record voice, wait for four clicks, and say your slogan.', ...VOICE }, SAVE] },
+    { text: 'Press the red Voice button, wait for four clicks, and say your slogan.', ...VOICE }, SAVE] },
 ];
 
 let project = null, ticks = [], tally = 0; // the idea being followed, which steps are done, and progress on a repeated step

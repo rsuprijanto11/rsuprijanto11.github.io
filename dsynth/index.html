@@ -12,8 +12,8 @@
   <script src="../assets/theme.js?v=1"></script>
   <link rel="stylesheet" href="../assets/style.css?v=25">
   <link rel="stylesheet" href="style.css?v=3">
-  <link rel="stylesheet" href="dsynth.css?v=9">
-  <script type="module" src="dsynth.js?v=7"></script>
+  <link rel="stylesheet" href="dsynth.css?v=10">
+  <script type="module" src="dsynth.js?v=8"></script>
 </head>
 <body>
 
@@ -29,11 +29,25 @@
 </header>
 
 <nav class="steps" id="steps" aria-label="Project" hidden>
-  <a href="#home">My projects</a>
+  <div class="side">
+    <details class="appmenu" id="appmenu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary>
+      <div class="appmenu-list">
+        <a href="#home">My projects</a>
+        <button type="button" id="menu-help">Tutorial</button>
+        <button type="button" id="menu-keys">Keyboard shortcuts</button>
+        <button type="button" class="theme-word theme">Light or dark</button>
+        <a href="kit.html">Build the board</a>
+      </div>
+    </details>
+    <a class="brand" href="#home">Dsynth</a>
+    <div class="stages"><button type="button" class="pill" id="go-sounds">1. Sounds</button><button type="button" class="pill" id="go-timeline">2. Timeline</button></div>
+  </div>
   <input type="text" class="project-name" id="project-name" maxlength="40" aria-label="Project name" spellcheck="false" autocomplete="off">
-  <div class="stages"><button type="button" class="pill" id="go-sounds">1. Sounds</button><button type="button" class="pill" id="go-timeline">2. Timeline</button></div>
-  <span class="saved" id="saved" role="status"></span>
-  <button type="button" class="pill" id="save-project">Save project</button>
+  <div class="side right">
+    <span class="saved" id="saved" role="status"></span>
+    <button type="button" class="pill" id="save-project">Save project</button>
+    <button type="button" class="pill" id="save">Download song</button>
+  </div>
 </nav>
 
 <main class="app broad">
@@ -103,44 +117,48 @@
 
   <div id="page-timeline" class="stack" hidden>
   <section class="studio" id="studio" aria-labelledby="h-song">
-    <div class="tools">
-      <h1 id="h-song">Timeline</h1>
-      <span class="zoom">Zoom <button type="button" class="pill" id="zoom-out" aria-label="Zoom out">−</button><button type="button" class="pill" id="zoom-in" aria-label="Zoom in">+</button></span>
-      <button type="button" class="pill" id="save">Download song</button>
-      <button type="button" class="pill" id="full">Full screen</button>
-    </div>
-    <div class="tools writer">
-      <label>Genre <select id="genre-style"></select></label>
-      <label>Drums <select id="drums-style"></select></label>
-      <label>Bass <select id="bass-style"></select></label>
-      <label>Melody <select id="melody-style"></select></label>
-      <label><input type="checkbox" id="layered"> Layered</label>
-      <button type="button" class="pill go" id="write-song">Write a song for me</button>
-    </div>
-    <div class="tools transport">
-      <button type="button" class="pill" id="undo" disabled>Undo</button>
-      <button type="button" class="pill" id="redo" disabled>Redo</button>
-      <span class="gap"></span>
-      <button type="button" class="pill" id="back">Back to start</button>
-      <button type="button" class="pill go" id="play">Play</button>
-      <button type="button" class="pill rec" id="rec-voice">Record voice</button>
-      <button type="button" class="pill rec" id="rec-notes">Record notes</button>
-      <output id="place" class="place">1.1  0:00</output>
-      <button type="button" class="pill" id="loop" aria-pressed="false">Loop</button>
-      <label><input type="checkbox" id="metronome"> Click</label>
-      <span class="gap"></span>
-      <label>BPM <input type="number" id="tempo" min="50" max="200"></label>
-      <label>Mood <select id="mood"></select></label>
-      <label>Feel <select id="swing"><option value="0">Straight</option><option value="0.5">Swing</option><option value="1">Heavy swing</option></select></label>
+    <h1 class="sr" id="h-song">Timeline</h1>
+    <div class="transport">
+      <div class="group">
+        <button type="button" id="undo" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
+        <button type="button" id="redo" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
+      </div>
+      <span class="space"></span>
+      <div class="group">
+        <label class="toggle" title="Click on every beat"><input type="checkbox" id="metronome" aria-label="Click on every beat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 4h7l3 16h-13zM12 15l6-9M6.500 15h11"/></svg></label>
+        <label class="number"><input type="number" id="tempo" min="50" max="200" aria-label="Beats per minute"> bpm</label>
+      </div>
+      <div class="group"><label>Mood <select id="mood"></select></label></div>
+      <div class="group"><label>Feel <select id="swing"><option value="0">Straight</option><option value="0.5">Swing</option><option value="1">Heavy swing</option></select></label></div>
       <button type="button" class="pill" id="match" hidden>Match genre</button>
-      <label>Snap <select id="snap"><option value="16">Bar</option><option value="4" selected>Beat</option><option value="1">Step</option></select></label>
+      <span class="space"></span>
+      <div class="group main">
+        <button type="button" id="play" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M7 4.500v15l12-7.500z"/><path class="bars" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg><span class="sr">Play</span></button>
+        <button type="button" id="back" aria-label="Back to start" title="Back to start"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M19 5v14L8 12zM5 5h2.500v14H5z"/></svg></button>
+        <button type="button" class="rec" id="rec-voice"><i></i><span>Voice</span></button>
+        <button type="button" class="rec" id="rec-notes"><i></i><span>Notes</span></button>
+        <button type="button" id="loop" aria-pressed="false" aria-label="Loop" title="Loop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/></svg></button>
+        <output id="place" class="place">00:00.0</output>
+      </div>
+      <span class="space"></span>
+      <div class="group"><label>Finish <select id="master-preset"></select></label></div>
+      <div class="group volume"><label title="Volume of the whole song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18V6L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><input type="range" id="master-volume" min="0" max="1.4" step="0.05" aria-label="Volume of the whole song"></label><output id="master-level"></output></div>
     </div>
+    <div class="stage">
+    <div class="view-tools"><label title="How far things jump when you drag them">Snap <select id="snap"><option value="16">Bar</option><option value="4" selected>Beat</option><option value="1">Step</option></select></label><button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5M8 10.500h5"/></svg></button><button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5M8 10.500h5M10.500 8v5"/></svg></button></div>
     <div class="timeline" id="timeline">
       <div class="tracks" id="tracks">
-        <div class="corner">Tracks</div><div class="ruler" id="ruler"></div>
-        <div class="add-row" id="add-row"><select id="add-track" aria-label="Add a track"><option value="">+ Add track</option><option value="audio">Voice or audio</option><option value="drums">Drums</option><option value="bass">Bass</option><option value="melody">Melody</option></select><button type="button" class="pill rec" id="add-voice">Record my voice</button><button type="button" class="pill" id="add-audio">Add an audio file</button></div>
+        <div class="corner"><button type="button" class="pill" id="add-track">+ Add track</button></div><div class="ruler" id="ruler"></div>
+        <div class="drop" id="drop">
+          <div>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12M9 18a2.500 2.500 0 1 1-2.500-2.500A2.500 2.500 0 0 1 9 18zM20 16a2.500 2.500 0 1 1-2.500-2.500A2.500 2.500 0 0 1 20 16zM4 3v5M1.500 5.500h5"/></svg>
+            <p>Drop an audio file here</p>
+            <div class="row"><button type="button" class="pill" id="drop-file">Choose a file</button><button type="button" class="pill" id="drop-write">Write a song</button></div>
+          </div>
+        </div>
         <div class="playhead" id="line"></div>
       </div>
+    </div>
     </div>
     <input type="file" id="import" accept="audio/*" hidden>
     <div class="panel" id="panel" hidden>
@@ -156,6 +174,7 @@
         <button type="button" class="pill" id="split">Split at playhead</button>
         <button type="button" class="pill" id="delete">Delete</button>
         <span class="hint" id="panel-hint"></span>
+        <button type="button" class="mini close" id="close-panel" aria-label="Close">×</button>
       </div>
       <div class="layers" id="layers" hidden></div>
       <div class="roll-box" id="roll-box">
@@ -163,11 +182,27 @@
         <div class="roll" id="roll" tabindex="0" role="application"><div class="roll-line" id="roll-line" hidden></div><div class="cursor" id="cursor"></div></div>
       </div>
     </div>
-    <p id="song-status" class="status" role="status">Drag clips to move them, and drag their edges to repeat or shorten them. Pick one to change its notes or sounds.</p>
+    <div class="writer" id="writer" hidden>
+      <div class="writer-head"><h2>Write a song</h2><button type="button" class="mini close" id="close-writer" aria-label="Close">×</button></div>
+      <label>Genre <select id="genre-style"></select></label>
+      <label>Drums <select id="drums-style"></select></label>
+      <label>Bass <select id="bass-style"></select></label>
+      <label>Melody <select id="melody-style"></select></label>
+      <label class="tick"><input type="checkbox" id="layered"> Layered, with chords underneath</label>
+      <button type="button" class="pill go" id="write-song">Write a song for me</button>
+    </div>
+    <div class="dock">
+      <p id="song-status" class="status" role="status"></p>
+      <div class="group"><button type="button" id="open-writer" aria-expanded="false" aria-controls="writer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/></svg><span>Write a song</span></button></div>
+    </div>
   </section>
 
-  <details class="box shortcuts">
-    <summary>Keyboard shortcuts</summary>
+  <dialog class="library app" id="library" aria-labelledby="library-title">
+    <div class="library-head"><h2 id="library-title">Add a track</h2><button type="button" class="mini close" id="library-close" aria-label="Close">×</button></div>
+    <div class="library-body"><div class="library-tabs" id="library-tabs"></div><div class="library-list" id="library-list"></div></div>
+  </dialog>
+  <dialog class="library small app" id="shortcuts" aria-labelledby="shortcuts-title">
+    <div class="library-head"><h2 id="shortcuts-title">Keyboard shortcuts</h2><button type="button" class="mini close" id="shortcuts-close" aria-label="Close">×</button></div>
     <dl>
       <div><dt>Space</dt><dd>Play or pause</dd></div>
       <div><dt>1 to 6</dt><dd>Play the instruments</dd></div>
@@ -176,9 +211,18 @@
       <div><dt>Ctrl or Cmd + D</dt><dd>Duplicate the chosen clip</dd></div>
       <div><dt>Ctrl or Cmd + Z</dt><dd>Undo. Add Shift to redo.</dd></div>
     </dl>
-  </details>
+  </dialog>
 
   </div>
 </main>
+
+<dialog class="library small app" id="naming" aria-labelledby="naming-title">
+  <form method="dialog" id="naming-form">
+    <h2 id="naming-title">Name your project</h2>
+    <p class="hint">A good name makes it easy to find later.</p>
+    <input type="text" id="naming-name" maxlength="40" aria-label="Project name" spellcheck="false" autocomplete="off">
+    <div class="row"><button type="submit" class="pill go">Save</button><button type="button" class="pill" id="naming-cancel">Cancel</button></div>
+  </form>
+</dialog>
 </body>
 </html>

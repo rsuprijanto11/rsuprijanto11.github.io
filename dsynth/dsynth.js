@@ -3,6 +3,7 @@ import { GENRES } from './engine.js';
 import { kit, newKit } from './instruments.js';
 import { openKit, showSoundsPage, stopListening } from './sounds.js';
 import { song, sounds, openSong, fromParts, soundsInUse, showTimeline, hush } from './studio.js';
+import { setUpLibrary } from './library.js';
 import { saveProject, loadProject, deleteProject, listProjects, takeOldSong, forgetOldSong } from './files.js';
 import { IDEAS, did, openIdea, closeIdea, ideaProgress, setUpGuide } from './guide.js';
 
@@ -26,6 +27,9 @@ async function show(page) {
   const working = page === 'sounds' || page === 'timeline';
   $('steps').hidden = !working;
   document.body.classList.toggle('working', working);
+  document.body.classList.toggle('at-timeline', page === 'timeline');
+  $('save').hidden = page !== 'timeline';
+  $('appmenu').open = false;
   for (const p of ['sounds', 'timeline']) $('go-' + p).setAttribute('aria-current', p === page ? 'page' : 'false');
   if (page === 'home') { await saveNow(); await showProjects(); }
   if (page === 'sounds') showSoundsPage();
@@ -61,11 +65,29 @@ async function saveNow() {
 }
 addEventListener('pagehide', saveNow);
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
-$('save-project').onclick = async () => { saving ??= -1; await saveNow(); did('saved'); };
+$('save-project').onclick = () => {
+  if (project.named) return saveAndTell();
+  $('naming-name').value = project.name;   // still has the name it started with, so offer to change it
+  $('naming').showModal();
+  $('naming-name').select();
+};
+async function saveAndTell() {
+  saving ??= -1;
+  await saveNow();
+  did('saved');
+}
+$('naming-form').onsubmit = () => { rename($('naming-name').value); saveAndTell(); };
+$('naming-cancel').onclick = () => $('naming').close();
+function rename(name) {
+  project.name = name.trim() || project.name;
+  project.named = true;
+  $('project-name').value = project.name;
+}
 
 /* ---------- Opening projects ---------- */
 function open(saved) {
-  project = { id: saved.id, name: saved.name, created: saved.created };
+  const given = /^(My project|My first song)( \d+)?$/.test(saved.name) || IDEAS.some((i) => saved.name.replace(/ \d+$/, '') === i.name);
+  project = { id: saved.id, name: saved.name, created: saved.created, named: saved.named ?? !given };
   for (const key of Object.keys(kit)) delete kit[key];
   Object.assign(kit, newKit(), saved.kit);
   sounds.clear();
@@ -98,7 +120,7 @@ async function openSaved(id, page = 'timeline') {
   open(saved);
   go(page);
 }
-$('project-name').onchange = () => { project.name = $('project-name').value.trim() || 'My project'; $('project-name').value = project.name; save(); };
+$('project-name').onchange = () => { rename($('project-name').value); save(); };
 
 /* ---------- Home ---------- */
 const COLORS = { drums: '#cf2a20', bass: '#2b63cf', melody: '#7a48cc', audio: '#1b7a4b' };
@@ -165,6 +187,11 @@ async function moveOldSong() {
   { id, name: 'My first song', edited: now, picture, tracks: whole.tracks.length });
   await forgetOldSong();
 }
+$('menu-help').onclick = () => $('help').click();
+$('menu-keys').onclick = () => { $('appmenu').open = false; $('shortcuts').showModal(); };
+$('shortcuts-close').onclick = () => $('shortcuts').close();
+document.addEventListener('click', (e) => { if (!e.target.closest('#appmenu')) $('appmenu').open = false; });
+setUpLibrary(save);
 setUpGuide({ go, startProject, onProgress: save });
 try { await moveOldSong(); } catch { /* it stays where it is, to try again next time */ }
 

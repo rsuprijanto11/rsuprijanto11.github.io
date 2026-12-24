@@ -1,10 +1,10 @@
 // The Sounds page: adding your own sounds, and choosing what each instrument in the band plays
 import { SR, EXAMPLES, PRESETS, trim, findHits } from './engine.js';
-import { kit, SLOTS, EXTRA, BASS, MELODY, MOST_SOUNDS, ownSound, isOff, nameOf, prepare, reroll, stillGrowing, soundOf, loudest } from './instruments.js';
+import { kit, SLOTS, EXTRA, BASS, MELODY, MOST_SOUNDS, ownSound, isOff, nameOf, prepare, reroll, forgetOwn, stillGrowing, soundOf, loudest } from './instruments.js';
 import { Microphone, readFile, withoutClick } from './players.js';
 import { Board } from './board.js';
 import { saveWav } from './files.js';
-import { playRow, playSound, hush } from './studio.js';
+import { playRow, playSound, hush, dropSound } from './studio.js';
 import { did } from './guide.js';
 
 const $ = (id) => document.getElementById(id);
@@ -145,6 +145,8 @@ function showSounds() {
 function removeSound(sound) {
   kit.sounds.splice(kit.sounds.indexOf(sound), 1);
   whole.delete(sound.id);
+  forgetOwn(sound.id);
+  dropSound(sound.id);
   kit.slots.forEach((slot, i) => { if (slot.own === sound.id) { kit.slots[i] = { preset: 0 }; ready(i); } });
   showSounds();
   showBand();
@@ -156,6 +158,7 @@ function nextMoment(sound) {
   const w = whole.get(sound.id);
   w.place = (w.place + 1) % w.hits.length;
   Object.assign(sound, { source: cutAt(w.full, w.hits[w.place]), seeds: [0, 0, 0, 0], patches: [null, null] });
+  forgetOwn(sound.id);
   kit.slots.forEach((slot, i) => { if (slot.own === sound.id) ready(i); });
   showSounds();
   playSound(sound.source);

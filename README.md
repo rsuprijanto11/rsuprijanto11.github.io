@@ -29,7 +29,7 @@ It has three files to open:
 - `index.html` is the app. It has four pages: home (your projects), new project, sounds, and the timeline.
   - `dsynth.js` moves between the pages, and opens and saves projects.
   - `sounds.js` is the Sounds page, and `instruments.js` makes the six instruments in the band.
-  - `studio.js` is the timeline.
+  - `studio.js` is the timeline, and `library.js` is the window of sounds that opens from Add track.
   - `guide.js` is the tutorial and the project ideas. To add an idea, edit the `IDEAS` list.
   - `files.js` keeps projects in the browser and saves WAV files.
 - `kit.html` is the guide to building the board. The board's code is `hardware/dsynth/dsynth.ino`, and `board.js` receives its sound over USB.

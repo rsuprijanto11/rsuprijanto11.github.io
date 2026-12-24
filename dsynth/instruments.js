@@ -38,7 +38,7 @@ export function toBuffer(sound) {
   return buffer;
 }
 
-const drums = [], patches = [], notes = new Map(), home = [], growers = [];
+const drums = [], patches = [], extra = new Map(), notes = new Map(), growers = new Map();
 
 function fadeOut(sound, seconds) {
   const fade = Math.min(sound.length, SR * seconds);
@@ -55,62 +55,108 @@ function atSpeed(sound, speed) {
   return fadeOut(out, 0.03);
 }
 
-// One instrument's sound, or null while it's still being made. Without a `note` it plays as it is.
-// `hold` is in seconds.
-export function soundOf(inst, note = null, octave = 0, hold = 0.5) {
-  if (inst < BASS && note === null && !octave) return drums[inst];
-  const i = inst - BASS, patch = patches[i];
-  if (inst < BASS ? !drums[inst] : !patch) return null;
-  const key = `${inst} ${note} ${octave} ${hold.toFixed(3)}`;
+/* A track can play any sound, not only the six in the band. A sound is named by its slot number, or by
+   'preset:slot:number' for a ready-made one, or 'own:id:slot' for one made from your own sound. */
+export const slotOf = (ref) => (typeof ref === 'number' ? ref : +ref.split(':')[ref.startsWith('own') ? 2 : 1]);
+export const volumeOf = (ref) => (typeof ref === 'number' ? kit.volumes[ref] : [0.9, 0.7, 0.45, 0.6, 0.75, 0.55][slotOf(ref)]);
+export function soundName(ref) {
+  if (typeof ref === 'number') return nameOf(ref);
+  const [from, a, b] = ref.split(':'), slot = slotOf(ref);
+  if (from === 'preset') return PRESETS[slot][b];
+  const own = kit.sounds.find((s) => s.id === a);
+  return own ? (slot === EXTRA ? own.name : `${own.name} ${SLOTS[slot].toLowerCase()}`) : 'Removed sound';
+}
+// The drum recording or synth patch behind a name, or null if there isn't one yet
+function sourceOf(ref) {
+  const slot = slotOf(ref);
+  if (typeof ref === 'number') return slot < BASS ? drums[slot] : patches[slot - BASS];
+  const [from, a, b] = ref.split(':');
+  if (from === 'own') {
+    const own = kit.sounds.find((s) => s.id === a);
+    if (!own) return null;
+    if (slot >= BASS) return own.patches[slot - BASS];
+    if (!extra.has(ref)) extra.set(ref, toBuffer(makeDrum(own.source, slot, own.seeds[slot])));
+  } else if (!extra.has(ref)) extra.set(ref, slot < BASS ? toBuffer(presetDrum(slot, +b)) : presetPatch(slot, +b));
+  return extra.get(ref);
+}
+
+// One sound, or null while it's still being made. Without a `note` it plays as it is. `hold` is in seconds.
+export function soundOf(ref, note = null, octave = 0, hold = 0.5) {
+  const source = sourceOf(ref), slot = slotOf(ref);
+  if (!source) return null;
+  if (slot < BASS && note === null && !octave) return source;
+  const key = `${ref} ${note} ${octave} ${hold.toFixed(3)}`;
   if (!notes.has(key)) {
     if (notes.size > 400) notes.clear();
     let sound;
-    if (inst < BASS) {
-      const drum = drums[inst].getChannelData(0);
+    if (slot < BASS) {
+      const drum = source.getChannelData(0);
       sound = note === null ? atSpeed(drum, 2 ** octave) : playAtPitch(drum, note + octave * 12, hold + 0.25);
     } else {
-      // One loudness for the whole instrument, measured on its middle C or low C
-      home[i] ??= Math.max(0.001, loudest(render(patch, { note: i ? 60 : 36, hold: 0.5, length: 0.9 })));
-      const pitch = Math.min(108, Math.max(12, (note ?? (i ? 60 : 36)) + octave * 12));
-      sound = fadeOut(render(patch, { note: pitch, hold, length: hold + 0.4 }).map((v) => v * 0.9 / home[i]), 0.05);
+      const middle = slot === MELODY ? 60 : 36, pitch = Math.min(108, Math.max(12, (note ?? middle) + octave * 12));
+      sound = fadeOut(render(source, { note: pitch, hold, length: hold + 0.4 }).map((v) => v * 0.9 / loudnessOf(ref, source, middle)), 0.05);
     }
     notes.set(key, toBuffer(sound));
   }
   return notes.get(key);
 }
-function forget(inst) { for (const key of [...notes.keys()]) if (key.startsWith(inst + ' ')) notes.delete(key); }
+// One loudness for a whole instrument, measured on its middle C or low C, so high and low notes stay even
+const levels = new Map();
+function loudnessOf(ref, patch, note) {
+  if (!levels.has(ref)) levels.set(ref, Math.max(0.001, loudest(render(patch, { note, hold: 0.5, length: 0.9 }))));
+  return levels.get(ref);
+}
+function forget(ref) {
+  extra.delete(ref);
+  levels.delete(ref);
+  for (const key of [...notes.keys()]) if (key.startsWith(ref + ' ')) notes.delete(key);
+}
+// Call this when one of your own sounds changes, so everything made from it is made again
+export function forgetOwn(id) { for (let slot = 0; slot < 6; slot++) forget(`own:${id}:${slot}`); }
 
-// Makes a slot's sound after its choice changes. Your own bass and melody take a few seconds to breed,
-// so this calls onProgress(0 to 1) and then onDone(error). Everything else is ready straight away.
+// Breeds a bass or melody from one of your own sounds, which takes a few seconds
+function breed(who, own, slot, onProgress, onDone) {
+  growers.get(who)?.terminate();
+  const worker = new Worker(new URL('grow.js', import.meta.url), { type: 'module' });
+  growers.set(who, worker);
+  const finish = (error) => { worker.terminate(); if (growers.get(who) === worker) growers.delete(who); onDone(error); };
+  worker.onmessage = ({ data }) => {
+    if (!data.patch) return onProgress(data.done);
+    own.patches[slot - BASS] = data.patch;
+    finish();
+  };
+  worker.onerror = () => finish(true);
+  worker.postMessage({ sound: own.source, note: slot === MELODY ? 60 : 36, seconds: GROW_SECONDS });
+}
+// Makes a slot's sound after its choice changes. Calls onProgress(0 to 1) if it takes a while, then onDone(error).
 export function prepare(slot, onProgress = () => {}, onDone = () => {}) {
-  const i = slot - BASS, own = ownSound(slot), { preset = 0 } = kit.slots[slot];
+  const own = ownSound(slot), { preset = 0 } = kit.slots[slot];
   forget(slot);
-  growers[slot]?.terminate();
-  growers[slot] = null;
+  growers.get(slot)?.terminate();
+  growers.delete(slot);
   if (slot < BASS) {
     const sound = isOff(slot) ? null : own ? makeDrum(own.source, slot, own.seeds[slot]) : presetDrum(slot, preset);
     drums[slot] = sound && toBuffer(sound);
     return onDone();
   }
-  home[i] = null;
+  const i = slot - BASS;
   patches[i] = isOff(slot) ? null : own ? own.patches[i] : presetPatch(slot, preset);
   if (patches[i] || isOff(slot)) return onDone();
-  const worker = growers[slot] = new Worker(new URL('grow.js', import.meta.url), { type: 'module' });
-  const finish = (error) => { worker.terminate(); growers[slot] = null; onDone(error); };
-  worker.onmessage = ({ data }) => {
-    if (!data.patch) return onProgress(data.done);
-    patches[i] = own.patches[i] = data.patch;
-    finish();
-  };
-  worker.onerror = () => finish(true);
-  worker.postMessage({ sound: own.source, note: i ? 60 : 36, seconds: GROW_SECONDS });
+  breed(slot, own, slot, onProgress, (error) => { patches[i] = own.patches[i]; onDone(error); });
 }
-export const stillGrowing = () => growers.some(Boolean);
+// The same for a sound outside the band. Resolves once it can play.
+export function ensure(ref, onProgress = () => {}) {
+  if (sourceOf(ref)) return Promise.resolve();
+  const own = kit.sounds.find((s) => s.id === ref.split(':')[1]);
+  if (!own) return Promise.reject(new Error('That sound was removed.'));
+  return new Promise((done, fail) => breed(ref, own, slotOf(ref), onProgress, (error) => (error ? fail(new Error('That sound couldn\'t be made. Try again.')) : done())));
+}
+export const stillGrowing = () => growers.size > 0;
 
 // A different version of something made from your own sound
 export function reroll(slot) {
   const own = ownSound(slot);
   if (slot < BASS) own.seeds[slot] = 1 + Math.floor(Math.random() * 1e9);
   else own.patches[slot - BASS] = null;
+  forgetOwn(own.id);
 }
-export const presetName = (slot) => PRESETS[slot][kit.slots[slot].preset ?? 0];
