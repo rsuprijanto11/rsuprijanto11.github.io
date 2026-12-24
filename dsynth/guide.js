@@ -30,6 +30,8 @@ const LESSON = [
   { at: '#roll-box', when: 'note', title: 'Change the music',
     text: 'Each small box is one sound. Click an empty space to add one, or click a box to take it away. You can\'t break it, because Undo brings everything back.',
     before: () => $('tab-notes').disabled || $('tab-notes').click() },
+  { at: '.transport', when: 'voice', title: 'Add your voice',
+    text: 'Press Record voice. Wait for four clicks, then say or sing anything, and press Stop recording. Your voice lands right on the timeline.' },
   { at: '#save', title: 'Keep your song',
     text: 'Press Save song to get a file you can share, hand in, or put in a video. Dsynth also remembers your song on this computer.' },
 ];
@@ -132,7 +134,7 @@ const IDEAS = [
     { text: 'Pick a scene. Record a sound from it, like footsteps or a door.', ...RECORD },
     { text: 'Press Write a song for me.', ...WRITE },
     { text: 'Change Mood to match the scene. Dark is good for scary parts.', when: 'mood', at: '#mood' },
-    { text: 'Under the tracks, choose Add track, then Voice or audio. Press Record and read your scene.', when: 'voice', at: '#add-track' }, SAVE] },
+    { text: 'Press Record voice, wait for four clicks, and read your scene over the music.', when: 'voice', at: '#rec-voice' }, SAVE] },
   { id: 'science', name: 'Sound detective', about: 'Find out why metal, wood and plastic sound different.', need: 'Three things to tap, and paper', genre: 'Rock', steps: [
     { text: 'Record a tap on something metal. Draw the red picture it makes.', ...RECORD },
     { text: 'Do the same with wood, then plastic.', when: 'sound', times: 2, at: '#source-pic' },
@@ -146,7 +148,7 @@ const IDEAS = [
     { text: 'Record a sound your invention would make.', ...RECORD },
     { text: 'Press Write a song for me.', ...WRITE },
     { text: 'Keep the best part. Click the blocks you don\'t want and press Delete.', when: 'delete', at: '#timeline' },
-    { text: 'Under the tracks, choose Add track, then Voice or audio. Press Record and say your slogan.', when: 'voice', at: '#add-track' }, SAVE] },
+    { text: 'Press Record voice, wait for four clicks, and say your slogan.', when: 'voice', at: '#rec-voice' }, SAVE] },
 ];
 
 let project = null, ticks = [], tally = 0; // the idea being followed, which steps are done, and progress on a repeated step

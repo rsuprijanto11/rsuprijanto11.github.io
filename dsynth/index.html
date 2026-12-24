@@ -12,8 +12,8 @@
   <script src="../assets/theme.js?v=1"></script>
   <link rel="stylesheet" href="../assets/style.css?v=25">
   <link rel="stylesheet" href="style.css?v=3">
-  <link rel="stylesheet" href="dsynth.css?v=7">
-  <script type="module" src="dsynth.js?v=5"></script>
+  <link rel="stylesheet" href="dsynth.css?v=8">
+  <script type="module" src="dsynth.js?v=6"></script>
 </head>
 <body>
 
@@ -74,7 +74,8 @@
       <span class="gap"></span>
       <button type="button" class="pill" id="back">Back to start</button>
       <button type="button" class="pill go" id="play">Play</button>
-      <button type="button" class="pill rec" id="rec">Record</button>
+      <button type="button" class="pill rec" id="rec-voice">Record voice</button>
+      <button type="button" class="pill rec" id="rec-notes">Record notes</button>
       <output id="place" class="place">1.1  0:00</output>
       <button type="button" class="pill" id="loop" aria-pressed="false">Loop</button>
       <label><input type="checkbox" id="metronome"> Click</label>
@@ -88,7 +89,7 @@
     <div class="timeline" id="timeline">
       <div class="tracks" id="tracks">
         <div class="corner">Tracks</div><div class="ruler" id="ruler"></div>
-        <div class="add-row" id="add-row"><select id="add-track" aria-label="Add a track"><option value="">+ Add track</option><option value="audio">Voice or audio</option><option value="drums">Drums</option><option value="bass">Bass</option><option value="melody">Melody</option></select></div>
+        <div class="add-row" id="add-row"><select id="add-track" aria-label="Add a track"><option value="">+ Add track</option><option value="audio">Voice or audio</option><option value="drums">Drums</option><option value="bass">Bass</option><option value="melody">Melody</option></select><button type="button" class="pill rec" id="add-voice">Record my voice</button><button type="button" class="pill" id="add-audio">Add an audio file</button></div>
         <div class="playhead" id="line"></div>
       </div>
     </div>

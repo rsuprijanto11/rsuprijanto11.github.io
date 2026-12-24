@@ -1,10 +1,10 @@
 // The page: choosing a sound, playing the instruments made from it, and saving everything
 import { SR, EXAMPLES, trim, findHits } from './engine.js';
 import { kit, NAMES, BASS, MELODY, soundOf, remakeDrum, grow, stillGrowing, loudest } from './instruments.js';
-import { Microphone, readFile } from './players.js';
+import { Microphone, readFile, withoutClick } from './players.js';
 import { Board } from './board.js';
 import { keep, recall, saveWav } from './files.js';
-import { song, sounds, openSong, fromParts, soundsInUse, playRow, playSound, stop } from './studio.js';
+import { song, sounds, openSong, fromParts, soundsInUse, playRow, playSound, hush } from './studio.js';
 import { did, openGuide } from './guide.js';
 
 const $ = (id) => document.getElementById(id);
@@ -120,7 +120,8 @@ function useMoment() {
 function useSound(sound, name) {
   const old = { full, hits, place };
   full = sound;
-  hits = findHits(sound);
+  // A sound right at the end may be cut off, so only moments with enough after them count
+  hits = findHits(sound).filter((at) => trim(sound.slice(at, at + LONGEST * SR), LONGEST).length >= SR * 0.06);
   place = 0;
   try { useMoment(); } catch (e) { ({ full, hits, place } = old); did('no sound'); throw e; }
   nameSound(name);
@@ -153,9 +154,9 @@ async function toggleRecording() {
     button.textContent = 'Record a sound';
     const sound = await mic.stop();
     mic.close();
-    return useSound(sound, 'Your recording');
+    return useSound(withoutClick(sound), 'Your recording');
   }
-  stop();
+  await hush();
   button.disabled = true;
   try {
     await mic.open();
@@ -167,7 +168,7 @@ async function toggleRecording() {
 }
 
 const board = new Board({
-  onRecord: () => { stop(); say('The board is listening. Let go when you\'re done.'); },
+  onRecord: () => { hush(); say('The board is listening. Let go when you\'re done.'); },
   onSound: (sound) => attempt(() => useSound(sound, 'Board recording')),
   onPad: (i) => { if (i < 4) tap(i); },
   onLost: () => { $('board').disabled = false; $('board').textContent = 'Connect Dsynth board'; say('The board was disconnected.', true); },

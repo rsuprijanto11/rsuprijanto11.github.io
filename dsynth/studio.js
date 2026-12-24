@@ -2,7 +2,7 @@
 // Time is counted in steps. A step is a sixteenth note, so a beat is 4 steps and a bar is 16.
 import { SR, GENRES, BASS_STYLES, MELODY_STYLES, newChords, writeDrums, writeBass, writeMelody } from './engine.js';
 import { kit, NAMES, BASS, MELODY, MOODS, MOST_LAYERS, ROWS, noteOf, rowName, soundOf, toBuffer, loudest } from './instruments.js';
-import { Microphone, readFile } from './players.js';
+import { Microphone, readFile, withoutClick } from './players.js';
 import { saveWav } from './files.js';
 import { did } from './guide.js';
 
@@ -332,6 +332,7 @@ function schedule() {
     return;
   }
   if (p.when < now) p.when = now + 0.02;   // the tab was asleep
+  if (recording?.mic && position() - recording.start > MOST_AUDIO / stepSeconds()) return finishRecording();
   while (p.when < now + 0.15) {
     const at = p.next, inLoop = looping() && at < song.loop.to;
     if (!recording && !looping() && at >= Math.max(songEnd(), p.first + 1)) { p.endsAt = p.when; return; }
@@ -361,7 +362,7 @@ function play(countIn = 0) {
   if (!song.clips.length && !recording) say('Your song is empty. Press "Write a song for me", or the + on a track.');
   requestAnimationFrame(follow);
 }
-export function stop() {
+function stop() {
   if (!playing) return;
   const at = position(), { all } = playing.mix;
   clearInterval(playing.timer);
@@ -375,6 +376,7 @@ function follow() {
   if (!playing) return;
   const at = position();
   showPlayhead(at);
+  if (recording) showRecording(at);
   const box = $('timeline'), x = at * zoom, view = box.clientWidth - headWidth();
   if (at >= 0 && (x < box.scrollLeft || x > box.scrollLeft + view - 20) && !drag) box.scrollLeft = Math.max(0, x - 40);
   requestAnimationFrame(follow);
@@ -387,64 +389,116 @@ function movePlayhead(at) {
 function showPlayhead(at) {
   const beat = Math.floor(at / BEAT), seconds = Math.max(0, at) * stepSeconds();
   $('line').style.transform = `translateX(${Math.max(0, at) * zoom}px)`;
-  $('place').textContent = at < 0 ? 'Get ready' : `${Math.floor(beat / 4) + 1}.${beat % 4 + 1}  ${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+  $('place').textContent = recording && at < recording.start ? `Ready? ${Math.ceil((recording.start - at) / BEAT)}` : `${Math.floor(beat / 4) + 1}.${beat % 4 + 1}  ${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
   const clip = pickedClip(), line = $('roll-line');
   line.hidden = !clip?.notes || at < clip.start || at >= endOf(clip);
   if (!line.hidden) line.style.left = wrap(at - clip.start + clip.skip, clip.size) / clip.size * 100 + '%';
 }
 
 /* ---------- Recording ---------- */
-// On a voice track it records the microphone. On an instrument track it records the notes you play.
-let recording = null;                      // { track, start, notes } or { track, start, mic, from }
+// Voice recordings go on a voice track, which is made if there isn't a free one.
+// Note recordings catch what you play on the chosen drums, bass or melody track.
+let recording = null;                      // { track, start, before } plus { notes }, or { mic, from, levels, heard }
 const mic = new Microphone();
 let starting = false;
 
-async function record() {
+const covers = (track, from, to) => song.clips.some((c) => c.track === track.id && c.start < to && endOf(c) > from + 1e-6);
+
+async function recordVoice() {
   if (recording) return finishRecording();
   if (starting) return;
   if (playing) stop();
-  const track = trackOf(picked.track) ?? song.tracks[0];
-  if (!track) return say('Add a track first.', true);
-  const start = Math.floor(playhead);
-  if (track.kind === 'audio') {
-    starting = true;
-    try { await mic.open(); } catch (e) { mic.close(); throw e; } finally { starting = false; }
-  }
-  recording = { track: track.id, start };
-  if (track.kind !== 'audio') recording.notes = [];
+  starting = true;
+  try { await mic.open(); } catch (e) { mic.close(); throw e; } finally { starting = false; }
+  const start = Math.floor(playhead), before = snapshot(), voices = song.tracks.filter((t) => t.kind === 'audio');
+  voices.sort((a, b) => (b.id === picked.track) - (a.id === picked.track));
+  const track = voices.find((t) => !covers(t, start, start + 1)) ?? addTrack('audio');
+  recording = { track: track.id, start, before, mic: true, levels: [], heard: 0 };
+  picked = { track: track.id, clip: null };
+  refresh();
   play(BAR);
-  if (track.kind === 'audio') {
-    mic.start();
-    recording.mic = true;
-    // The microphone starts during the count-in, so this much is cut from the front. The delay is the speakers' own.
-    recording.from = playing.marks[0].when - speaker.currentTime + BAR * stepSeconds() + (speaker.outputLatency || speaker.baseLatency || 0);
-    say('Recording after four clicks. Use headphones, or the microphone will hear the song too.');
-  } else say(track.kind === 'drums' ? 'Recording after four clicks. Play keys 1 to 4, or the board\'s pads.' : 'Recording after four clicks. Play keys A to L.');
+  mic.start();
+  // The microphone starts during the count-in, so this much is cut from the front. The delay is the speakers' own.
+  recording.from = playing.marks[0].when - speaker.currentTime + BAR * stepSeconds() + (speaker.outputLatency || speaker.baseLatency || 0);
+  document.querySelector(`[data-track="${track.id}"] .lane`).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  say('Wait for four clicks, then talk or sing. Use headphones, or the microphone will hear the song too.');
   showTransport();
 }
+function recordNotes() {
+  if (recording) return finishRecording();
+  if (starting) return;
+  if (playing) stop();
+  const chosen = trackOf(picked.track), track = chosen && chosen.kind !== 'audio' ? chosen : song.tracks.find((t) => t.kind !== 'audio');
+  if (!track) return say('Add a drums, bass or melody track first.', true);
+  recording = { track: track.id, start: Math.floor(playhead), before: snapshot(), notes: [] };
+  picked = { track: track.id, clip: null };
+  refresh();
+  play(BAR);
+  say(track.kind === 'drums' ? 'Wait for four clicks, then play keys 1 to 4 or the board\'s pads.' : 'Wait for four clicks, then play keys A to L.');
+  showTransport();
+}
+
+// Shows the recording growing on its track
+function showRecording(at) {
+  const r = recording, lane = document.querySelector(`[data-track="${r.track}"] .lane`);
+  if (!lane) return;
+  let box = lane.querySelector('.live');
+  if (!box) {
+    box = make('div', 'clip live');
+    box.append(make('span'), make('canvas'));
+    lane.append(box);
+  }
+  const long = Math.max(0, at - r.start), wait = Math.ceil((r.start - at) / BEAT);
+  Object.assign(box.style, { left: r.start * zoom + 'px', width: Math.max(96, long * zoom) + 'px' });
+  box.firstChild.textContent = wait > 0 ? `Ready? ${wait}` : r.mic ? 'Recording' : 'Play now';
+  if (!r.mic) return;
+  const parts = mic.chunks ?? [], here = Math.floor(long * 3);
+  for (; r.heard < parts.length; r.heard++) if (wait <= 0) r.levels[here] = Math.max(r.levels[here] ?? 0, loudest(parts[r.heard]));
+  const canvas = box.lastChild, c = canvas.getContext('2d'), top = Math.max(0.05, ...r.levels.map((v) => v || 0));
+  canvas.width = Math.min(3000, Math.max(96, Math.round(long * zoom)));
+  canvas.height = 40;
+  c.fillStyle = '#fff';
+  r.levels.forEach((v, i) => { const tall = Math.max(1, v / top * 38); c.fillRect(i / 3 * zoom * canvas.width / Math.max(96, long * zoom), 20 - tall / 2, Math.max(1.5, zoom / 3 - 1), tall); });
+}
+
 async function finishRecording() {
   const r = recording, length = position() - r.start;
   recording = null;
   stop();
   movePlayhead(r.start);
+  // One Undo takes away the recording and any track that was made for it
+  const keepIt = (work) => { undo.push(r.before); redo.length = 0; work(); refresh(); changed(); };
+  const forget = (why) => { Object.assign(song, r.before); refresh(); say(why, true); };
   if (r.mic) {
-    const sound = await mic.stop();
+    const sound = withoutClick(await mic.stop());
     mic.close();
-    const cut = sound.slice(Math.max(0, Math.round(r.from * SR)), Math.round((r.from + MOST_AUDIO) * SR));
-    if (length <= 0 || cut.length < SR * 0.1) return say('That was too short to keep.', true);
-    edit(() => addAudio(cut, trackOf(r.track), r.start));
+    const cut = sound.slice(Math.max(0, Math.round(r.from * SR)), Math.round((r.from + MOST_AUDIO) * SR)), peak = loudest(cut);
+    if (length <= 0 || cut.length < SR * 0.1) return forget('That was too short to keep. Wait for the four clicks before you start.');
+    if (peak < 0.004) return forget('I couldn\'t hear anything. Check your microphone, then try again.');
+    const louder = Math.min(10, 0.9 / peak);           // quiet microphones are turned up to match the song
+    keepIt(() => {
+      let track = trackOf(r.track);
+      if (covers(track, r.start, r.start + cut.length / SR / stepSeconds())) track = addTrack('audio');   // never over another recording
+      addAudio(cut.map((v) => v * louder), track, r.start);
+    });
+    say('Got it! Drag your voice to move it, or press Undo to try again.');
     did('voice');
-    say('Recorded.');
   } else if (r.notes.length) {
-    edit(() => {
+    keepIt(() => {
       const size = Math.ceil((Math.max(...r.notes.map((n) => n.at)) + 1) / BAR) * BAR, clip = addClip(trackOf(r.track), r.start, size, r.notes);
       for (const n of clip.notes) n.len = Math.min(n.len, size - n.at);
       clearSpace(clip);
       picked = { track: r.track, clip: clip.id };
     });
     say('Recorded.');
-  } else say('You didn\'t play any notes, so nothing was added.');
+  } else {
+    refresh();
+    say('You didn\'t play any notes, so nothing was added.');
+  }
 }
+// For the rest of the page, when it needs the studio to be quiet
+export function hush() { if (recording) return finishRecording(); stop(); }
+
 function addAudio(sound, track, start) {
   const id = newId();
   sounds.set(id, sound);
@@ -501,8 +555,12 @@ function refresh() {
 function showTransport() {
   $('play').textContent = playing && !recording ? 'Pause' : 'Play';
   $('play').disabled = !!recording;
-  $('rec').textContent = recording ? 'Stop recording' : 'Record';
-  $('rec').classList.toggle('live', !!recording);
+  for (const [id, label, on] of [['rec-voice', 'Record voice', recording?.mic], ['add-voice', 'Record my voice', recording?.mic], ['rec-notes', 'Record notes', recording?.notes]]) {
+    $(id).textContent = on ? 'Stop recording' : label;
+    $(id).classList.toggle('live', !!on);
+    $(id).disabled = !!recording && !on;
+  }
+  $('add-audio').disabled = !!recording;
   $('undo').disabled = !undo.length || !!recording;
   $('redo').disabled = !redo.length || !!recording;
   $('loop').setAttribute('aria-pressed', song.loop.on);
@@ -896,7 +954,7 @@ $('roll').addEventListener('keydown', (e) => {
 const attempt = (work) => () => Promise.resolve().then(work).catch((e) => say(
   e.name === 'NotAllowedError' ? 'The browser blocked the microphone. Allow it for this page, then try again.'
     : e.name === 'NotFoundError' ? 'No microphone was found.' : e.message, true));
-const togglePlay = () => { if (!recording) (playing ? stop() : play()); };
+const togglePlay = () => { if (recording) finishRecording(); else (playing ? stop() : play()); };
 const withClip = (work) => () => { const clip = pickedClip(); if (clip && !recording) work(clip); };
 
 const duplicate = withClip((clip) => edit(() => {
@@ -913,7 +971,9 @@ const split = withClip((clip) => {
 const remove = withClip((clip) => { edit(() => { song.clips.splice(song.clips.indexOf(clip), 1); }); did('delete'); });
 
 $('play').onclick = togglePlay;
-$('rec').onclick = attempt(record);
+$('rec-voice').onclick = $('add-voice').onclick = attempt(recordVoice);
+$('rec-notes').onclick = attempt(recordNotes);
+$('add-audio').onclick = () => $('import').click();
 $('back').onclick = () => { if (!recording) { movePlayhead(0); $('timeline').scrollLeft = 0; } };
 $('undo').onclick = () => step(undo, redo);
 $('redo').onclick = () => step(redo, undo);
@@ -974,7 +1034,7 @@ $('add-track').onchange = () => {
   const kind = $('add-track').value;
   $('add-track').value = '';
   if (kind && !recording) edit(() => { picked = { track: addTrack(kind).id, clip: null }; });
-  if (kind === 'audio') say('Press Record to sing or play into your microphone, or + to add a file.');
+  if (kind === 'audio') say('Press Record voice to talk or sing, or + to add a file.');
 };
 $('import').onchange = () => { const file = $('import').files[0]; $('import').value = ''; if (file && !recording) attempt(() => importFile(file))(); };
 

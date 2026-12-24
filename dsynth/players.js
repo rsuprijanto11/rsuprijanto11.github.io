@@ -4,6 +4,9 @@ import { SR, toSysex, trim, scoreSound } from './engine.js';
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
+// Drops the last tenth of a second, which often has the click of pressing Stop in it
+export const withoutClick = (sound) => sound.slice(0, Math.max(0, sound.length - SR * 0.1));
+
 // Joins pieces of a recording and converts them to 44.1 kHz
 export async function resample(chunks, rate) {
   const length = chunks.reduce((n, c) => n + c.length, 0);
