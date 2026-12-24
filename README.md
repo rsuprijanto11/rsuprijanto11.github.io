@@ -28,6 +28,7 @@ It has three pages:
 
 - `index.html` is the app: pick a sound, play the instruments made from it, and make a song.
   - `dsynth.js` handles choosing a sound, `instruments.js` makes the six instruments, and `studio.js` is the editing space.
+  - `guide.js` is the start screen, the tutorial and the project ideas. To add an idea, edit the `IDEAS` list.
   - `files.js` keeps your work in the browser and saves WAV files.
 - `kit.html` is the guide to building the board. The board's code is `hardware/dsynth/dsynth.ino`, and `board.js` receives its sound over USB.
 - `breeder.html` shows an instrument evolving to copy a sound, and exports DX7 patches. `breeder.js` runs it.

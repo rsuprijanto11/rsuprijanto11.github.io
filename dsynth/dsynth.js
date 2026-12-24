@@ -5,6 +5,7 @@ import { Microphone, readFile } from './players.js';
 import { Board } from './board.js';
 import { keep, recall, saveWav } from './files.js';
 import { song, sounds, openSong, fromParts, soundsInUse, playRow, playSound, stop } from './studio.js';
+import { did, openGuide } from './guide.js';
 
 const $ = (id) => document.getElementById(id);
 const LONGEST = 1.5;                       // seconds of sound the instruments are made from
@@ -35,6 +36,7 @@ function tap(i) {
   const { pad } = cards[i];
   pad.classList.add('hit');
   setTimeout(() => pad.classList.remove('hit'), 140);
+  did('tap');
 }
 function showCard(i) {
   const { pad, save, canvas } = cards[i], buffer = cardSound(i);
@@ -63,8 +65,9 @@ function newVersion(i) {
     kit.seeds[i] = 1 + Math.floor(Math.random() * 1e9);
     remakeDrum(i);
     showCard(i);
-    tap(i);
+    playRow(kindOf(i), homeRow(i));
   }
+  did('version');
   save();
 }
 
@@ -111,6 +114,7 @@ function useMoment() {
   say(hits.length > 1 ? `Using moment ${place + 1} of ${hits.length} from your recording. Your bass and melody will be ready in a few seconds.`
     : 'Your drums are ready. Your bass and melody will be ready in a few seconds.');
   waiting = true;
+  did('sound');
   save();
 }
 function useSound(sound, name) {
@@ -118,7 +122,7 @@ function useSound(sound, name) {
   full = sound;
   hits = findHits(sound);
   place = 0;
-  try { useMoment(); } catch (e) { ({ full, hits, place } = old); throw e; }
+  try { useMoment(); } catch (e) { ({ full, hits, place } = old); did('no sound'); throw e; }
   nameSound(name);
 }
 function nameSound(name) {
@@ -186,7 +190,7 @@ $('board').onclick = () => attempt(async () => {
   say('Connected. Hold the record button on the board and make a noise.');
 });
 addEventListener('keydown', (e) => {
-  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('select, input:not([type=range], [type=checkbox])')) return;
+  if ($('welcome').open || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('select, input:not([type=range], [type=checkbox])')) return;
   if (e.key >= '1' && e.key <= '6') tap(e.key - 1);
 });
 addEventListener('resize', () => { drawWave($('source-pic'), kit.source); cards.forEach((_, i) => showCard(i)); });
@@ -219,3 +223,4 @@ if (work) {
 }
 cards.forEach((c, i) => { c.volume.value = kit.volumes[i]; });
 openSong(work?.song, save);
+openGuide(!!work);

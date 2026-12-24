@@ -4,6 +4,7 @@ import { SR, GENRES, BASS_STYLES, MELODY_STYLES, newChords, writeDrums, writeBas
 import { kit, NAMES, BASS, MELODY, MOODS, MOST_LAYERS, ROWS, noteOf, rowName, soundOf, toBuffer, loudest } from './instruments.js';
 import { Microphone, readFile } from './players.js';
 import { saveWav } from './files.js';
+import { did } from './guide.js';
 
 const $ = (id) => document.getElementById(id);
 const BEAT = 4, BAR = 16, FOUR_BARS = 64;
@@ -432,6 +433,7 @@ async function finishRecording() {
     const cut = sound.slice(Math.max(0, Math.round(r.from * SR)), Math.round((r.from + MOST_AUDIO) * SR));
     if (length <= 0 || cut.length < SR * 0.1) return say('That was too short to keep.', true);
     edit(() => addAudio(cut, trackOf(r.track), r.start));
+    did('voice');
     say('Recorded.');
   } else if (r.notes.length) {
     edit(() => {
@@ -476,6 +478,7 @@ async function saveSong() {
   const out = await context.startRendering();
   saveWav([out.getChannelData(0), out.getChannelData(1)], 'song');
   say('Saved as a WAV file. Any music software can open it.');
+  did('save');
 }
 
 /* ---------- Drawing ---------- */
@@ -656,7 +659,7 @@ function drop(e, cancel) {
   const { clip, copy, moved } = drag;
   drag = null;
   picked = { track: clip.track, clip: clip.id };
-  if (!moved || cancel) return refresh();
+  if (!moved || cancel) { refresh(); if (!cancel) did('clip'); return; }
   edit(() => { Object.assign(clip, copy); clearSpace(clip); picked.track = clip.track; });
 }
 addEventListener('pointerup', (e) => drop(e));
@@ -753,6 +756,7 @@ function showLayers(track) {
       track.autoLayers = false;
       work(layersOf(track, row));
     });
+    did('layers');
     if (!playing) playRow(track.kind, row, track);
   };
   $('layers').replaceChildren(...groups.map((row) => {
@@ -814,6 +818,7 @@ function cellAt(e) {
 }
 // Adds a note, or removes the one there. Two notes on one row can't overlap, so the earlier one is shortened.
 function toggleNote(clip, kind, { row, at }) {
+  did('note');
   const there = clip.notes.findIndex((n) => n.row === row && n.at <= at && n.at + n.len > at);
   if (there >= 0) { clip.notes.splice(there, 1); return null; }
   const next = Math.min(clip.size, ...clip.notes.filter((n) => n.row === row && n.at > at).map((n) => n.at));
@@ -866,7 +871,7 @@ $('roll').addEventListener('pointerup', () => {
   rollDrag = null;
   if (!d || (d.fresh && !d.moved)) return;
   const change = () => { Object.assign(d.note, d.copy); tidyNote(clip, d.note); lastLength = d.edge ? d.note.len : lastLength; };
-  if (!d.moved) edit(() => { clip.notes.splice(clip.notes.indexOf(d.note), 1); });
+  if (!d.moved) { edit(() => { clip.notes.splice(clip.notes.indexOf(d.note), 1); }); did('note'); }
   else if (d.fresh) { change(); refresh(); changed(); }   // part of the same edit that added it
   else edit(change);
 });
@@ -905,7 +910,7 @@ const split = withClip((clip) => {
   if (at <= clip.start || at >= endOf(clip)) return say('Move the playhead inside the clip first. Click the numbers above the tracks.', true);
   edit(() => { picked.clip = splitAt(clip, at).id; });
 });
-const remove = withClip((clip) => edit(() => { song.clips.splice(song.clips.indexOf(clip), 1); }));
+const remove = withClip((clip) => { edit(() => { song.clips.splice(song.clips.indexOf(clip), 1); }); did('delete'); });
 
 $('play').onclick = togglePlay;
 $('rec').onclick = attempt(record);
@@ -915,13 +920,13 @@ $('redo').onclick = () => step(redo, undo);
 $('loop').onclick = () => edit(() => { song.loop.on = !song.loop.on; });
 $('tempo').onchange = () => edit(() => { song.tempo = Math.min(200, Math.max(50, Math.round(+$('tempo').value) || song.tempo)); song.style.own.tempo = true; });
 $('mood').append(...Object.keys(MOODS).map((m) => new Option(m)));
-$('mood').onchange = () => edit(() => { song.mood = $('mood').value; song.style.own.mood = true; });
+$('mood').onchange = () => edit(() => { song.mood = $('mood').value; song.style.own.mood = true; did('mood'); });
 // Names the settings a new song kept, such as ' with your mood and feel'
 function kept() {
   const names = [['tempo', 'BPM'], ['mood', 'mood'], ['swing', 'feel']].filter(([key]) => song.style.own[key]).map(([, name]) => name);
   return names.length ? ` with your ${names.join(', ').replace(/, ([^,]*)$/, ' and $1')}` : '';
 }
-$('write-song').onclick = () => { if (!recording) { edit(writeSong); movePlayhead(0); say(`Here's a ${GENRES[song.style.genre].name} song${kept()}. Drag the clips around, or press Undo to go back.`); if (!playing) play(); } };
+$('write-song').onclick = () => { if (!recording) { edit(writeSong); did('write'); movePlayhead(0); say(`Here's a ${GENRES[song.style.genre].name} song${kept()}. Drag the clips around, or press Undo to go back.`); if (!playing) play(); } };
 $('save').onclick = attempt(saveSong);
 $('duplicate').onclick = duplicate;
 $('split').onclick = split;
@@ -993,7 +998,7 @@ addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout
 
 addEventListener('keydown', (e) => {
   const typing = e.target.matches('select, input:not([type=range], [type=checkbox])');
-  if (typing || e.altKey) return;
+  if (typing || e.altKey || $('welcome').open) return;
   const key = e.key.toLowerCase(), track = trackOf(picked.track);
   if (e.ctrlKey || e.metaKey) {
     if (key === 'z') e.shiftKey ? step(redo, undo) : step(undo, redo);
