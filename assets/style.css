@@ -269,9 +269,12 @@ blockquote cite { display: block; margin-top: 12px; font: normal 12px/1.5 var(--
 /* ---------- Footer ---------- */
 .footer { background: var(--black); color: var(--white); padding: clamp(56px, 7vw, 96px) var(--pad) 28px; }
 .contact { text-align: center; padding: clamp(24px, 4vw, 64px) 0 clamp(72px, 9vw, 136px); }
-.contact-line { font-size: clamp(28px, 4vw, 56px); font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
+.contact-line { font-size: clamp(25px, 4vw, 56px); font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
 .contact-line a { color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .contact-line a:hover { color: var(--white); }
+.contact-alt { margin-top: 18px; font-size: 18px; color: #a8a8a8; }
+.contact-alt a { color: var(--white); text-underline-offset: 4px; }
+.contact-alt a:hover { color: var(--red); }
 .footer-cols { padding-top: clamp(40px, 5vw, 72px); border-top: 1px solid #2a2a2a; }
 .footer-cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; padding-bottom: clamp(40px, 5vw, 72px); border-bottom: 1px solid #2a2a2a; }
 .footer h3 { margin: 0 0 14px; font-family: var(--mono); font-size: 12px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: #8c8c8c; }
