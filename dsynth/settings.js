@@ -52,6 +52,7 @@ export function passTime(minutes) {
 setInterval(() => passTime(0.5), 30000);
 
 // A web page can't ring when it's closed, so a practice reminder goes in the person's own calendar
+for (const id of ['practice-days', 'practice-time']) $(id).addEventListener('input', () => { $('practice-note').textContent = ''; });
 const DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 function practice() {
   const days = [...$('practice-days').querySelectorAll('input:checked')].map((box) => +box.value), [hour, minute] = $('practice-time').value.split(':').map(Number);
