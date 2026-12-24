@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="assets/theme.js?v=1"></script>
-  <link rel="stylesheet" href="assets/style.css?v=23">
+  <link rel="stylesheet" href="assets/style.css?v=24">
   <script>
     document.documentElement.classList.add('js');
     if (/^#(resume|skills)$/.test(location.hash)) location.replace('resume.html');  // old links
@@ -102,7 +102,7 @@
   <section class="block" id="team-project">
     <details class="proj">
       <summary>
-        <img class="card-img" src="assets/img/team/05-final.jpg" alt="" loading="lazy">
+        <span class="media" data-clip="assets/img/team/clip.mp4"><img src="assets/img/team/05-final.jpg" alt="" loading="lazy"></span>
         <span class="card">
           <span class="tag">Team project</span>
           <h2>Gym Machine Timer</h2>
@@ -254,7 +254,7 @@
   <section class="block" id="keychains">
     <details class="proj">
       <summary>
-        <img class="card-img" src="assets/img/chem/keychains.jpg" alt="" loading="lazy">
+        <span class="media"><img src="assets/img/chem/keychains.jpg" alt="" loading="lazy"></span>
         <span class="card">
           <span class="tag">Chemistry</span>
           <h2>VSEPR Shape Keychains</h2>
@@ -354,7 +354,7 @@
   <section class="block" id="pico-1">
     <details class="proj">
       <summary>
-        <img class="card-img" src="assets/img/pico1/thumb.jpg" alt="" loading="lazy">
+        <span class="media"><img src="assets/img/pico1/thumb.jpg" alt="" loading="lazy"></span>
         <span class="card">
           <span class="tag">Pico 1 · Challenge 5</span>
           <h2>Heat Warning Lights</h2>
@@ -468,7 +468,7 @@
   <section class="block" id="pico-2">
     <details class="proj">
       <summary>
-        <img class="card-img" src="assets/img/pico2/demo-poster.jpg" alt="" loading="lazy">
+        <span class="media" data-clip="assets/img/pico2/clip.mp4"><img src="assets/img/pico2/demo-poster.jpg" alt="" loading="lazy"></span>
         <span class="card">
           <span class="tag">Pico 2</span>
           <h2>Volume Knob with LED Meter</h2>
@@ -584,7 +584,7 @@
   <section class="block" id="pico-3">
     <details class="proj">
       <summary>
-        <img class="card-img" src="assets/img/pico3/demo-poster.jpg" alt="" loading="lazy">
+        <span class="media" data-clip="assets/img/pico3/clip.mp4"><img src="assets/img/pico3/demo-poster.jpg" alt="" loading="lazy"></span>
         <span class="card">
           <span class="tag">Pico 3</span>
           <h2>Ultrasonic Proximity Alarm</h2>
@@ -697,7 +697,7 @@
   <section class="block" id="homekey">
     <details class="proj">
       <summary>
-        <img class="card-img" src="assets/img/homekey/app.jpg" alt="" loading="lazy">
+        <span class="media" data-clip="assets/img/homekey/clip.mp4"><img src="assets/img/homekey/app.jpg" alt="" loading="lazy"></span>
         <span class="card">
           <span class="tag">Web app</span>
           <h2>Homekey</h2>
@@ -751,7 +751,7 @@
               <li><b>Recording.</b> Sing along, get feedback, mix your voice with the music and download it.</li>
             </ul>
             <div class="shots">
-              <figure><a href="assets/img/homekey/live-pitch.jpg"><img src="assets/img/homekey/live-pitch.jpg" alt="Homekey live pitch screen" loading="lazy"></a><figcaption><b>Live pitch</b>Sing anything and watch the line follow your voice.</figcaption></figure>
+              <figure><a href="assets/img/homekey/live-pitch.jpg"><img src="assets/img/homekey/live-pitch.jpg" alt="Homekey live pitch screen" loading="lazy"></a><figcaption><b>Live pitch</b>The line follows the note you sing. Shown here with a test tone.</figcaption></figure>
               <figure><a href="assets/img/homekey/songs.jpg"><img src="assets/img/homekey/songs.jpg" alt="Homekey songs screen" loading="lazy"></a><figcaption><b>Songs</b>Enter a song’s highest and lowest notes to find your key.</figcaption></figure>
             </div>
           </div>
@@ -877,6 +877,32 @@
         var d = b.closest('details'); d.open = false;
         d.querySelector('summary').focus({ preventScroll: true }); d.scrollIntoView({ block: 'center' });
       });
+    });
+  })();
+  // Cards: a soft light follows the mouse, and hovering the photo plays a short silent clip
+  (function () {
+    if (!matchMedia('(hover: hover)').matches) return;
+    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('.proj').forEach(function (card) {
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', e.clientX - r.left + 'px');
+        card.style.setProperty('--my', e.clientY - r.top + 'px');
+      });
+    });
+    if (calm) return;
+    document.querySelectorAll('.media[data-clip]').forEach(function (box) {
+      var v;
+      box.addEventListener('mouseenter', function () {
+        if (!v) {
+          v = document.createElement('video');
+          v.muted = v.loop = v.playsInline = true; v.src = box.dataset.clip; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true');
+          v.addEventListener('playing', function () { box.classList.add('playing'); });
+          box.appendChild(v);
+        }
+        v.play().catch(function () {});
+      });
+      box.addEventListener('mouseleave', function () { v.pause(); v.currentTime = 0; box.classList.remove('playing'); });
     });
   })();
   // Project carousel: arrows, arrow keys, swipe, and click a side slide to centre it
