@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patch Breeder | Ryan Suprijanto</title>
+  <meta name="description" content="Evolves DX7 synth patches until they sound like a recording you give it.">
+  <meta name="theme-color" content="#0c0d0f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="../assets/theme.js?v=1"></script>
+  <link rel="stylesheet" href="../assets/style.css?v=25">
+  <link rel="stylesheet" href="style.css?v=1">
+  <script type="module" src="app.js?v=1"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="logo" href="../">RYAN<span class="logo-dash"></span>SUPRIJANTO</a>
+  <nav aria-label="Main">
+    <a class="nav-about" href="../#about">About</a>
+    <a href="../#projects">Projects</a>
+    <a href="../resume.html">Resume</a>
+    <button type="button" class="theme" aria-label="Switch between dark and light"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sun" d="M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/><path class="moon" d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z"/></svg></button>
+  </nav>
+</header>
+
+<main class="app">
+  <div class="intro">
+    <h1>Patch Breeder</h1>
+    <p>Give it a sound. It starts with random DX7 synth patches, plays each one, and breeds the closest matches until they sound like yours.</p>
+  </div>
+
+  <div class="pair-row">
+    <section class="box" aria-labelledby="h-target">
+      <div class="box-head"><h2 id="h-target">Target sound</h2><button type="button" class="pill" id="play-target">Play</button></div>
+      <canvas id="target-pic" class="pic" role="img" aria-label="Spectrogram of the target sound"></canvas>
+      <div class="row">
+        <label>Sound <select id="example"></select></label>
+        <button type="button" class="pill" id="record">Record</button>
+        <button type="button" class="pill" id="open">Open a file</button>
+        <input type="file" id="file" accept="audio/*" hidden>
+      </div>
+      <div class="row">
+        <label>Note <select id="note"></select></label>
+        <label class="grow">Key held <input type="range" id="hold" min="0.1" max="3" step="0.1"> <output id="hold-out"></output></label>
+      </div>
+    </section>
+
+    <section class="box" aria-labelledby="h-best">
+      <div class="box-head"><h2 id="h-best">Best patch so far</h2><button type="button" class="pill" id="play-best" disabled>Play</button></div>
+      <canvas id="best-pic" class="pic" role="img" aria-label="Spectrogram of the best patch so far"></canvas>
+      <dl class="stats">
+        <div><dt>Match</dt><dd id="s-match">–</dd></div>
+        <div><dt>Generation</dt><dd id="s-gen">–</dd></div>
+        <div><dt>Algorithm</dt><dd id="s-alg">–</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <section class="box controls" aria-label="Evolution controls">
+    <div class="row">
+      <button type="button" class="pill go" id="run">Start</button>
+      <button type="button" class="pill" id="restart" disabled>Start over</button>
+      <label>Synth <select id="synth"><option value="builtin">Built in</option><option value="midi">Real DX7 or TX7 over MIDI</option></select></label>
+      <label>Population <select id="size"><option>20</option><option selected>40</option><option>80</option></select></label>
+      <label>Mutation <select id="rate"><option value="0.02">Low</option><option value="0.05" selected>Medium</option><option value="0.12">High</option></select></label>
+      <label><input type="checkbox" id="auto" checked> Play each new best</label>
+    </div>
+    <div class="row" id="midi" hidden>
+      <label>MIDI output <select id="midi-out"></select></label>
+      <label>Channel <select id="channel"></select></label>
+      <label>Listen on <select id="mic"></select></label>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+
+  <section class="box" aria-labelledby="h-pop">
+    <div class="box-head"><h2 id="h-pop">Population</h2><p class="hint">Best first. Press one to hear it.</p></div>
+    <div id="tiles" class="tiles"></div>
+  </section>
+
+  <div class="pair-row">
+    <section class="box" aria-labelledby="h-chart">
+      <h2 id="h-chart">Match by generation</h2>
+      <div id="chart" class="chart" tabindex="0" role="group" aria-label="Line chart of match by generation. Use the left and right arrow keys to read values."></div>
+      <details class="ancestors"><summary>Earlier bests</summary><div class="scroll"><table><thead><tr><th>Generation</th><th>Match</th><th>Typical</th><th></th></tr></thead><tbody id="ancestors"></tbody></table></div></details>
+    </section>
+
+    <section class="box" aria-labelledby="h-keep">
+      <h2 id="h-keep">Use the best patch</h2>
+      <div id="keys" class="keys" aria-label="Keyboard"></div>
+      <div class="row">
+        <label>Name <input type="text" id="name" maxlength="10" value="BREEDER" size="11" spellcheck="false" autocomplete="off"></label>
+        <button type="button" class="pill go" id="save" disabled>Download .syx</button>
+        <button type="button" class="pill" id="send" hidden disabled>Send to synth</button>
+      </div>
+      <p class="hint">A .syx file loads into a DX7, a TX7, or a software DX7 such as Dexed. Other synths will sound close, not identical.</p>
+    </section>
+  </div>
+
+  <p class="credit">An independent take on the <a href="https://thentrythis.org/projects/midimutant/">MIDImutant</a> by Then Try This and Aphex Twin, written from its public description. It isn't connected to them and uses none of their code.</p>
+</main>
+</body>
+</html>
