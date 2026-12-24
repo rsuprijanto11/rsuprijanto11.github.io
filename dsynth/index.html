@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="../assets/style.css?v=25">
   <link rel="stylesheet" href="style.css?v=3">
   <link rel="stylesheet" href="dsynth.css?v=5">
-  <script type="module" src="dsynth.js?v=3"></script>
+  <script type="module" src="dsynth.js?v=4"></script>
 </head>
 <body>
 
@@ -80,7 +80,8 @@
       <span class="gap"></span>
       <label>BPM <input type="number" id="tempo" min="50" max="200"></label>
       <label>Mood <select id="mood"></select></label>
-      <label>Feel <select id="swing"><option value="0">Straight</option><option value="0.22">Swing</option><option value="0.3">Heavy swing</option></select></label>
+      <label>Feel <select id="swing"><option value="0">Straight</option><option value="0.5">Swing</option><option value="1">Heavy swing</option></select></label>
+      <button type="button" class="pill" id="match" hidden>Match genre</button>
       <label>Snap <select id="snap"><option value="16">Bar</option><option value="4" selected>Beat</option><option value="1">Step</option></select></label>
     </div>
     <div class="timeline" id="timeline">

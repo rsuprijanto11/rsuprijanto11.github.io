@@ -22,7 +22,7 @@ struct Genre {
   const char* name;
   int slowest, fastest;            // beats per minute
   int mood;                        // 0 happy, 1 dark, 2 dreamy
-  int swing;                       // how late every other step is, as a percentage of a step
+  int swing;                       // 0 is straight, 50 swings, and 100 swings hard
   BassStyle bass;
   MelodyStyle melody;
   const char *kick, *snare, *hat, *yours;
@@ -33,7 +33,7 @@ inline const Genre GENRES[] = {
   {"Pop", 104, 118, 0, 0, STEADY, HOOK,
     "x.......x.x.....x.....?.x.x.....", "....x.......x...", "x.x.x.x.x.x.x.x.", "..............o.......?.......o.",
     {"x..x..x.x...x...", "x.x...x.x.x....."}, "i4v8c8v8c8"},
-  {"Hip-hop", 86, 96, 1, 22, WITH_KICK, RIFF,
+  {"Hip-hop", 86, 96, 1, 50, WITH_KICK, RIFF,
     "x..x......x.....x..x...x..x.....", "....x.......x..?", "x.x.x.x?x.x.x.x.", "..........?...........o.........",
     {"x..x......x.x...", "x.....x...x..x.."}, "i4v8c4v8c4"},
   {"Trap", 136, 148, 1, 0, WITH_KICK, ANSWER,
@@ -42,7 +42,7 @@ inline const Genre GENRES[] = {
   {"House", 120, 127, 2, 0, OFFBEAT, ARPEGGIO,
     "x...x...x...x...", "....x.......x...", "..x...x...x...x.o.x...x.o.x...xo", "...?......o.....",
     {"x..x..x...x..x..", "..x..x....x..x.."}, "i8v8b4d8b4d8"},
-  {"Lo-fi", 72, 84, 2, 30, HELD_BASS, HELD_MELODY,
+  {"Lo-fi", 72, 84, 2, 50, HELD_BASS, HELD_MELODY,
     "x......x..x.....x.........x..?..", "....x.......x...", "x.x.x.x.x.x?x.x.", "......?.................o.......",
     {"x.....x.....x...", "..x...x...x....."}, "i4v8c8v8o4"},
   {"Drum and bass", 168, 176, 1, 0, HELD_BASS, HELD_MELODY,

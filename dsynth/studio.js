@@ -18,7 +18,8 @@ const MOST_AUDIO = 240;                    // longest recording or file, in seco
 export const song = {
   tracks: [], clips: [], tempo: 105, mood: 'Happy', swing: 0, loop: { on: false, from: 0, to: 64 },
   chords: null,                            // four bars of chords, which every written part follows
-  style: { genre: 0, drums: 0, bass: GENRES[0].bass, melody: GENRES[0].melody, layered: true },
+  // `own` lists which of tempo, mood and swing you set yourself, so writing a song leaves them alone
+  style: { genre: 0, drums: 0, bass: GENRES[0].bass, melody: GENRES[0].melody, layered: true, own: {} },
 };
 export const sounds = new Map();           // recordings by id
 let picked = { track: null, clip: null }, playhead = 0, zoom = 9, lastLength = 2;
@@ -123,10 +124,18 @@ const scale = () => MOODS[song.mood];
 const chords = () => (song.chords ??= newChords(scale()));
 const kicksIn = (notes) => { const k = new Uint8Array(FOUR_BARS); for (const n of notes) if (n.row === 0) k[n.at] = 1; return k; };
 
+// Uses the genre's usual tempo, mood and swing, except for any in `keep`
+function matchGenre(keep = {}) {
+  const { slowest, fastest, mood, swing } = GENRES[song.style.genre];
+  if (!keep.tempo) song.tempo = slowest + Math.floor(Math.random() * (fastest - slowest + 1));
+  if (!keep.mood) song.mood = Object.keys(MOODS)[mood];
+  if (!keep.swing) song.swing = swing;
+}
+
 function writeSong() {
   const { style } = song, genre = GENRES[style.genre], written = {};
-  Object.assign(song, { mood: Object.keys(MOODS)[genre.mood], swing: genre.swing, loop: { ...song.loop, on: false },
-    tempo: genre.slowest + Math.floor(Math.random() * (genre.fastest - genre.slowest + 1)) });
+  song.loop = { ...song.loop, on: false };
+  matchGenre(style.own);
   song.chords = newChords(scale());
   // Every chorus uses the same notes, and so does every verse, so the song has something to remember
   const partFor = (kind, energy) => (written[kind + energy] ??= {
@@ -276,6 +285,9 @@ function audioBuffer(id) {
   if (!audioBuffers.has(id) && sounds.has(id)) audioBuffers.set(id, toBuffer(sounds.get(id)));
   return audioBuffers.get(id);
 }
+// How late each step of a beat plays at full swing. The halfway note moves the most, so the beat
+// goes long-short, long-short, and the notes either side move to stay evenly spread.
+const SWING = [0, 0.4, 0.67, 0.5];
 // Starts everything that begins on a step. `entry` means playback jumped here, so recordings start part way in.
 function fireStep(context, mix, at, when, entry, stopAt) {
   for (const c of song.clips) {
@@ -289,7 +301,7 @@ function fireStep(context, mix, at, when, entry, stopAt) {
       if (buffer && seconds > 0) fire(context, bus, buffer, 1, when, c.skip + into, seconds);
       continue;
     }
-    const inside = wrap(at - c.start + c.skip, c.size), late = at % 2 ? song.swing * stepSeconds() : 0;
+    const inside = wrap(at - c.start + c.skip, c.size), late = song.swing * SWING[at % BEAT] * stepSeconds();
     for (const n of c.notes) {
       if (n.at !== inside) continue;
       const hold = Math.min(n.len, c.start + c.length - at) * stepSeconds();
@@ -496,6 +508,7 @@ function showTransport() {
   $('swing').value = [...$('swing').options].reduce((a, b) => (Math.abs(b.value - song.swing) < Math.abs(a.value - song.swing) ? b : a)).value;
   for (const key of ['genre', 'drums', 'bass', 'melody']) $(`${key}-style`).value = song.style[key];
   $('layered').checked = song.style.layered;
+  $('match').hidden = !Object.values(song.style.own).some(Boolean);
 }
 
 function showTracks() {
@@ -900,10 +913,15 @@ $('back').onclick = () => { if (!recording) { movePlayhead(0); $('timeline').scr
 $('undo').onclick = () => step(undo, redo);
 $('redo').onclick = () => step(redo, undo);
 $('loop').onclick = () => edit(() => { song.loop.on = !song.loop.on; });
-$('tempo').onchange = () => edit(() => { song.tempo = Math.min(200, Math.max(50, Math.round(+$('tempo').value) || song.tempo)); });
+$('tempo').onchange = () => edit(() => { song.tempo = Math.min(200, Math.max(50, Math.round(+$('tempo').value) || song.tempo)); song.style.own.tempo = true; });
 $('mood').append(...Object.keys(MOODS).map((m) => new Option(m)));
-$('mood').onchange = () => edit(() => { song.mood = $('mood').value; });
-$('write-song').onclick = () => { if (!recording) { edit(writeSong); movePlayhead(0); say(`Here's a ${GENRES[song.style.genre].name} song. Drag the clips around, or press Undo to go back.`); if (!playing) play(); } };
+$('mood').onchange = () => edit(() => { song.mood = $('mood').value; song.style.own.mood = true; });
+// Names the settings a new song kept, such as ' with your mood and feel'
+function kept() {
+  const names = [['tempo', 'BPM'], ['mood', 'mood'], ['swing', 'feel']].filter(([key]) => song.style.own[key]).map(([, name]) => name);
+  return names.length ? ` with your ${names.join(', ').replace(/, ([^,]*)$/, ' and $1')}` : '';
+}
+$('write-song').onclick = () => { if (!recording) { edit(writeSong); movePlayhead(0); say(`Here's a ${GENRES[song.style.genre].name} song${kept()}. Drag the clips around, or press Undo to go back.`); if (!playing) play(); } };
 $('save').onclick = attempt(saveSong);
 $('duplicate').onclick = duplicate;
 $('split').onclick = split;
@@ -931,7 +949,14 @@ $('genre-style').onchange = () => {        // picks the patterns that usually go
 };
 for (const key of ['drums', 'bass', 'melody']) $(`${key}-style`).onchange = () => { song.style[key] = +$(`${key}-style`).value; changed(); };
 $('layered').onchange = () => { song.style.layered = $('layered').checked; changed(); };
-$('swing').onchange = () => edit(() => { song.swing = +$('swing').value; });
+$('swing').onchange = () => {
+  edit(() => { song.swing = +$('swing').value; song.style.own.swing = true; });
+  say(song.swing ? 'Notes between the beats now play late, for a bouncy feel. New songs will keep this too.' : 'Every note now plays exactly on time. New songs will keep this too.');
+};
+$('match').onclick = () => {
+  edit(() => { song.style.own = {}; matchGenre(); });
+  say(`BPM, mood and feel now match ${GENRES[song.style.genre].name}.`);
+};
 $('size').onchange = withClip((clip) => edit(() => {
   const size = +$('size').value, whole = clip.length === clip.size;
   clip.notes = clip.notes.filter((n) => n.at < size);
@@ -998,6 +1023,8 @@ export function openSong(saved, onChange) {
     for (const kind of ['drums', 'bass', 'melody']) addTrack(kind);
     writeSong();
   }
+  song.style.own ??= {};
+  song.swing = { 0.22: 0.5, 0.3: 1 }[song.swing] ?? song.swing;   // how older songs stored it
   picked.track ??= song.tracks[0]?.id ?? null;
   changed = onChange;
   refresh();
