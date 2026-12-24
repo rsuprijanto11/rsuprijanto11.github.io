@@ -1,0 +1,25 @@
+{
+  "name": "dsynth",
+  "productName": "Dsynth",
+  "version": "1.0.0",
+  "description": "Make music from any sound.",
+  "author": "Ryan Suprijanto",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "copy": "node copy-site.js",
+    "start": "npm run copy && electron .",
+    "build": "npm run copy && electron-builder --win dir --x64 --publish never && makensis installer.nsi"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "io.github.rsuprijanto11.dsynth",
+    "directories": { "output": "out" },
+    "files": ["main.js", "icon.png", "site/**"],
+    "electronLanguages": ["en-US"],
+    "win": { "icon": "icon.png", "target": ["dir"] }
+  }
+}

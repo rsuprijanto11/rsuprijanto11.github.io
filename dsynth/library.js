@@ -1,7 +1,7 @@
 // The window of sounds that opens from "Add track". Every sound can be heard before it's added.
-import { PRESETS } from './engine.js';
+import { PRESETS, readSysex } from './engine.js';
 import { kit, SLOTS, EXTRA, BASS, MELODY, isOff, soundName, ensure } from './instruments.js';
-import { newTrack, placeSound, playSound, tryOut, hushTry, startVoice } from './studio.js';
+import { newTrack, placeSound, playSound, tryOut, hushTry, startVoice, setChooser, setInstrument, dropSound } from './studio.js';
 import { did } from './guide.js';
 
 const $ = (id) => document.getElementById(id);
@@ -9,7 +9,8 @@ const make = (tag, className, text) => Object.assign(document.createElement(tag)
 const layer = (from) => ({ from, octave: 0, volume: 1, pan: 0 });
 const kitOf = (refs) => refs.map((ref) => [layer(ref)]);
 const window_ = $('library');
-let tab = 'drums';
+const MOST_PATCHES = 128;
+let tab = 'drums', changing = null;        // `changing` is the clip getting a new instrument, or null when adding a track
 
 // Drum kits put a kick, snare, hi-hat and one extra together
 const KITS = [['Classic kit', 0, 0, 0, 0], ['Deep kit', 1, 2, 1, 1], ['Snappy kit', 2, 1, 2, 3], ['Party kit', 0, 2, 1, 2]];
@@ -28,6 +29,10 @@ const TABS = {
     { name: 'Add an audio file', about: 'A song, a loop or a recording from this computer', button: 'Choose', add: () => $('import').click() },
     { name: 'Voice', title: 'Empty voice track', about: 'To record on later', kind: 'audio' },
   ]],
+  dx7: ['DX7 sounds', () => [
+    ...(changing ? [] : [{ name: 'Upload a DX7 file', about: 'A .syx file, with one sound or 32. The Dexed plug-in uses the same kind.', button: 'Choose', stay: true, add: () => $('dx7-file').click() }]),
+    ...kit.patches.map((p) => ({ name: p.name, about: 'From a DX7 file', kind: 'melody', layers: [layer(`dx7:${p.id}:${MELODY}`)], forget: p.id })),
+  ]],
   yours: ['Your sounds', () => kit.sounds.flatMap((s) => [
     { name: s.name, about: 'Put it on the timeline as it is', play: () => playSound(s.source), add: () => placeSound(s) },
     { name: `${s.name} tune`, about: 'Play it as notes, in tune', kind: 'melody', layers: [layer(`own:${s.id}:${EXTRA}`)] },
@@ -43,17 +48,20 @@ function tunes(kind, slot) {
 }
 
 function show() {
-  $('library-tabs').replaceChildren(...Object.entries(TABS).map(([key, [label]]) => {
+  $('library-title').textContent = changing ? 'Change instrument' : 'Add a track';
+  const tabs = Object.entries(TABS).filter(([key]) => !changing || (changing.kind === 'drums' ? key === 'drums' : ['bass', 'melody', 'dx7', 'yours'].includes(key)));
+  $('library-tabs').replaceChildren(...tabs.map(([key, [label]]) => {
     const button = make('button', '', label);
     button.type = 'button';
     button.setAttribute('aria-pressed', key === tab);
     button.onclick = () => { tab = key; hushTry(); show(); };
     return button;
   }));
-  const items = TABS[tab][1]();
+  let items = TABS[tab][1]();
+  if (changing) items = [{ name: 'Same as the track', about: 'Uses whatever the rest of this line plays', same: true }, ...items.filter((i) => i.layers)];
   $('library-list').replaceChildren(...items.map((item) => {
     const row = make('div', 'sound'), words = make('div', 'sound-words'), about = make('small', '', item.about), title = item.title ?? item.name;
-    const add = make('button', 'pill go', item.button ?? 'Add');
+    const add = make('button', 'pill go', changing ? 'Use' : item.button ?? 'Add');
     add.type = 'button';
     add.setAttribute('aria-label', `${add.textContent} ${title}`);
     // Sounds grown from your own take a few seconds the first time
@@ -75,21 +83,46 @@ function show() {
       row.append(listen);
     }
     add.onclick = () => whenReady(() => {
+      if (item.stay) return item.add();
       close();
-      if (item.add) item.add();
+      if (changing) setInstrument(changing.id, item.same ? null : item);
+      else if (item.add) item.add();
       else newTrack({ ...item, layers: structuredClone(item.layers) });
-      did('track');
+      if (!changing) did('track');
     });
     words.append(make('strong', '', title), about);
-    row.append(words, add);
+    row.append(words);
+    if (item.forget && !changing) {
+      const forget = make('button', 'mini', '×');
+      forget.type = 'button';
+      forget.setAttribute('aria-label', `Remove ${title}`);
+      forget.onclick = () => { hushTry(); kit.patches = kit.patches.filter((p) => p.id !== item.forget); dropSound(item.forget); kitChanged(); show(); };
+      row.append(forget);
+    }
+    row.append(add);
     return row;
   }));
   if (!items.length) $('library-list').append(make('p', 'hint', 'You haven\'t added any sounds yet. Record one on the Sounds page and it shows up here.'));
 }
+// Adds every sound in a DX7 file to this project
+$('dx7-file').onchange = async () => {
+  const file = $('dx7-file').files[0];
+  $('dx7-file').value = '';
+  if (!file) return;
+  const found = file.size > 2e6 ? [] : readSysex(new Uint8Array(await file.arrayBuffer())), room = MOST_PATCHES - kit.patches.length;
+  const tell = (text) => $('library-list').prepend(make('p', 'told', text));
+  if (!found.length) return tell('That isn\'t a DX7 sound file. Look for one ending in .syx.');
+  if (!room) return tell(`A project can have ${MOST_PATCHES} DX7 sounds. Remove some first.`);
+  kit.patches.push(...found.slice(0, room).map((p) => ({ id: Math.random().toString(36).slice(2, 10), ...p })));
+  kitChanged();
+  show();
+  tell(`Added ${Math.min(room, found.length)} sound${found.length === 1 ? '' : 's'}. They'll be close to the original, but not identical.`);
+};
 let kitChanged = () => {};
 export function setUpLibrary(onKitChange) { kitChanged = onKitChange; }
 function close() { hushTry(); window_.close(); }
-$('add-track').onclick = () => { show(); window_.showModal(); };
+$('add-track').onclick = () => { changing = null; show(); window_.showModal(); };
+setChooser((id, kind) => { changing = { id, kind }; tab = kind; show(); window_.showModal(); });
 $('library-close').onclick = close;
 window_.addEventListener('close', hushTry);
 window_.addEventListener('click', (e) => { if (e.target === window_) close(); });   // the dark area around it

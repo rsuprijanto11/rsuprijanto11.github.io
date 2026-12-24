@@ -73,6 +73,15 @@ export function toCartridge(patches) {
   putPatches(patches.slice(0, 32));
   return bytes(cpp.cartridge(), 4104).slice();
 }
+// The patches in a DX7 file, as { name, patch }. Empty if it isn't one.
+export function readSysex(data) {
+  bytes(cpp.fileSpace(data.length), data.length).set(data);
+  const count = cpp.readPatches();
+  return Array.from({ length: count }, (_, i) => {
+    const patch = getPatch(i, count);
+    return { patch, name: String.fromCharCode(...patch.slice(145)).trim() || 'Unnamed' };
+  });
+}
 export const algorithmOf = (patch) => patch[134] + 1;
 
 // Makes drum 0 to 3 (kick, snare, hi-hat, your sound). A different seed gives a different drum.

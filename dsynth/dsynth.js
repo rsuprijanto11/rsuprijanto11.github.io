@@ -4,12 +4,14 @@ import { kit, newKit } from './instruments.js';
 import { openKit, showSoundsPage, stopListening } from './sounds.js';
 import { song, sounds, openSong, fromParts, soundsInUse, showTimeline, hush } from './studio.js';
 import { setUpLibrary } from './library.js';
+import { showHelp } from './help.js';
+import { openSettings } from './settings.js';
 import { saveProject, loadProject, deleteProject, listProjects, takeOldSong, forgetOldSong } from './files.js';
 import { IDEAS, did, openIdea, closeIdea, ideaProgress, setUpGuide } from './guide.js';
 
 const $ = (id) => document.getElementById(id);
 const make = (tag, className, text) => Object.assign(document.createElement(tag), { className: className ?? '', textContent: text ?? '' });
-const PAGES = ['home', 'new', 'sounds', 'timeline'];
+const PAGES = ['home', 'new', 'help', 'mission', 'sounds', 'timeline'];
 let project = null;                        // { id, name, created }, with its sounds in `kit` and its music in `song`
 
 /* ---------- Pages ---------- */
@@ -25,15 +27,14 @@ async function show(page) {
   if (page !== 'sounds') stopListening();
   for (const p of PAGES) $('page-' + p).hidden = p !== page;
   const working = page === 'sounds' || page === 'timeline';
-  $('steps').hidden = !working;
   document.body.classList.toggle('working', working);
   document.body.classList.toggle('at-timeline', page === 'timeline');
   $('save').hidden = page !== 'timeline';
-  $('menu-download').hidden = page !== 'timeline';
   for (const b of $('tabbar').children) b.setAttribute('aria-current', b.dataset.go === page ? 'page' : 'false');
   $('appmenu').open = false;
   for (const p of ['sounds', 'timeline']) $('go-' + p).setAttribute('aria-current', p === page ? 'page' : 'false');
   if (page === 'home') { await saveNow(); await showProjects(); }
+  if (page === 'help') showHelp();
   if (page === 'sounds') showSoundsPage();
   if (page === 'timeline') showTimeline();
   scrollTo({ top: 0, behavior: 'instant' });
@@ -213,7 +214,7 @@ function drawProjects() {
 
 // The menu on each project
 function closeDots() {
-  document.querySelector('.dots-list')?.remove();
+  document.querySelector('.project .dots-list')?.remove();
   document.querySelector('.dots[aria-expanded=true]')?.setAttribute('aria-expanded', 'false');
 }
 function openDots(box, dots, card, opener) {
@@ -289,13 +290,10 @@ async function moveOldSong() {
   await forgetOldSong();
 }
 for (const b of $('tabbar').children) b.onclick = () => go(b.dataset.go);
-$('menu-download').onclick = () => { $('appmenu').open = false; $('save').click(); };
 // Asks the browser not to clear projects when it needs space
 navigator.storage?.persist?.().catch(() => {});
 
-$('menu-help').onclick = () => $('help').click();
-$('menu-keys').onclick = () => { $('appmenu').open = false; $('shortcuts').showModal(); };
-$('shortcuts-close').onclick = () => $('shortcuts').close();
+$('menu-settings').onclick = () => { $('appmenu').open = false; openSettings(); };
 document.addEventListener('click', (e) => { if (!e.target.closest('#appmenu')) $('appmenu').open = false; });
 setUpLibrary(save);
 setUpGuide({ go, startProject, onProgress: save });

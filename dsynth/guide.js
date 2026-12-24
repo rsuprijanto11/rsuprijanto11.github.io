@@ -28,12 +28,12 @@ const LESSON = [
   { page: 'timeline', at: '#timeline', when: 'clip', title: 'Look at your song',
     text: 'The song plays from left to right. Each colored block is a bit of music. Click any block to look inside it.' },
   { page: 'timeline', at: '#roll-box', when: 'note', title: 'Change the music',
-    text: 'Each small box is one sound. Click an empty space to add one, or click a box to take it away. You can\'t break it, because Undo brings everything back.',
+    text: 'Each small box is one sound. Click an empty space to add one, or click a box to take it away. Press Loop to hear it over and over while you change it. You can\'t break it, because Undo brings everything back.',
     before: () => $('tab-notes').disabled || $('tab-notes').click() },
   { page: 'timeline', at: '.transport .main', when: 'voice', title: 'Add your voice',
     text: 'Press the red Voice button. Wait for four clicks, then say or sing anything, and press Stop. Your voice lands right on the timeline.' },
   { page: 'timeline', at: '#save-project', title: 'Keep your song',
-    text: 'Press Save project to name it, and you\'ll find it on the home page. Download song gives you a file to share or hand in. On a phone, it\'s in the menu.' },
+    text: 'Press Save project to name it, and you\'ll find it on the home page. Download song gives you a file to share or hand in. On a phone, it\'s the arrow next to Save.' },
 ];
 
 let step = -1, count = 0, moving = null;
@@ -75,8 +75,7 @@ function showStep(to) {
 }
 // How far down the page is covered by the bars that stay at the top
 function covered() {
-  const steps = $('steps'), stuck = !steps.hidden && getComputedStyle(steps).position === 'sticky';
-  return document.querySelector('.topbar').offsetHeight + (stuck ? steps.offsetHeight : 0) + 10;
+  return $('steps').offsetHeight + 10;
 }
 // Scrolls so there's space for the note under the thing it points to. Something too tall starts at the top.
 function makeRoom(el) {
@@ -133,7 +132,7 @@ async function pointTo({ page, at, before }) {
 /* ---------- Project ideas ---------- */
 // `when` ticks a step off by itself. `page` and `at` are where "Where is it?" points.
 const RECORD = { when: 'sound', page: 'sounds', at: '#record' }, WRITE = { when: 'write', page: 'timeline', at: '#writer', before: openWriter };
-const SAVE = { text: 'Press Download song to get a file you can hand in.', when: 'save', page: 'timeline', at: matchMedia('(max-width: 860px)').matches ? '#appmenu' : '#save' };
+const SAVE = { text: 'Press Download song to get a file you can hand in.', when: 'save', page: 'timeline', at: '#save' };
 const VOICE = { when: 'voice', page: 'timeline', at: '#rec-voice' };
 export const IDEAS = [
   { id: 'kitchen', name: 'Kitchen band', about: 'Make a whole song from one thing in your kitchen.', need: 'A cup, pot or spoon', genre: 'House', steps: [
@@ -190,7 +189,7 @@ export function closeIdea() {
 export const ideaProgress = () => project && { id: project.id, ticks };
 function showIdea() {
   const finished = ticks.every(Boolean), left = make('ol'), foot = make('div', 'row'), stop = make('button', 'pill', finished ? 'Done' : 'Hide this list');
-  todo.hidden = here === 'home' || here === 'new';
+  todo.hidden = ['home', 'new', 'help', 'mission'].includes(here);
   project.steps.forEach((s, i) => {
     const item = make('li', ticks[i] ? 'ticked' : ''), label = make('label'), box = make('input');
     box.type = 'checkbox';
@@ -221,8 +220,8 @@ let here = 'home';                         // the page that's showing
 document.addEventListener('did', ({ detail }) => {
   if (detail.startsWith('page ')) {
     here = detail.slice(5);
-    if (here === 'home' || here === 'new') endLesson();
-    todo.hidden = !project || here === 'home' || here === 'new';
+    if (['home', 'new', 'help', 'mission'].includes(here)) endLesson();
+    todo.hidden = !project || ['home', 'new', 'help', 'mission'].includes(here);
   }
   if (step >= 0 && detail === 'no sound') coach.querySelector('.coach-done').textContent = 'Oops, I couldn\'t use that one. Try again, a bit louder and closer.';
   if (step >= 0 && !moving) {
@@ -243,6 +242,6 @@ document.addEventListener('did', ({ detail }) => {
 
 export function setUpGuide(app) {
   ({ go, startProject, onProgress: progress } = app);
-  $('learn').onclick = $('help').onclick = startLesson;
+  $('learn').onclick = $('lesson-card').onclick = startLesson;
 }
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && step >= 0) endLesson(); });

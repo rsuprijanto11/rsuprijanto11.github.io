@@ -18,50 +18,37 @@
   <script src="../assets/theme.js?v=1"></script>
   <link rel="stylesheet" href="../assets/style.css?v=25">
   <link rel="stylesheet" href="style.css?v=3">
-  <link rel="stylesheet" href="dsynth.css?v=14">
-  <script type="module" src="dsynth.js?v=11"></script>
+  <link rel="stylesheet" href="dsynth.css?v=20">
+  <script type="module" src="dsynth.js?v=17"></script>
   <script type="module" src="install.js?v=1"></script>
 </head>
 <body>
 
-<header class="topbar">
-  <a class="logo" href="../">RYAN<span class="logo-dash"></span>SUPRIJANTO</a>
-  <nav aria-label="Main">
-    <a class="nav-about" href="../#about">About</a>
-    <a href="../#projects">Projects</a>
-    <a href="../resume.html">Resume</a>
-    <button type="button" class="help-link" id="help">Tutorial</button>
-    <button type="button" class="theme" aria-label="Switch between dark and light"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sun" d="M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/><path class="moon" d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z"/></svg></button>
-  </nav>
-</header>
-
-<nav class="steps" id="steps" aria-label="Project" hidden>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 412.1 72.0"><path d="M37.3 72L3.6 72Q0 72 0 68.4L0 3.6Q0 0 3.6 0L37.3 0Q49.9 0 55.9 5Q61.9 10 61.9 20.4L61.9 51.6Q61.9 62 55.9 67Q49.9 72 37.3 72M34.6 19.1L22.7 19.1L22.7 53.1L34.6 53.1Q39.3 53.1 39.3 48.2L39.3 23.9Q39.3 19.1 34.6 19.1M108 72L76.4 72Q72.8 72 72.8 68.4L72.8 56.7Q72.8 53.1 76.4 53.1L103.3 53.1Q104.6 53.1 105.3 52.3Q105.9 51.4 105.9 50.2Q105.9 48.5 105.3 47.7Q104.6 46.9 103.3 46.8L88.3 44.7Q81.3 43.6 77 40Q72.8 36.5 72.8 28.1L72.8 17.6Q72.8 9 78.3 4.5Q83.8 0 93.5 0L121.5 0Q125.1 0 125.1 3.6L125.1 15.5Q125.1 19.1 121.5 19.1L98.2 19.1Q95.5 19.1 95.5 22.1Q95.5 25 98.2 25.3L113.1 27.3Q117.8 28 121.3 29.8Q124.8 31.5 126.8 34.9Q128.7 38.3 128.7 43.9L128.7 54.4Q128.7 62.9 123.2 67.5Q117.7 72 108 72M175.1 72L158.9 72Q155.3 72 155.3 68.4L155.3 55.6L140 35.1Q138.5 33 137.6 31.4Q136.8 29.8 136.5 27.8Q136.2 25.9 136.2 22.8L136.2 3.6Q136.2 0 139.8 0L155.2 0Q158.8 0 158.8 3.6L158.8 20Q158.8 21 158.9 22Q159 23.1 159.7 24.2L164.3 31.4Q165.3 33.1 166.7 33.1L167.7 33.1Q169.1 33.1 170.1 31.4L174.7 24.2Q175.4 23.1 175.5 22Q175.6 21 175.6 20L175.6 3.6Q175.6 0 179.2 0L194.1 0Q197.7 0 197.7 3.6L197.7 22.8Q197.7 25.9 197.4 27.8Q197.1 29.8 196.3 31.4Q195.4 33 193.9 35.1L178.7 55.7L178.7 68.4Q178.7 72 175.1 72M227.7 72L212.7 72Q209.1 72 209.1 68.4L209.1 3.6Q209.1 0 212.7 0L223.1 0Q226.7 0 229 2.7L248.4 24.9L248.4 3.6Q248.4 0 252 0L267 0Q270.6 0 270.6 3.6L270.6 68.4Q270.6 72 267 72L252 72Q248.4 72 248.4 68.4L248.4 56.1L231.3 35.4L231.3 68.4Q231.3 72 227.7 72M318.4 72L302.2 72Q298.6 72 298.6 68.4L298.6 19.3L283.9 19.3Q280.3 19.3 280.3 15.7L280.3 3.6Q280.3 0 283.9 0L336.7 0Q340.3 0 340.3 3.6L340.3 15.7Q340.3 19.3 336.7 19.3L322 19.3L322 68.4Q322 72 318.4 72M369.1 72L353.6 72Q350 72 350 68.4L350 3.6Q350 0 353.6 0L369.1 0Q372.7 0 372.7 3.6L372.7 25.3L389.4 25.3L389.4 3.6Q389.4 0 393 0L408.5 0Q412.1 0 412.1 3.6L412.1 68.4Q412.1 72 408.5 72L393 72Q389.4 72 389.4 68.4L389.4 46.2L372.7 46.2L372.7 68.4Q372.7 72 369.1 72"/></symbol></svg>
+<nav class="steps" id="steps" aria-label="Dsynth">
   <div class="side">
     <details class="appmenu" id="appmenu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary>
       <div class="appmenu-list">
         <a href="#home">My projects</a>
-        <button type="button" id="menu-download">Download song</button>
-        <button type="button" id="menu-help">Tutorial</button>
-        <button type="button" id="menu-keys">Keyboard shortcuts</button>
-        <button type="button" class="theme-word theme">Light or dark</button>
-        <a href="kit.html">The Dsynth kit</a>
+        <a href="#help">Help</a>
+        <button type="button" id="menu-settings">Settings</button>
       </div>
     </details>
-    <a class="brand" href="#home">Dsynth</a>
+    <a class="brand" href="#home"><svg class="logo-small" viewBox="0 0 412.1 72.0" role="img" aria-label="Dsynth"><use href="#logo"/></svg></a>
     <div class="stages"><button type="button" class="pill" id="go-sounds">1. Sounds</button><button type="button" class="pill" id="go-timeline">2. Timeline</button></div>
   </div>
   <input type="text" class="project-name" id="project-name" maxlength="40" aria-label="Project name" spellcheck="false" autocomplete="off">
   <div class="side right">
     <span class="saved" id="saved" role="status"></span>
-    <button type="button" class="pill" id="save-project">Save project</button>
-    <button type="button" class="pill" id="save">Download song</button>
+    <button type="button" class="pill" id="save-project">Save<span> project</span></button>
+    <button type="button" class="pill" id="save" aria-label="Download song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></svg><span>Download song</span></button>
   </div>
 </nav>
 
 <main class="app broad">
   <div id="page-home" hidden>
     <div class="intro">
-      <h1>Dsynth</h1>
+      <h1><svg class="logo-big" viewBox="0 0 412.1 72.0" role="img" aria-label="Dsynth"><use href="#logo"/></svg></h1>
       <p>Make music from any sound. Record a door, a laugh or your own name, and turn it into a band. You don't need to know anything about music.</p>
       <div class="row start"><button type="button" class="pill go big" id="new-project">New project</button><button type="button" class="pill big" id="learn">Show me how</button><button type="button" class="pill big" id="get-app">Get the app</button></div>
     </div>
@@ -78,7 +65,15 @@
     <div class="projects" id="projects"></div>
     <button type="button" class="plus" id="plus" aria-label="New project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <p class="hint">Projects and recordings stay on this device and are never sent anywhere.</p>
-    <section class="about">
+    <p class="home-links"><a href="#mission">Our mission</a></p>
+  </div>
+
+  <div id="page-mission" class="help-page" hidden>
+    <div class="intro">
+      <p class="back"><a href="#home">My projects</a></p>
+      <h1>Our mission</h1>
+    </div>
+    <section class="about mission">
     <div>
       <h2>The problem</h2>
       <p>Synthesis automation: create software and hardware that take sound bites you wouldn't normally consider music, and turn them into musical sounds.</p>
@@ -90,8 +85,19 @@
     <div>
       <h2>Look inside</h2>
       <p><a href="kit.html">See the Dsynth kit</a> and learn how to build it, or <a href="breeder.html">watch an instrument evolve</a> to copy a sound.</p>
+      <p class="site-link">Made by <a href="../">Ryan Suprijanto</a>.</p>
     </div>
   </section>
+  </div>
+
+  <div id="page-help" class="help-page" hidden>
+    <div class="intro"><h1>Help</h1></div>
+    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/></svg><input type="search" id="help-search" placeholder="Search help, like &quot;no sound&quot;" aria-label="Search help" autocomplete="off"></label>
+    <button type="button" class="scratch" id="lesson-card"><strong>Show me how</strong><span>Learn by making your first song. It takes about 3 minutes.</span></button>
+    <section id="how-part"><h2 class="list-title">Tutorials</h2><div id="how-list"></div></section>
+    <section id="problem-part"><h2 class="list-title">Common problems</h2><div id="problem-list"></div></section>
+    <p class="hint" id="help-none" hidden>Nothing matches that. Try one word, like "sound" or "record".</p>
+    <p class="hint">Want to build your own drum pads? <a href="kit.html">See the Dsynth kit</a>.</p>
   </div>
 
   <div id="page-new" hidden>
@@ -181,15 +187,22 @@
     </div>
     </div>
     <input type="file" id="import" accept="audio/*" hidden>
+    <input type="file" id="plug-file" accept=".js,.vst3,.dll,.component,.syx" hidden>
+    <input type="file" id="dx7-file" accept=".syx,.SYX" hidden>
     <div class="panel" id="panel" hidden>
       <div class="tools">
         <h3 id="panel-title"></h3>
-        <span class="tabs" id="tabs"><button type="button" class="pill" id="tab-notes">Notes</button><button type="button" class="pill" id="tab-sounds">Sounds</button></span>
+        <span class="tabs" id="tabs"><button type="button" class="pill" id="tab-notes">Notes</button><button type="button" class="pill" id="tab-sounds">Sounds</button><button type="button" class="pill" id="tab-effects">Effects</button></span>
+        <button type="button" class="pill loop-pill" id="clip-loop" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/></svg>Loop</button>
         <label id="pattern-label">Pattern <select id="pattern"></select></label>
         <button type="button" class="pill" id="write-clip">Write it for me</button>
+        <select id="add-effect" aria-label="Add an effect"></select>
+        <button type="button" class="pill" id="plug-upload">Upload a plug-in</button>
+        <a class="where" id="plug-example" href="plugins/echo.js" download="my-plugin.js">Get an example to make your own</a>
         <button type="button" class="pill" id="layer-auto">Layer it for me</button>
         <button type="button" class="pill" id="layer-plain">One sound only</button>
         <label id="size-label">Length <select id="size"><option value="16">1 bar</option><option value="32">2 bars</option><option value="64">4 bars</option></select></label>
+        <label id="repeat-label">Repeat <select id="repeat"><option value="" hidden>Custom</option><option value="1">Once</option><option value="2">2 times</option><option value="3">3 times</option><option value="4">4 times</option><option value="8">8 times</option></select></label>
         <button type="button" class="pill" id="duplicate">Duplicate</button>
         <button type="button" class="pill" id="split">Split at playhead</button>
         <button type="button" class="pill" id="delete">Delete</button>
@@ -199,6 +212,7 @@
         <button type="button" class="mini close" id="close-panel" aria-label="Close">×</button>
       </div>
       <div class="layers" id="layers" hidden></div>
+      <div class="effects" id="effects" hidden></div>
       <div class="roll-box" id="roll-box">
         <div class="keys-col" id="keys"></div>
         <div class="roll" id="roll" tabindex="0" role="application"><div class="roll-line" id="roll-line" hidden></div><div class="cursor" id="cursor"></div></div>
@@ -223,17 +237,6 @@
     <div class="library-head"><h2 id="library-title">Add a track</h2><button type="button" class="mini close" id="library-close" aria-label="Close">×</button></div>
     <div class="library-body"><div class="library-tabs" id="library-tabs"></div><div class="library-list" id="library-list"></div></div>
   </dialog>
-  <dialog class="library small app" id="shortcuts" aria-labelledby="shortcuts-title">
-    <div class="library-head"><h2 id="shortcuts-title">Keyboard shortcuts</h2><button type="button" class="mini close" id="shortcuts-close" aria-label="Close">×</button></div>
-    <dl>
-      <div><dt>Space</dt><dd>Play or pause</dd></div>
-      <div><dt>1 to 6</dt><dd>Play the instruments</dd></div>
-      <div><dt>A to L</dt><dd>Play notes on the chosen bass or melody track</dd></div>
-      <div><dt>Delete</dt><dd>Remove the chosen clip</dd></div>
-      <div><dt>Ctrl or Cmd + D</dt><dd>Duplicate the chosen clip</dd></div>
-      <div><dt>Ctrl or Cmd + Z</dt><dd>Undo. Add Shift to redo.</dd></div>
-    </dl>
-  </dialog>
 
   </div>
 </main>
@@ -246,11 +249,46 @@
 
 <dialog class="library small app" id="install" aria-labelledby="install-title">
   <div class="library-head"><h2 id="install-title">Get the app</h2><button type="button" class="mini close" id="install-close" aria-label="Close">×</button></div>
-  <p>Dsynth can sit on your home screen like any other app, and it works without the internet.</p>
-  <div id="install-scan"><img src="app/qr.svg" width="190" height="190" alt="QR code for rsuprijanto11.github.io/dsynth"><p>Scan this with your phone's camera, or type <b>rsuprijanto11.github.io/dsynth</b> into its browser. Then:</p></div>
-  <div id="install-iphone"><h3>iPhone or iPad</h3><ol><li>Open Dsynth in Safari.</li><li>Tap the <b>Share</b> button, the square with an arrow pointing up.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
-  <div id="install-android"><h3>Android</h3><ol><li>Open Dsynth in Chrome.</li><li>Tap <b>Get the app</b>. If nothing happens, open the <b>⋮</b> menu and choose <b>Add to Home screen</b>.</li></ol></div>
+  <p>Put Dsynth on your phone or computer. It works without the internet once it's set up.</p>
+  <div id="install-windows"><h3>Windows</h3><p><a class="pill go" href="https://github.com/rsuprijanto11/rsuprijanto11.github.io/releases/latest/download/Dsynth-Setup.exe">Download for Windows</a></p><p class="hint">Windows may warn you, because the app is new and isn't signed by a company. Press <b>More info</b>, then <b>Run anyway</b>.</p></div>
+  <div id="install-android"><h3>Android</h3><p class="row"><button type="button" class="pill go" id="install-now" hidden>Install</button><a class="pill" href="https://github.com/rsuprijanto11/rsuprijanto11.github.io/releases/latest/download/Dsynth.apk">Download the APK</a></p><p class="hint">Without the APK: open Dsynth in Chrome, press <b>⋮</b>, then <b>Add to Home screen</b>.</p></div>
+  <div id="install-iphone"><h3>iPhone or iPad</h3><ol><li>Open Dsynth in Safari.</li><li>Tap <b>Share</b>, the square with an arrow pointing up.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
+  <div id="install-scan"><h3>Open it on your phone</h3><img src="app/qr.svg" width="150" height="150" alt="QR code for rsuprijanto11.github.io/dsynth"><p>Scan this with your phone's camera, or type <b>rsuprijanto11.github.io/dsynth</b>.</p></div>
 </dialog>
+
+<dialog class="library app" id="settings" aria-labelledby="settings-title">
+  <div class="library-head"><h2 id="settings-title">Settings</h2><button type="button" class="mini close" id="settings-close" aria-label="Close">×</button></div>
+  <div class="library-body">
+    <div class="library-tabs" id="settings-tabs"><button type="button" data-tab="look">Light and dark</button><button type="button" data-tab="keys">Keyboard shortcuts</button><button type="button" data-tab="remind">Reminders</button></div>
+    <div class="settings-pages" id="settings-pages">
+      <div data-tab="look"><h3>How Dsynth looks</h3><div class="looks" id="looks"><button type="button" data-look="dark"><i></i>Dark</button><button type="button" data-look="light"><i></i>Light</button></div></div>
+      <div data-tab="keys" class="small"><h3>Keyboard shortcuts</h3>
+    <dl>
+      <div><dt>Space</dt><dd>Play or pause</dd></div>
+      <div><dt>1 to 6</dt><dd>Play the instruments</dd></div>
+      <div><dt>A to L</dt><dd>Play notes on the chosen bass or melody track</dd></div>
+      <div><dt>Right-click a clip</dt><dd>Change its instrument, merge it, or delete it. On a phone, hold it down.</dd></div>
+      <div><dt>Delete</dt><dd>Remove the chosen clip</dd></div>
+      <div><dt>Ctrl or Cmd + D</dt><dd>Duplicate the chosen clip</dd></div>
+      <div><dt>Ctrl or Cmd + Z</dt><dd>Undo. Add Shift to redo.</dd></div>
+    </dl>
+      </div>
+      <div data-tab="remind">
+        <h3>While you're making music</h3>
+        <label class="setting">Take a break <select id="remind-rest"><option value="0">Never</option><option value="20">Every 20 minutes</option><option value="30">Every 30 minutes</option><option value="45">Every 45 minutes</option><option value="60">Every 60 minutes</option></select></label>
+        <label class="setting">Download a copy of your song <select id="remind-copy"><option value="0">Never</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option><option value="60">Every 60 minutes</option></select></label>
+        <h3>Come back and practice</h3>
+        <p class="hint">This goes in your calendar, so it can remind you when Dsynth is closed.</p>
+        <div class="days" id="practice-days"><label><input type="checkbox" value="1">Mon</label><label><input type="checkbox" value="2">Tue</label><label><input type="checkbox" value="3">Wed</label><label><input type="checkbox" value="4">Thu</label><label><input type="checkbox" value="5">Fri</label><label><input type="checkbox" value="6">Sat</label><label><input type="checkbox" value="0">Sun</label></div>
+        <label class="setting">Time <input type="time" id="practice-time" value="16:00"></label>
+        <div class="row"><button type="button" class="pill go" id="practice-google">Add to Google Calendar</button><button type="button" class="pill" id="practice-file">Other calendars</button></div>
+        <p class="status bad" id="practice-note" role="status"></p>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="nudge" id="nudge" role="status" hidden><p id="nudge-text"></p><div class="row"><button type="button" class="pill go" id="nudge-do">Download song</button><button type="button" class="pill" id="nudge-ok">OK</button></div></div>
 
 <dialog class="library small app" id="naming" aria-labelledby="naming-title">
   <form method="dialog" id="naming-form">

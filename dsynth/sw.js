@@ -1,8 +1,8 @@
 // Lets the installed app open without the internet. It always tries for the newest files first,
 // and only uses the saved copies when there's no connection.
-const SAVED = 'dsynth-1';
+const SAVED = 'dsynth-2';
 const FILES = ['./', 'dsynth.css', 'style.css', 'dsynth.js', 'sounds.js', 'studio.js', 'library.js', 'guide.js', 'instruments.js', 'files.js',
-  'players.js', 'board.js', 'engine.js', 'engine.wasm', 'grow.js', 'capture.js', 'install.js', 'manifest.webmanifest', 'app/icon-192.png',
+  'players.js', 'effects.js', 'plugins/echo.js', 'plugins/reverb.js', 'plugins/robot.js', 'plugins/crunch.js', 'board.js', 'engine.js', 'engine.wasm', 'grow.js', 'capture.js', 'install.js', 'help.js', 'settings.js', 'manifest.webmanifest', 'app/icon-192.png',
   'app/qr.svg', '../assets/style.css', '../assets/theme.js'];
 const plain = (url) => url.split(/[?#]/)[0];   // versions like ?v=3 don't matter for the saved copy
 

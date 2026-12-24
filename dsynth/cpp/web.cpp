@@ -48,6 +48,13 @@ double EXPORT(scoreSound)() {
   output = shape.mels;
   return match(target, shape);
 }
+uint8_t* EXPORT(fileSpace)(int size) { message.resize(size); return message.data(); }
+// Leaves the patches from a DX7 file in `patches`
+int EXPORT(readPatches)() {
+  const std::vector<Patch> found = fromSysex(message);
+  if (!found.empty()) patches = found;
+  return int(found.size());
+}
 int EXPORT(outputSize)() { return int(output.size()); }
 
 void EXPORT(newPatch)(int tuned) { patches[0] = randomPatch(tuned); }

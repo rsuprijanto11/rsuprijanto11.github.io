@@ -108,6 +108,55 @@ inline std::vector<uint8_t> toCartridge(const std::vector<Patch>& patches) {
   return m;
 }
 
+// Reads the patches in a DX7 file, which holds either one patch or 32. Files from the internet can have anything
+// in them, so every value is kept within its limits.
+inline std::vector<Patch> fromSysex(const std::vector<uint8_t>& data) {
+  constexpr int OP_MOST[21] = {99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 3, 3, 7, 3, 7, 99, 1, 31, 99, 14};
+  constexpr int REST_MOST[19] = {99, 99, 99, 99, 99, 99, 99, 99, 31, 7, 1, 99, 99, 99, 99, 1, 5, 7, 48};
+  std::vector<Patch> found;
+  const auto keep = [&](Patch p) {
+    for (int i = 0; i < 126; i++) p[i] = std::min<int>(p[i], OP_MOST[i % 21]);
+    for (int i = 0; i < 19; i++) p[126 + i] = std::min<int>(p[126 + i], REST_MOST[i]);
+    std::string name(p.begin() + NAME, p.end());
+    setName(p, name);
+    found.push_back(p);
+  };
+  for (size_t at = 0; at + 163 <= data.size(); at++) {
+    if (data[at] != 0xf0 || data[at + 1] != 0x43 || data[at + 2] > 15) continue;
+    const uint8_t* body = &data[at + 6];
+    if (data[at + 3] == 0) {
+      Patch p;
+      std::copy_n(body, PATCH_SIZE, p.begin());
+      keep(p);
+      at += 162;
+    } else if (data[at + 3] == 9 && at + 4104 <= data.size()) {
+      for (int slot = 0; slot < 32; slot++) {
+        const uint8_t* v = body + slot * 128;
+        Patch p{};
+        for (int op = 0; op < 6; op++) {
+          const uint8_t* o = v + op * 17;
+          uint8_t* to = &p[op * 21];
+          std::copy_n(o, 11, to);
+          to[11] = o[11] & 3; to[12] = o[11] >> 2 & 3;
+          to[13] = o[12] & 7; to[DETUNE] = o[12] >> 3 & 15;
+          to[14] = o[13] & 3; to[15] = o[13] >> 2 & 7;
+          to[OUTPUT_LEVEL] = o[14];
+          to[FIXED] = o[15] & 1; to[COARSE] = o[15] >> 1 & 31;
+          to[FINE] = o[16];
+        }
+        std::copy_n(v + 102, 9, &p[126]);
+        p[135] = v[111] & 7; p[136] = v[111] >> 3 & 1;
+        std::copy_n(v + 112, 4, &p[137]);
+        p[141] = v[116] & 1; p[142] = v[116] >> 1 & 7; p[143] = v[116] >> 4 & 7;
+        std::copy_n(v + 117, 11, &p[144]);
+        keep(p);
+      }
+      at += 4103;
+    }
+  }
+  return found;
+}
+
 // "2>1" means operator 2 modulates operator 1. Then the operators you hear, then the feedback path (from, to).
 struct Algorithm { const char *links, *heard, *feedback; };
 constexpr Algorithm ALGORITHMS[32] = {

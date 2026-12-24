@@ -30,10 +30,12 @@ Live at https://rsuprijanto11.github.io/dsynth/
 
 It has three files to open:
 
-- `index.html` is the app. It has four pages: home (your projects), new project, sounds, and the timeline.
+- `index.html` is the app. Its pages are home (your projects), new project, sounds, the timeline, Help and Mission.
   - `dsynth.js` moves between the pages, and opens and saves projects.
   - `sounds.js` is the Sounds page, and `instruments.js` makes the six instruments in the band.
   - `studio.js` is the timeline, and `library.js` is the window of sounds that opens from Add track.
+  - `effects.js` runs effects plug-ins, and `plugins/` has the ones that come with the app.
+  - `help.js` is the Help page. To add an answer, edit the `HOW` or `PROBLEMS` list. `settings.js` is the Settings window.
   - `guide.js` is the tutorial and the project ideas. To add an idea, edit the `IDEAS` list.
   - `files.js` keeps projects in the browser and saves WAV files.
 - `manifest.webmanifest`, `sw.js`, `install.js` and `app/` let phones and computers install it as an app that works offline. When you add a file the app needs, add it to the list in `sw.js` too.
@@ -43,6 +45,25 @@ It has three files to open:
   - `hardware/Dsynth-Build-Guide.pdf` is the printed guide. After editing `kit.html`, run `tools/make-kit-guide-pdf.sh` to rebuild it.
   - `img/` has the pictures.
 - `breeder.html` shows an instrument evolving to copy a sound, and exports DX7 patches. `breeder.js` runs it.
+
+### Plug-ins
+
+People can add two kinds of plug-in file:
+
+- **Effects** (`.js`), from the Effects tab of a track. `plugins/echo.js` is a short example to copy. Dsynth tries a new effect in a sealed-off frame first, and it can't use the internet or read saved projects.
+- **DX7 sounds** (`.syx`), from the DX7 sounds tab of the Add track window.
+
+VST and AU plug-ins can't run in Dsynth, including in the Windows app.
+
+### Phone and Windows apps
+
+- `apps/windows/` puts the whole app inside a Windows program, so it works offline. In that folder, run `npm install`, `node copy-site.js` and `npx electron-builder --win dir --x64 --publish never`, then make the installer with `makensis installer.nsi`. Do this again whenever `dsynth/` changes.
+- `apps/android/` is an Android app that opens the live site, so it only needs rebuilding when something in that folder changes: `gradle :app:assembleRelease -Pkey=<signing key file> -Ppassword=<its password>`. `.well-known/assetlinks.json` proves that the app and the site belong together.
+- The Download window links to `Dsynth-Setup.exe` and `Dsynth.apk` in the repository's latest GitHub release.
+
+The Android signing key isn't in this repository, and must never be added to it. Keep it safe: Android only accepts an update signed with the same key.
+
+### Sound engine
 
 The sound engine is C++, in `cpp/`:
 
@@ -56,5 +77,7 @@ The sound engine is C++, in `cpp/`:
 The pages run the engine as `engine.wasm`. After changing the C++, rebuild it with `cpp/build.sh`, which needs [Emscripten](https://emscripten.org/docs/getting_started/downloads.html).
 
 The pages need a web server, so to try them locally run `python3 -m http.server` and open http://localhost:8000/dsynth/
+
+The logo's font is [Bungee](https://fonts.google.com/specimen/Bungee), under the SIL Open Font License.
 
 The bass and melody are bred with the approach described for the [MIDImutant](https://thentrythis.org/projects/midimutant/) by Then Try This and Aphex Twin. The code here is separate from theirs.

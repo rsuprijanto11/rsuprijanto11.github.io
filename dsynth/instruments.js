@@ -10,7 +10,8 @@ const GROW_SECONDS = 4;
 // the bass and melody from its patches, which are bred the first time they're needed.
 // Each slot is { own: id }, { preset: number } or { off: true }.
 export const kit = {};
-export const newKit = () => ({ sounds: [], slots: SLOTS.map(() => ({ preset: 0 })), volumes: [0.9, 0.7, 0.45, 0.6, 0.75, 0.55] });
+// `patches` are DX7 sounds you uploaded: { id, name, patch }
+export const newKit = () => ({ sounds: [], patches: [], slots: SLOTS.map(() => ({ preset: 0 })), volumes: [0.9, 0.7, 0.45, 0.6, 0.75, 0.55] });
 Object.assign(kit, newKit());
 
 export const ownSound = (slot) => kit.sounds.find((s) => s.id === kit.slots[slot].own);
@@ -56,13 +57,15 @@ function atSpeed(sound, speed) {
 }
 
 /* A track can play any sound, not only the six in the band. A sound is named by its slot number, or by
-   'preset:slot:number' for a ready-made one, or 'own:id:slot' for one made from your own sound. */
-export const slotOf = (ref) => (typeof ref === 'number' ? ref : +ref.split(':')[ref.startsWith('own') ? 2 : 1]);
+   'preset:slot:number' for a ready-made one, 'own:id:slot' for one made from your own sound, or
+   'dx7:id:slot' for an uploaded DX7 patch. */
+export const slotOf = (ref) => (typeof ref === 'number' ? ref : +ref.split(':')[ref.startsWith('preset') ? 1 : 2]);
 export const volumeOf = (ref) => (typeof ref === 'number' ? kit.volumes[ref] : [0.9, 0.7, 0.45, 0.6, 0.75, 0.55][slotOf(ref)]);
 export function soundName(ref) {
   if (typeof ref === 'number') return nameOf(ref);
   const [from, a, b] = ref.split(':'), slot = slotOf(ref);
   if (from === 'preset') return PRESETS[slot][b];
+  if (from === 'dx7') return kit.patches.find((p) => p.id === a)?.name ?? 'Removed sound';
   const own = kit.sounds.find((s) => s.id === a);
   return own ? (slot === EXTRA ? own.name : `${own.name} ${SLOTS[slot].toLowerCase()}`) : 'Removed sound';
 }
@@ -71,6 +74,7 @@ function sourceOf(ref) {
   const slot = slotOf(ref);
   if (typeof ref === 'number') return slot < BASS ? drums[slot] : patches[slot - BASS];
   const [from, a, b] = ref.split(':');
+  if (from === 'dx7') return kit.patches.find((p) => p.id === a)?.patch ?? null;
   if (from === 'own') {
     const own = kit.sounds.find((s) => s.id === a);
     if (!own) return null;

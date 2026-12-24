@@ -19,6 +19,8 @@ function store(names, mode, work) {
     };
   });
 }
+export const keepPlugs = (list) => store(['work'], 'readwrite', (w) => w.put(list, 'plugs'));
+export const recallPlugs = () => store(['work'], 'readonly', (w) => w.get('plugs'));
 export const saveProject = (project, card) => store(['projects', 'cards'], 'readwrite', (p, c) => { p.put(project, project.id); return c.put(card, card.id); });
 export const loadProject = (id) => store(['projects'], 'readonly', (p) => p.get(id));
 export const deleteProject = (id) => store(['projects', 'cards'], 'readwrite', (p, c) => { p.delete(id); return c.delete(id); });
@@ -53,7 +55,10 @@ export async function saveWav(channels, name) {
   for (const c of channels) for (const v of c) peak = Math.max(peak, Math.abs(v));
   for (let i = 0, at = 44; i < length; i++) for (const c of channels) { view.setInt16(at, c[i] / peak * 31000, true); at += 2; }
   const file = new File([view], `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'dsynth'}.wav`, { type: 'audio/wav' });
-  // On a phone, open the share sheet, so a song can go to messages, files or another app
+  return giveFile(file, name);
+}
+// Hands over a file. On a phone this opens the share sheet, so it can go to messages, files or another app.
+export async function giveFile(file, name) {
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], title: name }); return; }
     catch (e) { if (e.name === 'AbortError') return; }   // closed on purpose. Anything else falls through to a download.
