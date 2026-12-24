@@ -1,0 +1,844 @@
+// The editing space: tracks and clips on a timeline, with a note editor underneath.
+// Time is counted in steps. A step is a sixteenth note, so a beat is 4 steps and a bar is 16.
+import { SR, compose } from './engine.js';
+import { kit, MOODS, ROWS, rowName, instrumentOf, soundFor, toBuffer, loudest } from './instruments.js';
+import { Microphone, readFile } from './players.js';
+import { saveWav } from './files.js';
+
+const $ = (id) => document.getElementById(id);
+const BEAT = 4, BAR = 16;
+const KINDS = { drums: 'Drums', bass: 'Bass', melody: 'Melody', audio: 'Voice or audio' };
+const MOST_AUDIO = 240;                    // longest recording or file, in seconds
+
+// Clips are { id, track, start } plus one of:
+//   notes: { size, skip, length, notes: [{ row, at, len }] }   `size` steps of notes, repeated to fill `length`
+//   audio: { sound, skip, seconds }                            part of a recording, in seconds
+export const song = { tracks: [], clips: [], tempo: 105, mood: 'Happy', loop: { on: false, from: 0, to: 64 } };
+export const sounds = new Map();           // recordings by id
+let picked = { track: null, clip: null }, playhead = 0, zoom = 9, lastLength = 2;
+let changed = () => {};                    // called after every edit, to save it
+
+const newId = () => Math.random().toString(36).slice(2, 10);
+const trackOf = (id) => song.tracks.find((t) => t.id === id);
+const clipOf = (id) => song.clips.find((c) => c.id === id);
+const pickedClip = () => clipOf(picked.clip);
+const stepSeconds = () => 60 / song.tempo / BEAT;
+const lengthOf = (c) => (c.sound ? c.seconds / stepSeconds() : c.length);
+const endOf = (c) => c.start + lengthOf(c);
+const songEnd = () => Math.ceil(Math.max(0, ...song.clips.map(endOf)) / BAR - 1e-6) * BAR;
+const wrap = (n, size) => ((n % size) + size) % size;
+
+function say(text, bad = false) {
+  $('song-status').textContent = text;
+  $('song-status').classList.toggle('bad', bad);
+}
+const make = (tag, className, text) => {
+  const el = document.createElement(tag);
+  if (tag === 'button') el.type = 'button';
+  if (className) el.className = className;
+  if (text != null) el.textContent = text;
+  return el;
+};
+
+/* ---------- Changing the song ---------- */
+const undo = [], redo = [];
+const snapshot = () => structuredClone(song);
+function edit(work) {
+  undo.push(snapshot());
+  if (undo.length > 100) undo.shift();
+  redo.length = 0;
+  work();
+  refresh();
+  changed();
+}
+function step(from, to) {
+  if (!from.length || recording) return;
+  to.push(snapshot());
+  Object.assign(song, from.pop());
+  refresh();
+  changed();
+}
+
+function trimStart(c, by) {
+  c.start += by;
+  if (c.sound) { c.skip += by * stepSeconds(); c.seconds -= by * stepSeconds(); }
+  else { c.skip = wrap(c.skip + by, c.size); c.length -= by; }
+}
+function trimEnd(c, end) {
+  if (c.sound) c.seconds = (end - c.start) * stepSeconds();
+  else c.length = end - c.start;
+}
+function splitAt(c, at) {
+  const rest = { ...structuredClone(c), id: newId() };
+  trimStart(rest, at - c.start);
+  trimEnd(c, at);
+  song.clips.push(rest);
+  return rest;
+}
+// Makes room for a clip by cutting whatever it lands on
+function clearSpace(clip) {
+  const from = clip.start, to = Math.ceil(endOf(clip) - 1e-6);
+  for (const c of [...song.clips]) {
+    if (c === clip || c.track !== clip.track || endOf(c) <= from || c.start >= to) continue;
+    if (endOf(c) > to) {
+      const rest = c.start < from ? splitAt(c, to) : c;
+      if (rest === c) { trimStart(c, to - c.start); continue; }
+    }
+    if (c.start < from) trimEnd(c, from);
+    else song.clips.splice(song.clips.indexOf(c), 1);
+  }
+}
+// The first place at or after `start` where a clip fits without touching another
+function freeSpot(track, start, length) {
+  for (const c of song.clips.filter((c) => c.track === track).sort((a, b) => a.start - b.start)) {
+    if (c.start < start + length && endOf(c) > start) start = Math.ceil(endOf(c) - 1e-6);
+  }
+  return start;
+}
+function addTrack(kind) {
+  const same = song.tracks.filter((t) => t.kind === kind).length;
+  const track = { id: newId(), kind, name: (kind === 'audio' ? 'Voice' : KINDS[kind]) + (same ? ' ' + (same + 1) : ''), volume: 0.8, pan: 0, mute: false, solo: false };
+  song.tracks.push(track);
+  return track;
+}
+function addClip(track, start, size = BAR, notes = []) {
+  const clip = { id: newId(), track: track.id, start, size, skip: 0, length: size, notes };
+  song.clips.push(clip);
+  return clip;
+}
+
+// Notes for one bar, from the engine's 16 by 16 pattern
+function notesFrom(pattern, kind) {
+  const [from, to, up] = { drums: [0, 4, 0], bass: [4, 9, 0], melody: [9, 16, 5] }[kind], notes = [];
+  for (let at = 0; at < BAR; at++) for (let row = from; row < to; row++) {
+    if (pattern[row * BAR + at]) notes.push({ row: row - from + up, at, len: 1 });
+  }
+  if (kind !== 'drums') for (const n of notes) {       // hold each note towards the next one
+    const next = notes.find((m) => m.at > n.at)?.at ?? BAR;
+    n.len = Math.min(next - n.at, 4);
+  }
+  return notes;
+}
+// Fills the first drums, bass and melody tracks with a 16 bar song, leaving other tracks alone
+function writeSong() {
+  const a = compose(), b = compose(), plan = { drums: [[a, 0, 8], [b, 8, 16]], bass: [[a, 2, 8], [b, 8, 16]], melody: [[a, 4, 8], [b, 8, 12], [a, 12, 16]] };
+  for (const kind in plan) {
+    const track = song.tracks.find((t) => t.kind === kind) ?? addTrack(kind);
+    song.clips = song.clips.filter((c) => c.track !== track.id);
+    for (const [pattern, from, to] of plan[kind]) addClip(track, from * BAR, BAR, notesFrom(pattern, kind)).length = (to - from) * BAR;
+  }
+  picked = { track: song.tracks.find((t) => t.kind === 'drums').id, clip: song.clips.find((c) => trackOf(c.track).kind === 'drums').id };
+}
+
+/* ---------- Sound ---------- */
+let speaker, master;
+export function wake() {
+  speaker ??= new AudioContext({ latencyHint: 'interactive' });
+  master ??= masterFor(speaker);
+  speaker.resume();
+  return speaker;
+}
+function masterFor(context) {              // keeps the song from distorting when everything hits at once
+  const out = context.createDynamicsCompressor();
+  out.connect(context.destination);
+  return out;
+}
+function fire(context, out, buffer, volume, when = 0, offset = 0, seconds) {
+  const source = context.createBufferSource(), gain = context.createGain();
+  source.buffer = buffer;
+  gain.gain.value = volume;
+  source.connect(gain).connect(out);
+  source.start(when, offset, seconds);
+}
+export function playSound(sound) { fire(wake(), master, toBuffer(sound), 0.8 / (loudest(sound) || 1)); }
+
+// Plays one note now, and catches it if you're recording
+export function playRow(kind, row) {
+  const buffer = soundFor(kind, row, song.mood);
+  if (!buffer) return;
+  wake();
+  fire(speaker, master, buffer, kit.volumes[instrumentOf(kind, row)]);
+  if (recording?.notes && trackOf(recording.track).kind === kind) {
+    const at = Math.round(position()) - recording.start;
+    if (at >= 0 && !recording.notes.some((n) => n.row === row && n.at === at)) recording.notes.push({ row, at, len: kind === 'drums' ? 1 : 2 });
+  }
+}
+
+const isHeard = (t) => (song.tracks.some((x) => x.solo) ? t.solo : !t.mute);
+// One volume and pan control per track, all joined into one output
+function busesFor(context, out) {
+  const all = context.createGain(), buses = new Map();
+  all.connect(out);
+  const set = () => {
+    for (const t of song.tracks) {
+      if (!buses.has(t.id)) {
+        const gain = context.createGain(), pan = context.createStereoPanner();
+        gain.connect(pan).connect(all);
+        buses.set(t.id, { gain, pan });
+      }
+      buses.get(t.id).gain.gain.value = isHeard(t) ? t.volume : 0;
+      buses.get(t.id).pan.pan.value = t.pan;
+    }
+  };
+  set();
+  return { all, buses, set };
+}
+const audioBuffers = new Map();
+function audioBuffer(id) {
+  if (!audioBuffers.has(id) && sounds.has(id)) audioBuffers.set(id, toBuffer(sounds.get(id)));
+  return audioBuffers.get(id);
+}
+// Starts everything that begins on a step. `entry` means playback jumped here, so recordings start part way in.
+function fireStep(context, mix, at, when, entry, stopAt) {
+  for (const c of song.clips) {
+    if (at < c.start || at >= endOf(c)) continue;
+    const track = trackOf(c.track), bus = mix.buses.get(c.track)?.gain;
+    if (!bus) continue;
+    if (c.sound) {
+      if (at !== c.start && !entry) continue;
+      const into = (at - c.start) * stepSeconds(), buffer = audioBuffer(c.sound);
+      const seconds = Math.min(c.seconds - into, (stopAt - at) * stepSeconds());
+      if (buffer && seconds > 0) fire(context, bus, buffer, 1, when, c.skip + into, seconds);
+      continue;
+    }
+    const inside = wrap(at - c.start + c.skip, c.size);
+    for (const n of c.notes) {
+      if (n.at !== inside) continue;
+      const hold = Math.min(n.len, c.start + c.length - at) * stepSeconds();
+      const buffer = soundFor(track.kind, n.row, song.mood, hold);
+      if (buffer) fire(context, bus, buffer, kit.volumes[instrumentOf(track.kind, n.row)], when);
+    }
+  }
+}
+function click(when, strong) {
+  const tone = speaker.createOscillator(), gain = speaker.createGain();
+  tone.frequency.value = strong ? 1600 : 1100;
+  gain.gain.setValueAtTime(0.25, when);
+  gain.gain.exponentialRampToValueAtTime(0.001, when + 0.05);
+  tone.connect(gain).connect(master);
+  tone.start(when);
+  tone.stop(when + 0.06);
+}
+
+/* ---------- Playing ---------- */
+let playing = null;                        // { next, when, entry, first, mix, marks, timer, endsAt }
+const looping = () => song.loop.on && !recording;
+
+// Steps are lined up slightly ahead of time, so the beat stays steady when the page is busy
+function schedule() {
+  const p = playing, now = speaker.currentTime;
+  if (p.endsAt != null) {
+    if (now >= p.endsAt) { stop(); movePlayhead(0); }
+    return;
+  }
+  if (p.when < now) p.when = now + 0.02;   // the tab was asleep
+  while (p.when < now + 0.15) {
+    const at = p.next, inLoop = looping() && at < song.loop.to;
+    if (!recording && !looping() && at >= Math.max(songEnd(), p.first + 1)) { p.endsAt = p.when; return; }
+    if (at >= p.first) { fireStep(speaker, p.mix, at, p.when, p.entry, inLoop ? song.loop.to : Infinity); p.entry = false; }
+    if (wrap(at, BEAT) === 0 && ($('metronome').checked || at < p.first)) click(p.when, wrap(at, BAR) === 0);
+    p.marks.push({ at, when: p.when });
+    p.when += stepSeconds();
+    p.next = at + 1;
+    if (looping() && p.next === song.loop.to) { p.next = song.loop.from; p.entry = true; }
+  }
+}
+// Where the music is right now, in steps
+function position() {
+  if (!playing) return playhead;
+  const { marks } = playing, now = speaker.currentTime;
+  while (marks.length > 1 && marks[1].when <= now) marks.shift();
+  return marks.length ? marks[0].at + Math.max(0, Math.min(1, (now - marks[0].when) / stepSeconds())) : playhead;
+}
+function play(countIn = 0) {
+  wake();
+  let first = Math.floor(playhead);
+  if (!recording && !looping() && first >= songEnd()) first = 0;
+  playing = { next: first - countIn, first, when: speaker.currentTime + 0.08, entry: true, mix: busesFor(speaker, master), marks: [] };
+  playing.timer = setInterval(schedule, 30);
+  schedule();
+  showTransport();
+  if (!song.clips.length && !recording) say('Your song is empty. Press "Write a song for me", or the + on a track.');
+  requestAnimationFrame(follow);
+}
+export function stop() {
+  if (!playing) return;
+  const at = position(), { all } = playing.mix;
+  clearInterval(playing.timer);
+  all.gain.setTargetAtTime(0, speaker.currentTime, 0.015);
+  setTimeout(() => all.disconnect(), 200);
+  playing = null;
+  movePlayhead(Math.max(0, Math.floor(at)));
+  showTransport();
+}
+function follow() {
+  if (!playing) return;
+  const at = position();
+  showPlayhead(at);
+  const box = $('timeline'), x = at * zoom, view = box.clientWidth - headWidth();
+  if (at >= 0 && (x < box.scrollLeft || x > box.scrollLeft + view - 20) && !drag) box.scrollLeft = Math.max(0, x - 40);
+  requestAnimationFrame(follow);
+}
+function movePlayhead(at) {
+  playhead = Math.max(0, at);
+  if (playing && !recording) { const { mix } = playing; clearInterval(playing.timer); mix.all.disconnect(); playing = null; play(); }
+  showPlayhead(playhead);
+}
+function showPlayhead(at) {
+  const beat = Math.floor(at / BEAT), seconds = Math.max(0, at) * stepSeconds();
+  $('line').style.transform = `translateX(${Math.max(0, at) * zoom}px)`;
+  $('place').textContent = at < 0 ? 'Get ready' : `${Math.floor(beat / 4) + 1}.${beat % 4 + 1}  ${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+  const clip = pickedClip(), line = $('roll-line');
+  line.hidden = !clip?.notes || at < clip.start || at >= endOf(clip);
+  if (!line.hidden) line.style.left = wrap(at - clip.start + clip.skip, clip.size) / clip.size * 100 + '%';
+}
+
+/* ---------- Recording ---------- */
+// On a voice track it records the microphone. On an instrument track it records the notes you play.
+let recording = null;                      // { track, start, notes } or { track, start, mic, from }
+const mic = new Microphone();
+let starting = false;
+
+async function record() {
+  if (recording) return finishRecording();
+  if (starting) return;
+  if (playing) stop();
+  const track = trackOf(picked.track) ?? song.tracks[0];
+  if (!track) return say('Add a track first.', true);
+  const start = Math.floor(playhead);
+  if (track.kind === 'audio') {
+    starting = true;
+    try { await mic.open(); } catch (e) { mic.close(); throw e; } finally { starting = false; }
+  }
+  recording = { track: track.id, start };
+  if (track.kind !== 'audio') recording.notes = [];
+  play(BAR);
+  if (track.kind === 'audio') {
+    mic.start();
+    recording.mic = true;
+    // The microphone starts during the count-in, so this much is cut from the front. The delay is the speakers' own.
+    recording.from = playing.marks[0].when - speaker.currentTime + BAR * stepSeconds() + (speaker.outputLatency || speaker.baseLatency || 0);
+    say('Recording after four clicks. Use headphones, or the microphone will hear the song too.');
+  } else say(track.kind === 'drums' ? 'Recording after four clicks. Play keys 1 to 4, or the board\'s pads.' : 'Recording after four clicks. Play keys A to L.');
+  showTransport();
+}
+async function finishRecording() {
+  const r = recording, length = position() - r.start;
+  recording = null;
+  stop();
+  movePlayhead(r.start);
+  if (r.mic) {
+    const sound = await mic.stop();
+    mic.close();
+    const cut = sound.slice(Math.max(0, Math.round(r.from * SR)), Math.round((r.from + MOST_AUDIO) * SR));
+    if (length <= 0 || cut.length < SR * 0.1) return say('That was too short to keep.', true);
+    edit(() => addAudio(cut, trackOf(r.track), r.start));
+    say('Recorded.');
+  } else if (r.notes.length) {
+    edit(() => {
+      const size = Math.ceil((Math.max(...r.notes.map((n) => n.at)) + 1) / BAR) * BAR, clip = addClip(trackOf(r.track), r.start, size, r.notes);
+      for (const n of clip.notes) n.len = Math.min(n.len, size - n.at);
+      clearSpace(clip);
+      picked = { track: r.track, clip: clip.id };
+    });
+    say('Recorded.');
+  } else say('You didn\'t play any notes, so nothing was added.');
+}
+function addAudio(sound, track, start) {
+  const id = newId();
+  sounds.set(id, sound);
+  const clip = { id: newId(), track: track.id, start, sound: id, skip: 0, seconds: sound.length / SR };
+  song.clips.push(clip);
+  clearSpace(clip);
+  picked = { track: track.id, clip: clip.id };
+}
+async function importFile(file) {
+  const sound = await readFile(file);
+  edit(() => {
+    const chosen = trackOf(picked.track), track = chosen?.kind === 'audio' ? chosen : addTrack('audio');
+    if (!song.clips.some((c) => c.track === track.id)) track.name = file.name.replace(/\.[^.]*$/, '').slice(0, 24) || track.name;
+    addAudio(sound.slice(0, MOST_AUDIO * SR), track, freeSpot(track.id, Math.floor(playhead), Math.ceil(Math.min(MOST_AUDIO, sound.length / SR) / stepSeconds())));
+  });
+  say(sound.length > MOST_AUDIO * SR ? 'Added the first 4 minutes of that file.' : 'Added. Drag it to move it.');
+}
+
+async function saveSong() {
+  const end = songEnd();
+  if (!end) return say('There is nothing to save yet.', true);
+  say('Saving…');
+  const context = new OfflineAudioContext(2, Math.ceil((end * stepSeconds() + 1) * SR), SR), mix = busesFor(context, masterFor(context));
+  for (let at = 0; at < end; at++) fireStep(context, mix, at, at * stepSeconds(), at === 0, Infinity);
+  const out = await context.startRendering();
+  saveWav([out.getChannelData(0), out.getChannelData(1)], 'song');
+  say('Saved as a WAV file. Any music software can open it.');
+}
+
+/* ---------- Drawing ---------- */
+const headWidth = () => $('ruler').offsetLeft;
+const snap = () => +$('snap').value;
+const toSnap = (n) => Math.round(n / snap()) * snap();
+
+function refresh() {
+  if (!trackOf(picked.track)) picked.track = song.tracks[0]?.id ?? null;
+  if (!pickedClip()) picked.clip = null;
+  const focused = document.activeElement?.dataset?.id;
+  showTracks();
+  showRoll();
+  showTransport();
+  if (playing) playing.mix.set();
+  showPlayhead(position());
+  if (focused) document.querySelector(`[data-id="${focused}"]`)?.focus({ preventScroll: true });
+}
+
+function showTransport() {
+  $('play').textContent = playing && !recording ? 'Pause' : 'Play';
+  $('play').disabled = !!recording;
+  $('rec').textContent = recording ? 'Stop recording' : 'Record';
+  $('rec').classList.toggle('live', !!recording);
+  $('undo').disabled = !undo.length || !!recording;
+  $('redo').disabled = !redo.length || !!recording;
+  $('loop').setAttribute('aria-pressed', song.loop.on);
+  $('tempo').value = song.tempo;
+  $('mood').value = song.mood;
+}
+
+function showTracks() {
+  const width = Math.max(songEnd() + 8 * BAR, 16 * BAR, Math.ceil(($('timeline').clientWidth - headWidth()) / zoom / BAR) * BAR);
+  $('tracks').style.setProperty('--step', zoom + 'px');
+  $('tracks').style.setProperty('--width', width * zoom + 'px');
+  const every = zoom * BAR < 45 ? 4 : 1, ruler = $('ruler');
+  ruler.replaceChildren(...Array.from({ length: Math.ceil(width / BAR / every) }, (_, i) => {
+    const mark = make('span', '', i * every + 1);
+    mark.style.left = i * every * BAR * zoom + 'px';
+    return mark;
+  }));
+  const loop = make('div', song.loop.on ? 'loop on' : 'loop');
+  Object.assign(loop.style, { left: song.loop.from * zoom + 'px', width: (song.loop.to - song.loop.from) * zoom + 'px' });
+  ruler.append(loop);
+
+  for (const row of [...$('tracks').querySelectorAll('.strip')]) row.remove();
+  for (const track of song.tracks) {
+    const row = make('div', `strip ${track.kind}${track.id === picked.track ? ' picked' : ''}${isHeard(track) ? '' : ' quiet'}`);
+    row.dataset.track = track.id;
+    row.append(trackHead(track));
+    const lane = make('div', 'lane');
+    for (const clip of song.clips) if (clip.track === track.id) lane.append(clipBox(clip, track));
+    row.append(lane);
+    $('add-row').before(row);
+  }
+}
+
+function trackHead(track) {
+  const head = make('div', 'head'), name = make('input', 'name'), first = make('div', 'levelrow'), second = make('div', 'levelrow levels');
+  Object.assign(name, { value: track.name, maxLength: 24, spellcheck: false });
+  name.setAttribute('aria-label', 'Track name');
+  name.onchange = () => edit(() => { track.name = name.value.trim() || KINDS[track.kind]; });
+  const toggle = (key, letter, label) => {
+    const button = make('button', 'mini', letter);
+    button.dataset.id = key + track.id;
+    button.title = label;
+    button.setAttribute('aria-label', `${label} ${track.name}`);
+    button.setAttribute('aria-pressed', track[key]);
+    button.onclick = () => edit(() => { track[key] = !track[key]; });
+    return button;
+  };
+  const add = make('button', 'mini', '+');
+  add.title = track.kind === 'audio' ? 'Add an audio file' : 'Add a clip';
+  add.dataset.id = 'add' + track.id;
+  add.setAttribute('aria-label', `${add.title} to ${track.name}`);
+  add.onclick = () => { picked = { track: track.id, clip: null }; if (track.kind === 'audio') $('import').click(); else newClip(track, playhead); };
+  const remove = make('button', 'mini', '×');
+  remove.title = 'Delete track';
+  remove.setAttribute('aria-label', `Delete track ${track.name}`);
+  remove.onclick = () => edit(() => {
+    song.tracks = song.tracks.filter((t) => t !== track);
+    song.clips = song.clips.filter((c) => c.track !== track.id);
+  });
+  first.append(name, add, remove);
+  second.append(toggle('mute', 'M', 'Mute'), toggle('solo', 'S', 'Solo'));
+  for (const [key, label, min] of [['volume', 'Volume', 0], ['pan', 'Pan', -1]]) {
+    const slider = make('input', key);
+    Object.assign(slider, { type: 'range', min, max: 1, step: 0.05, value: track[key], title: key === 'pan' ? 'Left or right' : 'Volume' });
+    slider.setAttribute('aria-label', `${label} of ${track.name}`);
+    let before;
+    slider.oninput = () => { before ??= snapshot(); track[key] = +slider.value; playing?.mix.set(); };
+    slider.onchange = () => { if (before) { undo.push(before); redo.length = 0; before = null; } showTransport(); changed(); };
+    second.append(slider);
+  }
+  head.append(first, second);
+  head.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button, input') || picked.track === track.id) return;
+    picked = { track: track.id, clip: null };
+    refresh();
+  });
+  return head;
+}
+
+function clipBox(clip, track) {
+  const box = make('div', clip.id === picked.clip ? 'clip on' : 'clip'), canvas = make('canvas'), length = lengthOf(clip);
+  box.dataset.id = clip.id;
+  box.tabIndex = 0;
+  box.setAttribute('role', 'button');
+  box.setAttribute('aria-pressed', clip.id === picked.clip);
+  box.setAttribute('aria-label', `${track.name} clip at bar ${Math.floor(clip.start / BAR) + 1}, ${+(length / BAR).toFixed(1)} bars long`);
+  Object.assign(box.style, { left: clip.start * zoom + 'px', width: Math.max(4, length * zoom) + 'px' });
+  box.append(make('span', '', track.name), canvas, make('i', 'edge left'), make('i', 'edge right'));
+  drawClip(canvas, clip, track, length);
+  return box;
+}
+function drawClip(canvas, clip, track, length) {
+  canvas.width = Math.min(3000, Math.max(8, Math.round(length * zoom)));
+  canvas.height = 40;
+  const c = canvas.getContext('2d'), x = canvas.width / length;
+  c.fillStyle = 'rgba(255,255,255,.85)';
+  if (clip.sound) {
+    const sound = sounds.get(clip.sound);
+    if (!sound) return;
+    const from = clip.skip * SR, each = clip.seconds * SR / canvas.width, peak = loudest(sound) || 1;
+    for (let i = 0; i < canvas.width; i += 2) {
+      let tall = 0;
+      const a = Math.floor(from + i * each), b = from + (i + 2) * each, jump = Math.max(1, Math.floor(each / 24));
+      for (let n = a; n < b; n += jump) tall = Math.max(tall, Math.abs(sound[n] || 0));
+      tall = Math.max(1, tall / peak * 38);
+      c.fillRect(i, 20 - tall / 2, 1.4, tall);
+    }
+    return;
+  }
+  const rows = ROWS[track.kind], tall = Math.max(2, 40 / rows - 1);
+  for (let base = -clip.skip; base < length; base += clip.size) {
+    for (const n of clip.notes) c.fillRect((base + n.at) * x, 40 - (n.row + 1) * 40 / rows, Math.max(2, n.len * x - 1), tall);
+    if (base > 0) { c.globalAlpha = 0.45; c.fillRect(base * x, 0, 1, 40); c.globalAlpha = 1; }   // where it repeats
+  }
+}
+
+/* ---------- Moving clips ---------- */
+let drag = null;
+$('tracks').addEventListener('pointerdown', (e) => {
+  if (e.button || recording) return;
+  const box = e.target.closest('.clip');
+  if (!box) return;
+  const clip = clipOf(box.dataset.id), kind = e.target.closest('.edge.left') ? 'left' : e.target.closest('.edge.right') ? 'right' : 'move';
+  drag = { clip, kind, x: e.clientX, y: e.clientY, copy: { ...clip }, track: clip.track, moved: false, pointer: e.pointerId };
+});
+addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.pointer) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
+  drag.moved = true;
+  const { clip, kind } = drag, by = (e.clientX - drag.x) / zoom, now = drag.copy = { ...clip }, end = endOf(clip);
+  if (kind === 'move') {
+    now.start = Math.max(0, toSnap(clip.start + by));
+    const over = document.elementsFromPoint(e.clientX, e.clientY).map((el) => el.closest('.strip')).find(Boolean), track = trackOf(over?.dataset.track);
+    if (track && track.kind === trackOf(clip.track).kind) now.track = drag.track = track.id;
+    else now.track = drag.track;
+  } else if (kind === 'right') {
+    let to = Math.max(clip.start + 1, toSnap(end + by));
+    if (clip.sound) to = Math.min(to, clip.start + (sounds.get(clip.sound).length / SR - clip.skip) / stepSeconds());
+    trimEnd(now, to);
+  } else {
+    let from = Math.max(0, Math.min(Math.ceil(end) - 1, toSnap(clip.start + by)));
+    if (clip.sound) from = Math.max(from, Math.ceil(clip.start - clip.skip / stepSeconds() - 1e-6));
+    trimStart(now, from - clip.start);
+  }
+  const box = document.querySelector(`.clip[data-id="${clip.id}"]`), lane = document.querySelector(`[data-track="${now.track}"] .lane`);
+  if (box.parentNode !== lane) lane.append(box);
+  box.classList.add('moving');
+  Object.assign(box.style, { left: now.start * zoom + 'px', width: Math.max(4, lengthOf(now) * zoom) + 'px' });
+  if (kind !== 'move') drawClip(box.querySelector('canvas'), now, trackOf(now.track), lengthOf(now));
+});
+function drop(e, cancel) {
+  if (!drag || e.pointerId !== drag.pointer) return;
+  const { clip, copy, moved } = drag;
+  drag = null;
+  picked = { track: clip.track, clip: clip.id };
+  if (!moved || cancel) return refresh();
+  edit(() => { Object.assign(clip, copy); clearSpace(clip); picked.track = clip.track; });
+}
+addEventListener('pointerup', (e) => drop(e));
+addEventListener('pointercancel', (e) => drop(e, true));
+
+function newClip(track, at) {
+  edit(() => { picked = { track: track.id, clip: addClip(track, freeSpot(track.id, Math.floor(at / BAR) * BAR, BAR)).id }; });
+  say('Tap the squares to add notes.');
+}
+// Click an empty space to move the playhead there, or double click to add a clip.
+// Clicks are counted here because each one redraws the tracks, which stops a normal double click.
+$('tracks').addEventListener('click', (e) => {
+  const lane = e.target.closest('.lane');
+  if (!lane || e.target.closest('.clip') || recording) return;
+  const at = (e.clientX - lane.getBoundingClientRect().left) / zoom, track = trackOf(lane.parentNode.dataset.track);
+  if (e.detail === 2 && track.kind !== 'audio') return newClip(track, at);
+  picked = { track: track.id, clip: null };
+  movePlayhead(toSnap(at));
+  refresh();
+});
+
+// Drag along the top of the ruler to set the loop. Click the ruler to move the playhead.
+$('ruler').addEventListener('pointerdown', (e) => {
+  if (e.button || recording) return;
+  const ruler = $('ruler'), place = (x) => Math.max(0, (x - ruler.getBoundingClientRect().left) / zoom), from = place(e.clientX);
+  if (e.clientY - ruler.getBoundingClientRect().top > 16) return movePlayhead(toSnap(from));
+  ruler.setPointerCapture(e.pointerId);
+  const before = snapshot();
+  let moved = false;
+  ruler.onpointermove = (m) => {
+    if (!moved && Math.abs(m.clientX - e.clientX) < 4) return;
+    moved = true;
+    const to = place(m.clientX), a = Math.floor(Math.min(from, to) / BAR) * BAR, b = Math.max(a + BAR, Math.ceil(Math.max(from, to) / BAR) * BAR);
+    song.loop = { on: true, from: a, to: b };
+    showTracks();
+    showTransport();
+  };
+  ruler.onpointerup = ruler.onpointercancel = () => {
+    ruler.onpointermove = ruler.onpointerup = ruler.onpointercancel = null;
+    if (moved) { undo.push(before); redo.length = 0; showTransport(); changed(); }
+  };
+});
+
+/* ---------- Note editor ---------- */
+let cursor = { row: 0, at: 0 }, rollDrag = null, onNote = false;
+function showRoll() {
+  const clip = pickedClip(), track = trackOf(picked.track);
+  $('panel').hidden = !clip;
+  if (!clip) return;
+  const { kind } = track, notes = !!clip.notes;
+  $('panel').className = 'panel ' + kind;
+  $('panel-title').textContent = `${track.name}, bar ${Math.floor(clip.start / BAR) + 1}`;
+  for (const id of ['write-clip', 'size-label', 'roll-box']) $(id).hidden = !notes;
+  $('panel-hint').textContent = !notes ? 'Drag the clip\'s edges to trim it.'
+    : kind === 'drums' ? 'Tap to add or remove a hit.' : 'Tap to add or remove a note. Drag its end to hold it longer.';
+  if (!notes) return;
+  $('size').value = clip.size;
+  const rows = ROWS[kind], tall = kind === 'drums' ? 34 : 20;
+  $('roll').style.cssText = `--rows:${rows};--tall:${tall}px;--size:${clip.size}`;
+  $('keys').style.cssText = `--tall:${tall}px`;
+  $('keys').replaceChildren(...Array.from({ length: rows }, (_, i) => {
+    const row = rows - 1 - i, key = make('button', '', rowName(kind, row, song.mood));
+    key.tabIndex = -1;
+    key.onpointerdown = () => playRow(kind, row);
+    return key;
+  }));
+  for (const el of [...$('roll').querySelectorAll('.note')]) el.remove();
+  for (const n of clip.notes) {
+    const el = make('div', 'note');
+    el.note = n;
+    placeNote(el, n, clip, rows);
+    el.append(make('i'));
+    $('roll').append(el);
+  }
+  placeCursor();
+}
+function placeNote(el, n, clip, rows) {
+  Object.assign(el.style, { left: n.at / clip.size * 100 + '%', width: n.len / clip.size * 100 + '%', top: `calc(var(--tall) * ${rows - 1 - n.row})` });
+}
+function placeCursor() {
+  const clip = pickedClip(), { kind } = trackOf(picked.track);
+  cursor = { row: Math.min(cursor.row, ROWS[kind] - 1), at: Math.min(cursor.at, clip.size - 1) };
+  Object.assign($('cursor').style, { left: cursor.at / clip.size * 100 + '%', width: 100 / clip.size + '%', top: `calc(var(--tall) * ${ROWS[kind] - 1 - cursor.row})` });
+  const here = clip.notes.some((n) => n.row === cursor.row && n.at === cursor.at);
+  $('roll').setAttribute('aria-label', `Note editor. ${rowName(kind, cursor.row, song.mood)}, step ${cursor.at + 1}, ${here ? 'on' : 'off'}. Arrow keys move, Enter adds or removes.`);
+}
+function cellAt(e) {
+  const clip = pickedClip(), { kind } = trackOf(picked.track), box = $('roll').getBoundingClientRect();
+  return { at: Math.min(clip.size - 1, Math.max(0, Math.floor((e.clientX - box.left) / box.width * clip.size))),
+    row: ROWS[kind] - 1 - Math.min(ROWS[kind] - 1, Math.max(0, Math.floor((e.clientY - box.top) / box.height * ROWS[kind]))) };
+}
+// Adds a note, or removes the one there. Two notes on one row can't overlap, so the earlier one is shortened.
+function toggleNote(clip, kind, { row, at }) {
+  const there = clip.notes.findIndex((n) => n.row === row && n.at <= at && n.at + n.len > at);
+  if (there >= 0) { clip.notes.splice(there, 1); return null; }
+  const next = Math.min(clip.size, ...clip.notes.filter((n) => n.row === row && n.at > at).map((n) => n.at));
+  const note = { row, at, len: kind === 'drums' ? 1 : Math.min(lastLength, next - at) };
+  clip.notes.push(note);
+  if (!playing) playRow(kind, row);
+  return note;
+}
+function tidyNote(clip, note) {
+  clip.notes = clip.notes.filter((n) => n === note || n.row !== note.row || n.at !== note.at);
+  for (const n of clip.notes) {
+    if (n === note || n.row !== note.row) continue;
+    if (n.at < note.at) n.len = Math.min(n.len, note.at - n.at);
+    else note.len = Math.min(note.len, n.at - note.at);
+  }
+}
+$('roll').addEventListener('pointerdown', (e) => {
+  if (e.button || recording) return;
+  const el = e.target.closest('.note');
+  onNote = !!el;
+  if (!el && e.pointerType === 'touch') return;       // touch adds on click, so swiping can still scroll
+  e.preventDefault();
+  $('roll').setPointerCapture(e.pointerId);
+  const clip = pickedClip(), { kind } = trackOf(picked.track), cell = cellAt(e);
+  cursor = cell;
+  if (el) rollDrag = { el, note: el.note, copy: { ...el.note }, cell, edge: e.target.tagName === 'I' && kind !== 'drums', x: e.clientX, y: e.clientY };
+  else {
+    let note;
+    edit(() => { note = toggleNote(clip, kind, cell); });
+    const fresh = [...$('roll').querySelectorAll('.note')].find((n) => n.note === note);
+    if (fresh && kind !== 'drums') rollDrag = { el: fresh, note, copy: { ...note }, cell, edge: true, x: e.clientX, y: e.clientY, fresh: true };
+  }
+});
+$('roll').addEventListener('pointermove', (e) => {
+  const d = rollDrag;
+  if (!d || (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5)) return;
+  const clip = pickedClip(), { kind } = trackOf(picked.track), cell = cellAt(e);
+  d.moved = true;
+  if (d.edge) d.copy.len = Math.max(1, cell.at - d.note.at + 1);
+  else {
+    const row = d.note.row + cell.row - d.cell.row;
+    if (row !== d.copy.row && row >= 0 && row < ROWS[kind] && !playing) playRow(kind, row);
+    d.copy.row = Math.min(ROWS[kind] - 1, Math.max(0, row));
+    d.copy.at = Math.min(clip.size - d.note.len, Math.max(0, d.note.at + cell.at - d.cell.at));
+  }
+  placeNote(d.el, d.copy, clip, ROWS[kind]);
+});
+$('roll').addEventListener('pointerup', () => {
+  const d = rollDrag, clip = pickedClip();
+  rollDrag = null;
+  if (!d || (d.fresh && !d.moved)) return;
+  const change = () => { Object.assign(d.note, d.copy); tidyNote(clip, d.note); lastLength = d.edge ? d.note.len : lastLength; };
+  if (!d.moved) edit(() => { clip.notes.splice(clip.notes.indexOf(d.note), 1); });
+  else if (d.fresh) { change(); refresh(); changed(); }   // part of the same edit that added it
+  else edit(change);
+});
+$('roll').addEventListener('pointercancel', () => { rollDrag = null; showRoll(); });
+$('roll').addEventListener('click', (e) => {
+  if (e.pointerType !== 'touch' || onNote || recording) return;
+  cursor = cellAt(e);
+  edit(() => toggleNote(pickedClip(), trackOf(picked.track).kind, cursor));
+});
+$('roll').addEventListener('keydown', (e) => {
+  const move = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [1, 0], ArrowDown: [-1, 0] }[e.key];
+  if (move) {
+    cursor = { row: Math.max(0, cursor.row + move[0]), at: Math.max(0, cursor.at + move[1]) };
+    placeCursor();
+  } else if (e.key === 'Enter' && !recording) edit(() => toggleNote(pickedClip(), trackOf(picked.track).kind, cursor));
+  else return;
+  e.preventDefault();
+  e.stopPropagation();
+});
+
+/* ---------- Buttons and keys ---------- */
+const attempt = (work) => () => Promise.resolve().then(work).catch((e) => say(
+  e.name === 'NotAllowedError' ? 'The browser blocked the microphone. Allow it for this page, then try again.'
+    : e.name === 'NotFoundError' ? 'No microphone was found.' : e.message, true));
+const togglePlay = () => { if (!recording) (playing ? stop() : play()); };
+const withClip = (work) => () => { const clip = pickedClip(); if (clip && !recording) work(clip); };
+
+const duplicate = withClip((clip) => edit(() => {
+  const copy = { ...structuredClone(clip), id: newId() };
+  copy.start = freeSpot(clip.track, Math.ceil(endOf(clip) - 1e-6), Math.ceil(lengthOf(clip) - 1e-6));
+  song.clips.push(copy);
+  picked.clip = copy.id;
+}));
+const split = withClip((clip) => {
+  const at = Math.floor(position());
+  if (at <= clip.start || at >= endOf(clip)) return say('Move the playhead inside the clip first. Click the numbers above the tracks.', true);
+  edit(() => { picked.clip = splitAt(clip, at).id; });
+});
+const remove = withClip((clip) => edit(() => { song.clips.splice(song.clips.indexOf(clip), 1); }));
+
+$('play').onclick = togglePlay;
+$('rec').onclick = attempt(record);
+$('back').onclick = () => { if (!recording) { movePlayhead(0); $('timeline').scrollLeft = 0; } };
+$('undo').onclick = () => step(undo, redo);
+$('redo').onclick = () => step(redo, undo);
+$('loop').onclick = () => edit(() => { song.loop.on = !song.loop.on; });
+$('tempo').onchange = () => edit(() => { song.tempo = Math.min(200, Math.max(50, Math.round(+$('tempo').value) || song.tempo)); });
+$('mood').append(...Object.keys(MOODS).map((m) => new Option(m)));
+$('mood').onchange = () => edit(() => { song.mood = $('mood').value; });
+$('write-song').onclick = () => { if (!recording) { edit(writeSong); movePlayhead(0); say('Here\'s a new song. Drag the clips around, or press Undo to go back.'); if (!playing) play(); } };
+$('save').onclick = attempt(saveSong);
+$('duplicate').onclick = duplicate;
+$('split').onclick = split;
+$('delete').onclick = remove;
+$('write-clip').onclick = withClip((clip) => edit(() => { clip.notes = notesFrom(compose(), trackOf(clip.track).kind); clip.size = BAR; clip.skip = 0; }));
+$('size').onchange = withClip((clip) => edit(() => {
+  const size = +$('size').value, whole = clip.length === clip.size;
+  clip.notes = clip.notes.filter((n) => n.at < size);
+  for (const n of clip.notes) n.len = Math.min(n.len, size - n.at);
+  clip.size = size;
+  clip.skip %= size;
+  if (whole || clip.length < size) { clip.length = size; clearSpace(clip); }
+}));
+$('add-track').onchange = () => {
+  const kind = $('add-track').value;
+  $('add-track').value = '';
+  if (kind && !recording) edit(() => { picked = { track: addTrack(kind).id, clip: null }; });
+  if (kind === 'audio') say('Press Record to sing or play into your microphone, or + to add a file.');
+};
+$('import').onchange = () => { const file = $('import').files[0]; $('import').value = ''; if (file && !recording) attempt(() => importFile(file))(); };
+
+function setZoom(to) {
+  const box = $('timeline'), middle = position();
+  zoom = Math.min(30, Math.max(2, to));
+  showTracks();
+  showPlayhead(position());
+  box.scrollLeft = Math.max(0, middle * zoom - (box.clientWidth - headWidth()) / 2);
+}
+$('zoom-in').onclick = () => setZoom(zoom * 1.4);
+$('zoom-out').onclick = () => setZoom(zoom / 1.4);
+$('full').onclick = () => {
+  const on = $('studio').classList.toggle('full');
+  document.body.classList.toggle('no-scroll', on);
+  $('full').textContent = on ? 'Exit full screen' : 'Full screen';
+  showTracks();
+};
+let resizing;
+addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(showTracks, 150); });
+
+addEventListener('keydown', (e) => {
+  const typing = e.target.matches('select, input:not([type=range], [type=checkbox])');
+  if (typing || e.altKey) return;
+  const key = e.key.toLowerCase(), track = trackOf(picked.track);
+  if (e.ctrlKey || e.metaKey) {
+    if (key === 'z') e.shiftKey ? step(redo, undo) : step(undo, redo);
+    else if (key === 'y') step(redo, undo);
+    else if (key === 'd' && picked.clip) duplicate();
+    else return;
+    return e.preventDefault();
+  }
+  if (key === ' ') {
+    if (e.repeat || e.target.matches('button:focus-visible, a, [type=checkbox]:focus-visible')) return;
+    document.activeElement.blur();
+    togglePlay();
+    e.preventDefault();
+  } else if (key === 'delete' || key === 'backspace') remove();
+  else if (key === 'escape' && $('studio').classList.contains('full')) $('full').click();
+  else if (key === 'enter' && e.target.matches('.clip')) { const clip = clipOf(e.target.dataset.id); picked = { track: clip.track, clip: clip.id }; refresh(); }
+  else if (!e.repeat && 'asdfghjkl'.includes(key) && track && track.kind !== 'audio') {
+    const row = 'asdfghjkl'.indexOf(key) + (track.kind === 'melody' ? 5 : 0);
+    if (row < ROWS[track.kind]) playRow(track.kind, row);
+  }
+});
+
+/* ---------- Opening a song ---------- */
+export function openSong(saved, onChange) {
+  if (saved) Object.assign(song, saved);
+  else {
+    for (const kind of ['drums', 'bass', 'melody']) addTrack(kind);
+    writeSong();
+  }
+  picked.track ??= song.tracks[0]?.id ?? null;
+  changed = onChange;
+  refresh();
+}
+// Songs from before the timeline had four one-bar parts of 16 rows by 16 steps
+export function fromParts({ parts, tempo, mood, repeat }) {
+  const tracks = ['drums', 'bass', 'melody'].map(addTrack);
+  let start = 0;
+  for (const part of parts) {
+    const pattern = Uint8Array.from(part);
+    if (!pattern.includes(1)) continue;
+    for (const track of tracks) {
+      const notes = notesFrom(pattern, track.kind);
+      if (notes.length) addClip(track, start, BAR, notes).length = BAR * repeat;
+    }
+    start += BAR * repeat;
+  }
+  return { ...song, tempo, mood };
+}
+// Only the recordings the song or Undo still needs
+export function soundsInUse() {
+  const used = new Set([song, ...undo, ...redo].flatMap((s) => s.clips.map((c) => c.sound)).filter(Boolean));
+  return new Map([...sounds].filter(([id]) => used.has(id)));
+}

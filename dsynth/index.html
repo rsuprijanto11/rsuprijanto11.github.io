@@ -12,8 +12,8 @@
   <script src="../assets/theme.js?v=1"></script>
   <link rel="stylesheet" href="../assets/style.css?v=25">
   <link rel="stylesheet" href="style.css?v=3">
-  <link rel="stylesheet" href="dsynth.css?v=1">
-  <script type="module" src="dsynth.js?v=1"></script>
+  <link rel="stylesheet" href="dsynth.css?v=3">
+  <script type="module" src="dsynth.js?v=2"></script>
 </head>
 <body>
 
@@ -27,7 +27,7 @@
   </nav>
 </header>
 
-<main class="app">
+<main class="app broad">
   <div class="intro">
     <h1>Dsynth</h1>
     <p>Turn any sound into music. Record a door, a laugh or a set of keys, and Dsynth builds a drum kit and two instruments from it.</p>
@@ -37,7 +37,7 @@
     <div class="box-head"><h2 id="h-sound">1. Pick a sound</h2><button type="button" class="pill" id="play-source">Play</button></div>
     <canvas id="source-pic" class="wave" role="img" aria-label="Your sound over time"></canvas>
     <div class="row">
-      <button type="button" class="pill go" id="record">Record</button>
+      <button type="button" class="pill go" id="record">Record a sound</button>
       <button type="button" class="pill" id="open">Upload a sound</button>
       <input type="file" id="file" accept="audio/*" hidden>
       <button type="button" class="pill" id="board">Connect Dsynth board</button>
@@ -52,25 +52,66 @@
     <div id="kit" class="kit"></div>
   </section>
 
-  <section class="box" aria-labelledby="h-song">
-    <h2 id="h-song">3. Make a song</h2>
-    <div class="row">
-      <button type="button" class="pill go" id="play">Play</button>
-      <button type="button" class="pill" id="compose">Write a part for me</button>
-      <button type="button" class="pill" id="undo" disabled>Undo</button>
-      <button type="button" class="pill" id="clear">Clear</button>
-      <label>Mood <select id="mood"></select></label>
-      <label class="grow speed">Speed <input type="range" id="tempo" min="60" max="180" step="1"> <output id="tempo-out"></output></label>
-    </div>
-    <div class="row">
-      <div class="parts" id="parts" role="group" aria-label="Part to edit"></div>
-      <label>Play <select id="loop"><option value="part">This part</option><option value="song">Every part in order</option></select></label>
-      <label>Times each <select id="repeat"><option>1</option><option>2</option><option>4</option></select></label>
+  <section class="studio" id="studio" aria-labelledby="h-song">
+    <div class="tools">
+      <h2 id="h-song">3. Make a song</h2>
+      <button type="button" class="pill go" id="write-song">Write a song for me</button>
       <button type="button" class="pill" id="save">Save song</button>
+      <button type="button" class="pill" id="full">Full screen</button>
     </div>
-    <div class="grid-scroll"><div id="grid" class="grid"></div></div>
-    <p id="song-status" class="status" role="status">Tap squares to add sounds. Every note fits the mood, so nothing sounds wrong.</p>
+    <div class="tools transport">
+      <button type="button" class="pill" id="undo" disabled>Undo</button>
+      <button type="button" class="pill" id="redo" disabled>Redo</button>
+      <span class="gap"></span>
+      <button type="button" class="pill" id="back">Back to start</button>
+      <button type="button" class="pill go" id="play">Play</button>
+      <button type="button" class="pill rec" id="rec">Record</button>
+      <output id="place" class="place">1.1  0:00</output>
+      <button type="button" class="pill" id="loop" aria-pressed="false">Loop</button>
+      <label><input type="checkbox" id="metronome"> Click</label>
+      <span class="gap"></span>
+      <label>BPM <input type="number" id="tempo" min="50" max="200"></label>
+      <label>Mood <select id="mood"></select></label>
+      <label>Snap <select id="snap"><option value="16">Bar</option><option value="4" selected>Beat</option><option value="1">Step</option></select></label>
+      <span class="zoom"><button type="button" class="pill" id="zoom-out" aria-label="Zoom out">−</button><button type="button" class="pill" id="zoom-in" aria-label="Zoom in">+</button></span>
+    </div>
+    <div class="timeline" id="timeline">
+      <div class="tracks" id="tracks">
+        <div class="corner">Tracks</div><div class="ruler" id="ruler"></div>
+        <div class="add-row" id="add-row"><select id="add-track" aria-label="Add a track"><option value="">+ Add track</option><option value="audio">Voice or audio</option><option value="drums">Drums</option><option value="bass">Bass</option><option value="melody">Melody</option></select></div>
+        <div class="playhead" id="line"></div>
+      </div>
+    </div>
+    <input type="file" id="import" accept="audio/*" hidden>
+    <div class="panel" id="panel" hidden>
+      <div class="tools">
+        <h3 id="panel-title"></h3>
+        <button type="button" class="pill" id="write-clip">Write it for me</button>
+        <label id="size-label">Length <select id="size"><option value="16">1 bar</option><option value="32">2 bars</option><option value="64">4 bars</option></select></label>
+        <button type="button" class="pill" id="duplicate">Duplicate</button>
+        <button type="button" class="pill" id="split">Split at playhead</button>
+        <button type="button" class="pill" id="delete">Delete</button>
+        <span class="hint" id="panel-hint"></span>
+      </div>
+      <div class="roll-box" id="roll-box">
+        <div class="keys-col" id="keys"></div>
+        <div class="roll" id="roll" tabindex="0" role="application"><div class="roll-line" id="roll-line" hidden></div><div class="cursor" id="cursor"></div></div>
+      </div>
+    </div>
+    <p id="song-status" class="status" role="status">Drag clips to move them, and drag their edges to repeat or shorten them. Pick one to change its notes.</p>
   </section>
+
+  <details class="box shortcuts">
+    <summary>Keyboard shortcuts</summary>
+    <dl>
+      <div><dt>Space</dt><dd>Play or pause</dd></div>
+      <div><dt>1 to 6</dt><dd>Play the instruments</dd></div>
+      <div><dt>A to L</dt><dd>Play notes on the chosen bass or melody track</dd></div>
+      <div><dt>Delete</dt><dd>Remove the chosen clip</dd></div>
+      <div><dt>Ctrl or Cmd + D</dt><dd>Duplicate the chosen clip</dd></div>
+      <div><dt>Ctrl or Cmd + Z</dt><dd>Undo. Add Shift to redo.</dd></div>
+    </dl>
+  </details>
 
   <section class="about">
     <div>
