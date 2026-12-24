@@ -2,12 +2,15 @@
 
 Live site: https://rsuprijanto11.github.io
 
-A single page (`index.html`) with one section per Raspberry Pi Pico project, Pico 1 through Pico 3.
+A single page with About, Skills, Resume and one section per project.
 Plain HTML and CSS, with no build step.
 
-- `index.html`: the whole site. Each project is a `<section class="pico">` block.
+- `index.html`: the whole site. Each part is a `<section>` with its own `id`.
 - `assets/style.css`: styling. Colors are at the top.
-- `assets/img/picoN/`: photos and videos for each project.
-- `assets/code/`: downloadable code files.
+- `assets/img/`: photos and videos, one folder per project.
+- `assets/models/`: 3D model files for the gym timer enclosure.
+- `assets/code/`: downloadable code and Wokwi diagrams.
+
+To add a project, add its section, then add it to the carousel, the Projects menu, the footer and the carousel dashes.
 
 Changes go live about a minute after they're pushed to `main`.
