@@ -135,6 +135,16 @@ main { display: block; }
 .section-head h2 { margin: 0; font-size: clamp(30px, 3.6vw, 52px); font-weight: 600; line-height: 1.1; letter-spacing: -0.015em; }
 .section-head .label { margin: 0; }
 
+/* ---------- Skills ---------- */
+.skills { scroll-margin-top: 56px; padding-bottom: clamp(72px, 10vw, 140px); }
+.skill-list { margin: 0 var(--pad); border-bottom: 1px solid var(--line); }
+.skill-row { display: grid; grid-template-columns: 28% 1fr; padding: clamp(18px, 2vw, 28px) 0; border-top: 1px solid var(--line); align-items: baseline; }
+.skill-row dt { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.skill-row dd { margin: 0; }
+.skill-row ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px clamp(24px, 3vw, 44px); }
+.skill-row li { font-size: clamp(19px, 1.9vw, 26px); font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; }
+.skill-row em { font-family: var(--mono); font-style: normal; font-weight: 400; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--red); margin-left: 8px; white-space: nowrap; }
+
 /* ---------- Project pages ---------- */
 .frame, .project { display: block; }
 .split { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(28px, 4vw, 64px); align-items: start; margin-top: clamp(40px, 6vw, 72px); }
@@ -195,7 +205,9 @@ figcaption { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; t
 /* ---------- Tablet / phone ---------- */
 @media (max-width: 760px) {
   .topbar { height: 56px; }
-  .topbar nav { gap: 14px; }
+  .topbar { gap: 12px; }
+  .topbar nav { gap: 11px; }
+  .topbar nav a, .menu summary { font-size: 12px; }
   .logo { font-size: 13px; }
   .hero { grid-template-columns: 1fr; min-height: 78vh; padding-top: 120px; }
   .hero-sub { grid-column: 1; }
@@ -207,6 +219,12 @@ figcaption { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; t
   .split, .pair { grid-template-columns: 1fr; }
   .split > *, .pair > * { min-width: 0; }
   .process { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+}
+@media (max-width: 760px) {
+  .skill-row { grid-template-columns: 1fr; gap: 8px; }
+}
+@media (max-width: 380px) {
+  .topbar nav .nav-about { display: none; }
 }
 @media (max-width: 420px) {
   .topbar nav .nav-gh { display: none; }
