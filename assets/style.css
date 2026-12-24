@@ -50,6 +50,7 @@ p { margin: 0; }
   font-family: var(--mono); font-size: 13px; letter-spacing: .03em; text-transform: uppercase;
   text-decoration: none; opacity: .85; transition: color .2s, opacity .2s;
 }
+.topbar nav a[aria-current] { color: var(--red); opacity: 1; }
 .topbar nav a:hover { color: var(--red); opacity: 1; }
 
 /* Projects dropdown */
@@ -94,7 +95,7 @@ main { display: block; }
 .byline { color: var(--muted); font-size: 16px; margin-top: 18px; }
 
 /* ---------- Project carousel ---------- */
-.carousel { background: var(--black); color: var(--white); padding: 0 0 clamp(64px, 8vw, 112px); --slide: min(78vw, 1240px); }
+.carousel { background: var(--black); color: var(--white); padding: clamp(56px, 7vw, 96px) 0 clamp(64px, 8vw, 112px); --slide: min(78vw, 1240px); }
 .track {
   position: relative; list-style: none; margin: 0; padding: 0 calc((100% - var(--slide)) / 2);
   display: flex; gap: clamp(12px, 2.8vw, 40px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
@@ -127,32 +128,63 @@ main { display: block; }
 .arrows svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 
 /* Heading on the left, red label on the right */
-.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 0 var(--pad) clamp(40px, 5vw, 72px); }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: clamp(72px, 9vw, 128px) var(--pad) clamp(40px, 5vw, 72px); }
 .section-head h2 { margin: 0; font-size: clamp(30px, 3.6vw, 52px); font-weight: 600; line-height: 1.1; letter-spacing: -0.015em; }
 .section-head .label { margin: 0; }
 
-/* ---------- Skills ---------- */
-.skills { scroll-margin-top: 56px; padding-bottom: clamp(72px, 10vw, 140px); }
-.skill-list { margin: 0 var(--pad); border-bottom: 1px solid var(--line); }
-.skill-row { display: grid; grid-template-columns: 28% 1fr; padding: clamp(18px, 2vw, 28px) 0; border-top: 1px solid var(--line); align-items: baseline; }
-.skill-row dt { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.skill-row dd { margin: 0; }
-.skill-row ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px clamp(24px, 3vw, 44px); }
-.skill-row li { font-size: clamp(19px, 1.9vw, 26px); font-weight: 500; line-height: 1.4; letter-spacing: -0.01em; }
-.skill-row em { font-family: var(--mono); font-style: normal; font-weight: 400; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--red); margin-left: 8px; white-space: nowrap; }
+/* ---------- Resume page ---------- */
+.cv { padding: 64px var(--pad) clamp(72px, 10vw, 140px); }
+.cv-head { padding: clamp(56px, 8vw, 112px) 0 clamp(40px, 5vw, 72px); }
+.cv-head h1 { margin: 0; font-size: clamp(44px, 7vw, 100px); font-weight: 600; line-height: 1.03; letter-spacing: -0.02em; }
+.cv-sub { margin-top: 18px; font-size: clamp(20px, 2vw, 28px); line-height: 1.35; }
+.cv-contact { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 20px; color: var(--muted); }
+.cv-contact a { text-decoration: none; }
+.cv-contact a:hover { color: var(--red); }
+.cv-sec { display: grid; grid-template-columns: 28% 1fr; padding: clamp(28px, 3.5vw, 52px) 0; border-top: 1px solid var(--line); }
+.cv-sec h2 { margin: 0; padding-top: .6em; font-family: var(--mono); font-size: 12px; font-weight: 400; line-height: 1.5; letter-spacing: .08em; text-transform: uppercase; color: var(--red); }
+.cv-sec > div { min-width: 0; }
+.cv-item + .cv-item { margin-top: clamp(28px, 3vw, 44px); }
+.cv-top { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 24px; }
+.cv h3 { margin: 0; font-size: clamp(21px, 2vw, 28px); font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
+.cv h3 a { text-decoration: none; }
+.cv h3 a:hover { color: var(--red); }
+.cv-date { flex: none; font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.cv-org { margin-top: 2px; color: var(--muted); }
+.cv-item ul { margin: 12px 0 0; padding: 0; list-style: none; max-width: 68ch; }
+.cv-item li { position: relative; padding-left: 24px; margin-top: 6px; }
+.cv-item li::before { content: ""; position: absolute; left: 0; top: .8em; width: 12px; height: 1.5px; background: var(--red); }
+.cv-skills { margin: 0; }
+.cv-skills > div { display: grid; grid-template-columns: 190px 1fr; gap: 2px 24px; }
+.cv-skills > div + div { margin-top: 10px; }
+.cv-skills dt { font-weight: 600; }
+.cv-skills dd { margin: 0; }
 
-/* ---------- Resume ---------- */
-.resume { scroll-margin-top: 56px; padding-bottom: clamp(72px, 10vw, 140px); }
-.resume-list { list-style: none; margin: 0 var(--pad); padding: 0; border-bottom: 1px solid var(--line); }
-.resume-row { display: grid; grid-template-columns: 28% 1fr; align-items: baseline; padding: clamp(24px, 3vw, 44px) 0; border-top: 1px solid var(--line); }
-.resume-date { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.resume h3 { margin: 0; font-size: clamp(22px, 2.3vw, 32px); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
-.resume-org { margin-top: 4px; font-size: clamp(17px, 1.5vw, 20px); color: var(--red); }
-.resume-note { margin-top: 14px; }
-.resume .links { margin-top: 18px; }
-.resume-row ul { margin: 18px 0 0; padding: 0; list-style: none; max-width: 62ch; }
-.resume-row ul li { position: relative; padding-left: 26px; margin-top: 8px; }
-.resume-row ul li::before { content: ""; position: absolute; left: 0; top: .8em; width: 12px; height: 1.5px; background: var(--red); }
+/* Fixed-weight copies of Inter Tight, so text in the PDF is easy for software to read */
+@font-face { font-family: "Inter Tight PDF"; font-weight: 400; src: url(fonts/inter-tight-400.woff2) format("woff2"); }
+@font-face { font-family: "Inter Tight PDF"; font-weight: 600; src: url(fonts/inter-tight-600.woff2) format("woff2"); }
+
+/* The PDF: one US Letter page */
+@page { size: Letter; margin: 0.55in 0.6in; }
+@media print {
+  .cv ~ .footer, body:has(.cv) .topbar, .cv .links, .cv-head .label { display: none; }
+  body:has(.cv) { font-family: "Inter Tight PDF", var(--sans); font-size: 9.6pt; line-height: 1.38; }
+  .cv, .cv-head { padding: 0; }
+  .cv-head { padding-bottom: 11pt; }
+  .cv-head h1 { font-size: 27pt; }
+  .cv-sub { margin-top: 3pt; font-size: 11.5pt; }
+  .cv-contact { margin-top: 5pt; gap: 0 18pt; font-size: 9pt; color: #333; }
+  .cv-sec { grid-template-columns: 1.15in 1fr; padding: 9pt 0; border-color: #bbb; break-inside: avoid; }
+  .cv-sec h2 { padding-top: 2pt; font-size: 7.6pt; }
+  .cv h3 { font-size: 11.2pt; }
+  .cv-item + .cv-item { margin-top: 8pt; }
+  .cv-date { font-size: 8pt; color: #444; }
+  .cv-org { margin-top: 0; color: #444; }
+  .cv-item ul { margin-top: 3pt; max-width: none; }
+  .cv-item li { margin-top: 1.5pt; padding-left: 12pt; }
+  .cv-item li::before { width: 6pt; top: .68em; height: 1pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .cv-skills > div { grid-template-columns: 1.25in 1fr; }
+  .cv-skills > div + div { margin-top: 2pt; }
+}
 
 /* ---------- Project pages ---------- */
 .split { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(28px, 4vw, 64px); align-items: start; margin-top: clamp(40px, 6vw, 72px); }
@@ -271,23 +303,23 @@ blockquote cite { display: block; margin-top: 12px; font: normal 12px/1.5 var(--
   .split, .pair { grid-template-columns: 1fr; }
   .split > *, .pair > * { min-width: 0; }
 }
-@media (max-width: 760px) {
+@media screen and (max-width: 760px) {
   .shapes { font-size: 15px; }
   .shapes th, .shapes td { padding-right: 10px; }
   .shapes thead th { font-size: 11px; letter-spacing: .02em; }
-  .skill-row, .resume-row { grid-template-columns: 1fr; gap: 8px; }
   .topbar nav .nav-li { display: none; }
+  .cv-sec { grid-template-columns: 1fr; gap: 14px; }
+  .cv-sec h2 { padding-top: 0; }
+  .cv-top { flex-direction: column; }
+  .cv-skills > div { grid-template-columns: 1fr; }
   .specs { grid-template-columns: 1fr 1fr; }
   .chap { grid-template-columns: 1fr; gap: 18px; }
   .proj summary { grid-template-columns: 1fr 36px; row-gap: 8px; }
   .proj summary .label { grid-column: 1 / -1; }
   .chap-body .shots { grid-template-columns: 1fr; }
 }
-@media (max-width: 480px) {
-  .topbar nav .nav-about { display: none; }   /* About is one scroll away */
-}
 @media (max-width: 380px) {
-  .topbar nav .nav-skills { display: none; }
+  .topbar nav .nav-about { display: none; }   /* About is right below the name */
 }
 @media (max-width: 420px) {
   .topbar nav .nav-gh { display: none; }

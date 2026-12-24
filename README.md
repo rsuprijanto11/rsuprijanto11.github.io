@@ -2,10 +2,11 @@
 
 Live site: https://rsuprijanto11.github.io
 
-A single page with About, Skills, Resume and one section per project.
+Two pages: the landing page (About, then Projects) and the Resume.
 Plain HTML and CSS, with no build step.
 
-- `index.html`: the whole site. Each project is a dropdown (`<details class="proj">`) inside its own `<section>`.
+- `resume.html`: the resume. After editing it, run `tools/make-resume-pdf.sh` to rebuild the PDF.
+- `index.html`: the landing page. Each project is a dropdown (`<details class="proj">`) inside its own `<section>`.
 - `assets/style.css`: styling. Colors are at the top.
 - `assets/img/`: photos and videos, one folder per project.
 - `assets/models/`: 3D model files for the gym timer enclosure.

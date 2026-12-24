@@ -9,8 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=20">
-  <script>document.documentElement.classList.add('js')</script>
+  <link rel="stylesheet" href="assets/style.css?v=21">
+  <script>
+    document.documentElement.classList.add('js');
+    if (/^#(resume|skills)$/.test(location.hash)) location.replace('resume.html');  // old links
+  </script>
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 </head>
 <body>
@@ -19,8 +22,6 @@
   <a class="logo" href="#top">RYAN<span class="logo-dash"></span>SUPRIJANTO</a>
   <nav aria-label="Main">
     <a class="nav-about" href="#about">About</a>
-    <a class="nav-skills" href="#skills">Skills</a>
-    <a href="#resume">Resume</a>
     <details class="menu" id="menu">
       <summary>Projects</summary>
       <div class="menu-panel">
@@ -32,6 +33,7 @@
         <a href="#homekey"><span>Web app</span>Homekey</a>
       </div>
     </details>
+    <a href="resume.html">Resume</a>
     <a class="nav-gh" href="https://github.com/rsuprijanto11">GitHub</a>
     <a class="nav-li" href="https://www.linkedin.com/in/ryan-suprijanto-1b5467362/">LinkedIn</a>
   </nav>
@@ -41,6 +43,13 @@
 <section class="hero" id="top">
   <h1>Ryan <span class="nowrap">Suprijanto<span class="bar" aria-hidden="true"></span></span></h1>
   <p class="hero-sub">Electrical engineering student at <span class="red">Northeastern University.</span></p>
+</section>
+
+<!-- ===================== ABOUT ===================== -->
+<section class="section about reveal" id="about">
+  <p class="label">— About</p>
+  <p class="about-text">I'm an electrical engineering student at Northeastern University, working toward product design. I want to make things everyday people use, and to <span class="red">create the system rather than support it.</span></p>
+  <p class="about-more">I'm from Philadelphia and previously interned at Braskem, a petrochemical company.</p>
 </section>
 
 <!-- ===================== PROJECT CAROUSEL ===================== -->
@@ -81,67 +90,6 @@
 </section>
 
 <main>
-
-  <!-- ===================== ABOUT ===================== -->
-  <section class="section about reveal" id="about">
-    <p class="label">— About</p>
-    <p class="about-text">I'm an electrical engineering student at Northeastern University, working toward product design. I want to make things everyday people use, and to <span class="red">create the system rather than support it.</span></p>
-    <p class="about-more">I'm from Philadelphia and previously interned at Braskem, a petrochemical company.</p>
-  </section>
-
-
-  <!-- ===================== SKILLS ===================== -->
-  <section class="skills reveal" id="skills">
-    <div class="section-head">
-      <h2>What I work with.</h2>
-      <p class="label">— Skills</p>
-    </div>
-    <dl class="skill-list">
-      <div class="skill-row"><dt>Software</dt><dd><ul><li>Fusion 360 <em><a href="https://www.credly.com/badges/42f41ef5-7fd7-41d3-9596-0cf74e52b5e9/public_url">Certified User</a></em></li><li>AutoCAD</li><li>Wokwi</li></ul></dd></div>
-      <div class="skill-row"><dt>Programming</dt><dd><ul><li>Python</li><li>MicroPython</li><li>C++</li></ul></dd></div>
-      <div class="skill-row"><dt>Electronics</dt><dd><ul><li>Raspberry Pi Pico</li><li>Arduino</li><li>Breadboard wiring</li><li>Sensors</li><li>LCD screens</li></ul></dd></div>
-      <div class="skill-row"><dt>Design and making</dt><dd><ul><li>Laser cutting</li><li>Enclosure design</li><li>Web design</li><li>Cardboard prototyping</li><li>Sketching</li></ul></dd></div>
-      <div class="skill-row"><dt>Teamwork</dt><dd><ul><li>User interviews</li><li>Peer feedback</li></ul></dd></div>
-    </dl>
-  </section>
-
-  <!-- ===================== RESUME ===================== -->
-  <section class="resume reveal" id="resume">
-    <div class="section-head">
-      <h2>Where I've been.</h2>
-      <p class="label">— Resume</p>
-    </div>
-    <ol class="resume-list">
-      <li class="resume-row">
-        <p class="resume-date">Sept 2026–May 2030 (expected)</p>
-        <div>
-          <h3>BS in Electrical Engineering</h3>
-          <p class="resume-org">Northeastern University</p>
-        </div>
-      </li>
-      <li class="resume-row">
-        <p class="resume-date">May 2026</p>
-        <div>
-          <h3>Autodesk Fusion Certified User</h3>
-          <p class="resume-org">Certiport, a Pearson VUE business</p>
-          <p class="resume-note">Authorized by Autodesk. Valid through May 2031.</p>
-          <p class="links"><a href="https://www.credly.com/badges/42f41ef5-7fd7-41d3-9596-0cf74e52b5e9/public_url">View badge</a></p>
-        </div>
-      </li>
-      <li class="resume-row">
-        <p class="resume-date">2025–2026 school year</p>
-        <div>
-          <h3>Intern, Internal Solutions team</h3>
-          <p class="resume-org">Braskem</p>
-          <ul>
-            <li>Created websites that automatically notified employees in Outlook about community service events</li>
-            <li>Built an interface that made it easier for people to attend those events</li>
-            <li>Made the preliminary website designs</li>
-          </ul>
-        </div>
-      </li>
-    </ol>
-  </section>
 
   <div class="section-head reveal">
     <h2>What I've built.</h2>
@@ -861,8 +809,7 @@
     <div><h3>Site</h3>
       <a href="#top">Top</a>
       <a href="#about">About</a>
-      <a href="#skills">Skills</a>
-      <a href="#resume">Resume</a>
+      <a href="resume.html">Resume</a>
     </div>
     <div><h3>Social</h3>
       <a href="https://www.linkedin.com/in/ryan-suprijanto-1b5467362/">LinkedIn</a>
