@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ryan Suprijanto | Engineering Portfolio</title>
   <meta name="description" content="Engineering portfolio of Ryan Suprijanto, electrical engineering student at Northeastern University.">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#0c0d0f">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=22">
+  <script src="assets/theme.js?v=1"></script>
+  <link rel="stylesheet" href="assets/style.css?v=23">
   <script>
     document.documentElement.classList.add('js');
     if (/^#(resume|skills)$/.test(location.hash)) location.replace('resume.html');  // old links
@@ -36,6 +37,7 @@
     <a href="resume.html">Resume</a>
     <a class="nav-gh" href="https://github.com/rsuprijanto11">GitHub</a>
     <a class="nav-li" href="https://www.linkedin.com/in/ryan-suprijanto-1b5467362/">LinkedIn</a>
+    <button type="button" class="theme" aria-label="Switch between dark and light"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sun" d="M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/><path class="moon" d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z"/></svg></button>
   </nav>
 </header>
 
@@ -100,8 +102,14 @@
   <section class="block" id="team-project">
     <details class="proj">
       <summary>
-        <span class="label">— Team Project · Cornerstones of Engineering 1</span>
-        <span class="proj-name"><h2>Gym Machine Timer</h2><span class="byline">Ryan Suprijanto &amp; Sean Hunt · Northeastern University · Fall 2026</span></span>
+        <img class="card-img" src="assets/img/team/05-final.jpg" alt="" loading="lazy">
+        <span class="card">
+          <span class="tag">Team project</span>
+          <h2>Gym Machine Timer</h2>
+          <span class="card-desc">A timer that sits on a gym machine and shows everyone nearby when it will be free. Sean Hunt and I built it on a Raspberry Pi Pico for Cornerstones of Engineering 1 at Northeastern.</span>
+          <span class="card-facts"><span>Team</span><span>Ryan Suprijanto, Sean Hunt</span><span>My part</span><span>Enclosure, wiring, countdown code and knob</span></span>
+          <span class="view"><span class="v-open">View full project</span><span class="v-close">Close project</span><i aria-hidden="true"></i></span>
+        </span>
       </summary>
       <div class="proj-body">
         <div class="split">
@@ -109,8 +117,6 @@
           <source src="assets/img/team/demo.mp4" type="video/mp4">
         </video>
         <dl class="facts">
-          <dt>What it does</dt>
-          <dd>A timer that sits on a gym machine. The user sets their sets, set time and rest time with a knob and buttons. The screen counts down so others can see when the machine will be free, and a buzzer sounds when time is up.</dd>
           <dt>Components</dt>
           <dd>Raspberry Pi Pico, 20×4 I2C LCD, potentiometer, 3 buttons, buzzer, laser-cut 3&nbsp;mm wood enclosure</dd>
           <dt>My role</dt>
@@ -248,24 +254,16 @@
   <section class="block" id="keychains">
     <details class="proj">
       <summary>
-        <span class="label">— Chemistry</span>
-        <span class="proj-name"><h2>VSEPR Shape Keychains</h2><span class="byline">Ryan Suprijanto · Northeastern University</span></span>
+        <img class="card-img" src="assets/img/chem/keychains.jpg" alt="" loading="lazy">
+        <span class="card">
+          <span class="tag">Chemistry</span>
+          <h2>VSEPR Shape Keychains</h2>
+          <span class="card-desc">Eight clear acrylic keychains that turn a chemistry table into something you can hold. Each one shows a molecule shape and explains it.</span>
+          <span class="card-facts"><span>By</span><span>Ryan Suprijanto, Northeastern University</span><span>My part</span><span>The idea, the design and the laser cutting</span></span>
+          <span class="view"><span class="v-open">View full project</span><span class="v-close">Close project</span><i aria-hidden="true"></i></span>
+        </span>
       </summary>
       <div class="proj-body">
-        <div class="split">
-        <img class="shot" src="assets/img/chem/keychains.jpg" alt="Eight clear acrylic keychains on a wooden table, each with a molecule shape and its details" loading="lazy">
-        <dl class="facts">
-          <dt>What it does</dt>
-          <dd>Turns a chemistry reference table into eight keychains. Each one shows a molecule shape and explains it, using VSEPR (valence shell electron pair repulsion): electron pairs push each other apart, and that sets the shape.</dd>
-          <dt>Made from</dt>
-          <dd>Clear acrylic, made on a laser cutter</dd>
-          <dt>My role</dt>
-          <dd>Came up with the idea and made the keychains</dd>
-          <dt>Reference</dt>
-          <dd>Zumdahl et al., <cite>Chemistry</cite>, 10th ed., Cengage, 2018</dd>
-        </dl>
-      </div>
-
         <dl class="specs"><div><dt>Type</dt><dd>Chemistry project</dd></div><div><dt>Material</dt><dd>Clear acrylic</dd></div><div><dt>Process</dt><dd>Laser cutter</dd></div><div><dt>Set</dt><dd>8 keychains</dd></div></dl>
         <div class="chap">
           <div class="chap-head"><span>01</span><h3>Problem</h3></div>
@@ -317,7 +315,7 @@
           <div class="chap-body">
             <ol>
               <li><b>Idea.</b> I wanted the VSEPR table in a form you can hold.</li>
-              <li><b>Content.</b> The facts for the eight shapes are based on Zumdahl’s <cite>Chemistry</cite> textbook.</li>
+              <li><b>Content.</b> The facts for the eight shapes are based on my textbook: Zumdahl et al., <cite>Chemistry</cite>, 10th ed., Cengage, 2018.</li>
               <li><b>Layout.</b> Every keychain uses the same layout, with the drawing on top and the facts below, so they’re easy to compare.</li>
               <li><b>Laser.</b> I made the set from clear acrylic on a laser cutter.</li>
             </ol>
@@ -356,8 +354,14 @@
   <section class="block" id="pico-1">
     <details class="proj">
       <summary>
-        <span class="label">— Pico 1 · Challenge 5</span>
-        <span class="proj-name"><h2>Heat Warning Lights</h2><span class="byline">Ryan Suprijanto · Northeastern University</span></span>
+        <img class="card-img" src="assets/img/pico1/thumb.jpg" alt="" loading="lazy">
+        <span class="card">
+          <span class="tag">Pico 1 · Challenge 5</span>
+          <h2>Heat Warning Lights</h2>
+          <span class="card-desc">Hold the button and the temperature reading climbs. Green, yellow and red lights glow on one by one as it gets hotter, then fade when you let go.</span>
+          <span class="card-facts"><span>By</span><span>Ryan Suprijanto, Northeastern University</span><span>Uses</span><span>Button, thermistor, 3 LEDs</span></span>
+          <span class="view"><span class="v-open">View full project</span><span class="v-close">Close project</span><i aria-hidden="true"></i></span>
+        </span>
       </summary>
       <div class="proj-body">
         <div class="split">
@@ -367,8 +371,6 @@
             referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe>
         </div>
         <dl class="facts">
-          <dt>What it does</dt>
-          <dd>Holding the button heats things up. As the temperature rises, the green LED slowly glows on, then yellow, then red. Let go and it cools back down and the lights fade off. The thermistor measures the starting room temperature.</dd>
           <dt>Components</dt>
           <dd>Raspberry Pi Pico, push button, NTC thermistor, red, yellow and green LEDs, 3 × 220&nbsp;Ω resistors</dd>
         </dl>
@@ -466,8 +468,14 @@
   <section class="block" id="pico-2">
     <details class="proj">
       <summary>
-        <span class="label">— Pico 2</span>
-        <span class="proj-name"><h2>Volume Knob with LED Meter</h2><span class="byline">Ryan Suprijanto · Northeastern University</span></span>
+        <img class="card-img" src="assets/img/pico2/demo-poster.jpg" alt="" loading="lazy">
+        <span class="card">
+          <span class="tag">Pico 2</span>
+          <h2>Volume Knob with LED Meter</h2>
+          <span class="card-desc">One knob sets how loud a buzzer is, and three lights show the level like the meter on a stereo.</span>
+          <span class="card-facts"><span>By</span><span>Ryan Suprijanto, Northeastern University</span><span>Uses</span><span>Knob, buzzer, 3 LEDs</span></span>
+          <span class="view"><span class="v-open">View full project</span><span class="v-close">Close project</span><i aria-hidden="true"></i></span>
+        </span>
       </summary>
       <div class="proj-body">
         <div class="split">
@@ -475,8 +483,6 @@
           <source src="assets/img/pico2/demo.mp4" type="video/mp4">
         </video>
         <dl class="facts">
-          <dt>What it does</dt>
-          <dd>Turning a potentiometer knob controls how loud a buzzer is. Three LEDs work like a volume bar: green turns on first, then yellow, then red as the volume goes up. At the very bottom of the knob, the buzzer goes silent and all the LEDs turn off.</dd>
           <dt>Components</dt>
           <dd>Raspberry Pi Pico, potentiometer, 3 LEDs, 3 × 220&nbsp;Ω resistors, passive buzzer</dd>
         </dl>
@@ -578,8 +584,14 @@
   <section class="block" id="pico-3">
     <details class="proj">
       <summary>
-        <span class="label">— Pico 3</span>
-        <span class="proj-name"><h2>Ultrasonic Proximity Alarm</h2><span class="byline">Ryan Suprijanto · Northeastern University</span></span>
+        <img class="card-img" src="assets/img/pico3/demo-poster.jpg" alt="" loading="lazy">
+        <span class="card">
+          <span class="tag">Pico 3</span>
+          <h2>Ultrasonic Proximity Alarm</h2>
+          <span class="card-desc">An alarm that warns you before you get too close. Lights go from green to red as something gets near, and a buzzer beeps under 5&nbsp;cm.</span>
+          <span class="card-facts"><span>By</span><span>Ryan Suprijanto, Northeastern University</span><span>Uses</span><span>Distance sensor, buzzer, 3 LEDs</span></span>
+          <span class="view"><span class="v-open">View full project</span><span class="v-close">Close project</span><i aria-hidden="true"></i></span>
+        </span>
       </summary>
       <div class="proj-body">
         <div class="split">
@@ -587,8 +599,6 @@
           <source src="assets/img/pico3/demo.mp4" type="video/mp4">
         </video>
         <dl class="facts">
-          <dt>What it does</dt>
-          <dd>LEDs light up green, then yellow, then red as an object gets closer to an ultrasonic sensor. Under 5&nbsp;cm, a buzzer beeps. Builds on my Task 2 distance-sensor challenge.</dd>
           <dt>Components</dt>
           <dd>Raspberry Pi Pico, HC-SR04 ultrasonic sensor, 3 LEDs, 3 × 220&nbsp;Ω resistors, buzzer</dd>
         </dl>
@@ -687,23 +697,17 @@
   <section class="block" id="homekey">
     <details class="proj">
       <summary>
-        <span class="label">— Web app</span>
-        <span class="proj-name"><h2>Homekey</h2><span class="byline">Ryan Suprijanto</span></span>
+        <img class="card-img" src="assets/img/homekey/app.jpg" alt="" loading="lazy">
+        <span class="card">
+          <span class="tag">Web app</span>
+          <h2>Homekey</h2>
+          <span class="card-desc">A free singing practice app that runs in the browser. It sets every exercise to your range and shows your pitch while you sing.</span>
+          <span class="card-facts"><span>By</span><span>Ryan Suprijanto</span><span>My part</span><span>The idea and the features, built with Claude Code</span></span>
+          <span class="view"><span class="v-open">View full project</span><span class="v-close">Close project</span><i aria-hidden="true"></i></span>
+        </span>
       </summary>
       <div class="proj-body">
-        <div class="split">
-        <a href="https://rsuprijanto11.github.io/homekey/"><img class="shot" src="assets/img/homekey/app.jpg" alt="Homekey practice screen with a range check and a list of singing exercises" loading="lazy"></a>
-        <dl class="facts">
-          <dt>What it does</dt>
-          <dd>A singing practice app in a single web page. It checks your range, pitches every exercise to your voice, and shows your pitch as a live line while you sing.</dd>
-          <dt>Features</dt>
-          <dd>Guided 5 or 10 minute practices, a song key finder, slow down and loop for hard parts, and recording with feedback against the original vocal</dd>
-          <dt>My role</dt>
-          <dd>Came up with the idea and decided what the app should do</dd>
-        </dl>
-      </div>
-
-      <p class="links">
+        <p class="links">
         <a href="https://rsuprijanto11.github.io/homekey/">Open the app</a>
         <a href="https://github.com/rsuprijanto11/homekey">Code on GitHub</a>
       </p>
