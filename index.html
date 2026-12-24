@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="assets/theme.js?v=1"></script>
-  <link rel="stylesheet" href="assets/style.css?v=25">
+  <link rel="stylesheet" href="assets/style.css?v=26">
   <script>
     document.documentElement.classList.add('js');
     if (/^#(resume|skills)$/.test(location.hash)) location.replace('resume.html');  // old links
@@ -32,6 +32,7 @@
         <a href="#pico-2"><span>Pico 2</span>Volume Knob with LED Meter</a>
         <a href="#pico-3"><span>Pico 3</span>Ultrasonic Proximity Alarm</a>
         <a href="#homekey"><span>Web app</span>Homekey</a>
+        <a href="#dsynth"><span>Work in progress</span>Dsynth</a>
       </div>
     </details>
     <a href="resume.html">Resume</a>
@@ -81,9 +82,13 @@
       <img src="assets/img/homekey/app.jpg" alt="">
       <span class="slide-text"><span class="slide-kind">Web app</span><span class="slide-title">Homekey</span><span class="slide-sub">A singing practice app that runs in the browser.</span></span>
     </a></li>
+    <li class="slide"><a href="#dsynth">
+      <img src="assets/img/dsynth/timeline.jpg" alt="">
+      <span class="slide-text"><span class="slide-kind">Work in progress</span><span class="slide-title">Dsynth</span><span class="slide-sub">An app that makes music from any sound.</span></span>
+    </a></li>
   </ol>
   <div class="carousel-bar">
-    <div class="dashes" id="dashes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="dashes" id="dashes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="arrows">
       <button type="button" id="prev" aria-label="Previous project"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
       <button type="button" id="next" aria-label="Next project"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
@@ -794,6 +799,107 @@
     </details>
   </section>
 
+  <!-- ===================== DSYNTH (work in progress) ===================== -->
+  <section class="block" id="dsynth">
+    <details class="proj">
+      <summary>
+        <span class="media" data-clip="assets/img/dsynth/clip.mp4"><img src="assets/img/dsynth/timeline.jpg" alt="" loading="lazy"></span>
+        <span class="card">
+          <span class="tags"><span class="tag">Web app and hardware</span><span class="tag wip">Work in progress</span></span>
+          <h2>Dsynth</h2>
+          <span class="card-desc">An app that makes music from any sound. Record a door, a laugh or your own name, and it becomes a whole band.</span>
+          <span class="card-facts"><span>My part</span><span>The idea and the features, built with Claude Code</span><span>Status</span><span>The app works. The kit is still a design.</span></span>
+          <span class="view"><span class="v-open">View full project</span><span class="v-close">Close project</span><i aria-hidden="true"></i></span>
+        </span>
+      </summary>
+      <div class="proj-body">
+        <p class="links">
+          <a href="dsynth/">Try the app</a>
+          <a href="dsynth/kit.html">See the kit design</a>
+        </p>
+        <dl class="specs"><div><dt>Type</dt><dd>Web app and electronics kit</dd></div><div><dt>Status</dt><dd>Work in progress</dd></div><div><dt>Built with</dt><dd>Claude Code, an AI coding tool</dd></div><div><dt>Data</dt><dd>Stays on your device</dd></div></dl>
+        <div class="chap">
+          <div class="chap-head"><span>01</span><h3>Problem</h3></div>
+          <div class="chap-body">
+            <p>Making music usually means knowing about music, or buying instruments. But sounds are everywhere: a door, a laugh, a set of keys. Most of them would never be thought of as music.</p>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>02</span><h3>Goals</h3></div>
+          <div class="chap-body">
+            <ul>
+              <li><b>Use any sound.</b> Turn sounds you wouldn’t normally call music into something you can play.</li>
+              <li><b>Anyone can use it.</b> It’s for people who aren’t musical, and for musicians who want a sound nobody else has.</li>
+              <li><b>Software and hardware.</b> An app that works by itself, and a kit with real buttons to go with it.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>03</span><h3>How it works</h3></div>
+          <div class="chap-body">
+            <ol>
+              <li><b>Add a sound.</b> Record one, upload one, or try an example.</li>
+              <li><b>It becomes a band.</b> Dsynth makes six instruments from it: kick, snare, hi-hat, an extra sound, bass and melody.</li>
+              <li><b>Make a song.</b> Arrange the parts on a timeline, or let it generate drums, bass, chords and melody that fit together.</li>
+            </ol>
+            <p>To copy a sound, it starts with random synthesizer settings and plays each one. The closest matches are kept and mixed, and it repeats that until the result sounds like yours.</p>
+            <div class="shots">
+              <figure><a href="assets/img/dsynth/sounds.jpg"><img class=contain src="assets/img/dsynth/sounds.jpg" alt="Dsynth sounds page after adding jingling keys" loading="lazy"></a><figcaption><b>One sound</b>Jingling keys, turned into the whole band.</figcaption></figure>
+              <figure><a href="assets/img/dsynth/timeline.jpg"><img class=contain src="assets/img/dsynth/timeline.jpg" alt="Dsynth timeline with drums, bass and chords" loading="lazy"></a><figcaption><b>A full song</b>The same keys as drums, bass and chords.</figcaption></figure>
+            </div>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>04</span><h3>Use cases</h3></div>
+          <div class="chap-body">
+            <ul>
+              <li><b>Beginners.</b> Make a first song in a few minutes, without knowing notes or chords.</li>
+              <li><b>Musicians.</b> Get an unusual sound to add to a track.</li>
+              <li><b>Learning.</b> Find out why metal, wood and plastic sound different.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>05</span><h3>Iterations</h3></div>
+          <div class="chap-body">
+            <ol>
+              <li><b>Patch Breeder.</b> A tool that evolved one synthesizer sound to match a recording.</li>
+              <li><b>Dsynth.</b> Any sound became a set of instruments, with a simple song maker.</li>
+              <li><b>Timeline.</b> The simple grid became tracks you can drag, stretch and layer.</li>
+              <li><b>Pages and projects.</b> Separate pages for sounds and songs, with a tutorial and more than one saved project.</li>
+              <li><b>Phone.</b> A phone layout that also works offline.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>06</span><h3>Challenges</h3></div>
+          <div class="chap-body">
+            <ul>
+              <li><b>Swing you couldn’t hear.</b> Swing gives music its bounce, but at first it only moved the smallest notes. Now it moves the ones halfway through each beat too.</li>
+              <li><b>Good recordings rejected.</b> A loud click at the end of a recording made the rest seem too quiet, so the app turned it down. It now handles that.</li>
+              <li><b>Lost changes.</b> Edits made just before closing the page used to disappear. They’re saved now.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>07</span><h3>Still to do</h3></div>
+          <div class="chap-body">
+            <p>Dsynth isn’t finished. The app works and you can try it, but it’s still changing.</p>
+            <ul>
+              <li><b>Build the kit.</b> The drum pads, laser-cut case and instructions are designed, but the first real one hasn’t been built. The picture is a computer model.</li>
+              <li><b>Test it.</b> The kit’s code and wiring still have to be tried on real parts.</li>
+            </ul>
+            <div class="shots">
+              <figure><a href="dsynth/img/kit.jpg"><img src="dsynth/img/kit.jpg" alt="Computer model of the Dsynth kit: a wooden box with colored buttons beside a laptop" loading="lazy"></a><figcaption><b>The planned kit</b>A computer model, not a photo.</figcaption></figure>
+            </div>
+          </div>
+        </div>
+        <p class="credit">The sound matching is an independent take on the MIDImutant by Then Try This and Aphex Twin. It isn’t connected to them and uses none of their code.</p>
+        <button type="button" class="proj-end">Close project</button>
+      </div>
+    </details>
+  </section>
+
 </main>
 
 <footer class="footer" id="footer">
@@ -810,6 +916,7 @@
       <a href="#pico-2">Volume Knob with LED Meter</a>
       <a href="#pico-3">Ultrasonic Proximity Alarm</a>
       <a href="#homekey">Homekey</a>
+      <a href="#dsynth">Dsynth <span class="soon">(in progress)</span></a>
     </div>
     <div><h3>Site</h3>
       <a href="#top">Top</a>

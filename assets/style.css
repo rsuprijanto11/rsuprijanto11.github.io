@@ -239,7 +239,7 @@ figcaption { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; t
 
 /* ---------- Full write-ups ---------- */
 .block { width: min(var(--cards), 100% - 2 * var(--pad)); margin: 0 auto 18px; }
-#homekey { margin-bottom: clamp(72px, 10vw, 140px); }
+.block:last-of-type { margin-bottom: clamp(72px, 10vw, 140px); }
 .proj { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); transition: border-color .3s, box-shadow .4s, transform .6s cubic-bezier(.16,1,.3,1); }
 /* soft light that follows the mouse */
 .proj::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 70%); }
@@ -260,6 +260,12 @@ figcaption { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; t
 .card { display: block; min-width: 0; padding: 8px 8px 8px 0; }
 .card > span { display: block; }
 .card .tag { display: inline-block; padding: 4px 11px; border-radius: 99px; background: var(--panel); color: var(--muted); font-size: 13px; font-weight: 500; line-height: 1.4; }
+.card .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.card .wip { background: rgba(255,178,62,.15); color: #ffb84d; }
+.card .wip::before { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 7px 1px 0; border-radius: 50%; background: currentColor; }
+[data-theme="light"] .card .wip { background: #ffe7bd; color: #7a4a00; }
+.credit { padding: 20px 0 24px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.soon { color: #8c8c8c; }
 .card h2 { margin: 10px 0 0; font-size: clamp(24px, 2.2vw, 30px); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
 .card-desc { margin-top: 8px; max-width: 58ch; font-size: 15.5px; line-height: 1.5; color: var(--muted); }
 .card .card-facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin-top: 13px; font-size: 15px; line-height: 1.45; }
