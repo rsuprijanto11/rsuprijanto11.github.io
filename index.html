@@ -452,7 +452,7 @@
           <div class="chap-body">
             <ul>
               <li><b>Sensing.</b> A thermistor’s resistance changes with temperature. The Pico reads that as a voltage and converts it to degrees.</li>
-              <li><b>Heating.</b> Holding the button raises the temperature value. Letting go brings it back down to room temperature.</li>
+              <li><b>Heating.</b> Holding the button raises the temperature reading in the code, not the real temperature. Letting go brings it back down to room temperature.</li>
               <li><b>Glowing.</b> The Pico switches each LED on and off very quickly. The longer it’s on each time, the brighter it looks. This is called PWM.</li>
             </ul>
             <table class="shapes">
@@ -486,13 +486,25 @@
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>06</span><h3>Challenges</h3></div>
+          <div class="chap-head"><span>06</span><h3>Iterations</h3></div>
           <div class="chap-body">
-            <p>LEDs don’t look like they brighten evenly. They seem to jump to bright, then barely change. The simulation code adjusts for that, so each light fades in smoothly.</p>
+            <ol>
+              <li><b>Heat the sensor.</b> My first idea was that holding the button would warm up the thermistor itself.</li>
+              <li><b>Change the reading.</b> I realized the button couldn’t do that, so I changed the code. Holding it now raises the temperature reading instead.</li>
+            </ol>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>07</span><h3>Final design</h3></div>
+          <div class="chap-head"><span>07</span><h3>Challenges</h3></div>
+          <div class="chap-body">
+            <ul>
+              <li><b>A button can’t make heat.</b> It only tells the Pico whether it’s being pressed. I had to rework the code so a press changes the temperature reading, and the lights follow that.</li>
+              <li><b>Smooth fading.</b> LEDs seem to jump to bright, then barely change. The simulation code adjusts for that, so each light fades in evenly.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>08</span><h3>Final design</h3></div>
           <div class="chap-body">
             <p>A breadboard circuit with one button, one thermistor and three LEDs, shown working in the video above.</p>
           </div>
