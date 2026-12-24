@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="assets/theme.js?v=1"></script>
-  <link rel="stylesheet" href="assets/style.css?v=24">
+  <link rel="stylesheet" href="assets/style.css?v=25">
   <script>
     document.documentElement.classList.add('js');
     if (/^#(resume|skills)$/.test(location.hash)) location.replace('resume.html');  // old links
@@ -879,7 +879,7 @@
       });
     });
   })();
-  // Cards: a soft light follows the mouse, and hovering the photo plays a short silent clip
+  // Cards: a soft light follows the mouse, and hovering anywhere on a card plays its short silent clip
   (function () {
     if (!matchMedia('(hover: hover)').matches) return;
     var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -892,8 +892,8 @@
     });
     if (calm) return;
     document.querySelectorAll('.media[data-clip]').forEach(function (box) {
-      var v;
-      box.addEventListener('mouseenter', function () {
+      var v, card = box.closest('summary');
+      card.addEventListener('mouseenter', function () {
         if (!v) {
           v = document.createElement('video');
           v.muted = v.loop = v.playsInline = true; v.src = box.dataset.clip; v.tabIndex = -1; v.setAttribute('aria-hidden', 'true');
@@ -902,7 +902,7 @@
         }
         v.play().catch(function () {});
       });
-      box.addEventListener('mouseleave', function () { v.pause(); v.currentTime = 0; box.classList.remove('playing'); });
+      card.addEventListener('mouseleave', function () { v.pause(); v.currentTime = 0; box.classList.remove('playing'); });
     });
   })();
   // Project carousel: arrows, arrow keys, swipe, and click a side slide to centre it
