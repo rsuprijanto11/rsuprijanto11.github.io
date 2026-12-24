@@ -2,6 +2,8 @@
 
 Live site: https://rsuprijanto11.github.io
 
+**[Open Dsynth](https://rsuprijanto11.github.io/dsynth/)**, an app that makes music from any sound. It works on computers and phones. [See the kit](https://rsuprijanto11.github.io/dsynth/kit.html).
+
 Two pages: the landing page (About, then Projects) and the Resume.
 Plain HTML and CSS, with no build step.
 
@@ -12,13 +14,15 @@ Plain HTML and CSS, with no build step.
 - `assets/img/`: photos and videos, one folder per project.
 - `assets/models/`: 3D model files for the gym timer enclosure.
 - `assets/code/`: downloadable code and Wokwi diagrams.
-- `dsynth/`: Dsynth, a web app and electronics kit. Nothing on the site links to it yet. See below.
+- `dsynth/`: Dsynth, a web app and electronics kit. The portfolio pages don't link to it yet. See below.
 
 To add a project, add its section, then add it to the carousel, the Projects menu, the footer and the carousel dashes.
 
 Changes go live about a minute after they're pushed to `main`.
 
 ## Dsynth
+
+Live at https://rsuprijanto11.github.io/dsynth/
 
 **The problem:** synthesis automation. Create software and hardware that take sound bites you wouldn't normally consider music, and turn them into musical sounds.
 
@@ -32,6 +36,7 @@ It has three files to open:
   - `studio.js` is the timeline, and `library.js` is the window of sounds that opens from Add track.
   - `guide.js` is the tutorial and the project ideas. To add an idea, edit the `IDEAS` list.
   - `files.js` keeps projects in the browser and saves WAV files.
+- `manifest.webmanifest`, `sw.js`, `install.js` and `app/` let phones and computers install it as an app that works offline. When you add a file the app needs, add it to the list in `sw.js` too.
 - `kit.html` is the design for the kit, with instructions for building it. The kit is a mock-up, and no real one has been built yet.
   - `hardware/dsynth/dsynth.ino` is the code for the ESP32, and `board.js` receives its sound over USB.
   - `hardware/case/case.svg` is the laser-cutting file. `make_case.py` makes it, so change the wood thickness there.

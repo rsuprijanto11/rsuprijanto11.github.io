@@ -61,6 +61,7 @@ export class Microphone {
   // Browser voice clean-up would change the sound, so it's all turned off
   async open(deviceId) {
     this.close();
+    if (navigator.audioSession) navigator.audioSession.type = 'play-and-record';
     this.stream = await navigator.mediaDevices.getUserMedia({ audio: {
       deviceId: deviceId ? { exact: deviceId } : undefined,
       echoCancellation: false, noiseSuppression: false, autoGainControl: false,
@@ -82,6 +83,7 @@ export class Microphone {
     this.stream?.getTracks().forEach((t) => t.stop());
     this.context?.close();
     this.stream = this.context = this.chunks = null;
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
   }
 }
 

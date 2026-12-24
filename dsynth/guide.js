@@ -32,8 +32,8 @@ const LESSON = [
     before: () => $('tab-notes').disabled || $('tab-notes').click() },
   { page: 'timeline', at: '.transport .main', when: 'voice', title: 'Add your voice',
     text: 'Press the red Voice button. Wait for four clicks, then say or sing anything, and press Stop. Your voice lands right on the timeline.' },
-  { page: 'timeline', at: '#save', title: 'Keep your song',
-    text: 'Press Save project to name it, and you\'ll find it on the home page. Press Download song to get a file you can share or hand in.' },
+  { page: 'timeline', at: '#save-project', title: 'Keep your song',
+    text: 'Press Save project to name it, and you\'ll find it on the home page. Download song gives you a file to share or hand in. On a phone, it\'s in the menu.' },
 ];
 
 let step = -1, count = 0, moving = null;
@@ -133,7 +133,7 @@ async function pointTo({ page, at, before }) {
 /* ---------- Project ideas ---------- */
 // `when` ticks a step off by itself. `page` and `at` are where "Where is it?" points.
 const RECORD = { when: 'sound', page: 'sounds', at: '#record' }, WRITE = { when: 'write', page: 'timeline', at: '#writer', before: openWriter };
-const SAVE = { text: 'Press Download song to get a file you can hand in.', when: 'save', page: 'timeline', at: '#save' };
+const SAVE = { text: 'Press Download song to get a file you can hand in.', when: 'save', page: 'timeline', at: matchMedia('(max-width: 860px)').matches ? '#appmenu' : '#save' };
 const VOICE = { when: 'voice', page: 'timeline', at: '#rec-voice' };
 export const IDEAS = [
   { id: 'kitchen', name: 'Kitchen band', about: 'Make a whole song from one thing in your kitchen.', need: 'A cup, pot or spoon', genre: 'House', steps: [

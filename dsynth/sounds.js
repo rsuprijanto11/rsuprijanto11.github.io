@@ -238,6 +238,7 @@ const board = new Board({
   onLost: () => { $('board').disabled = false; $('board').textContent = 'Connect Dsynth board'; say('The board was disconnected.', true); },
 });
 
+$('board').hidden = !navigator.serial;     // phones can't talk to the board
 $('record').onclick = () => attempt(toggleRecording);
 $('open').onclick = () => $('file').click();
 const openFile = (file) => file && !recording && attempt(async () => addSound(await readFile(file), file.name.replace(/\.[^.]*$/, '').slice(0, 24) || 'My file'));

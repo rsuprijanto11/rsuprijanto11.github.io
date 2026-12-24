@@ -2,18 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dsynth | Ryan Suprijanto</title>
   <meta name="description" content="Turn any sound into instruments, then make a song with them. No music experience needed.">
   <meta name="theme-color" content="#0c0d0f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="app/icon-192.png">
+  <link rel="apple-touch-icon" href="app/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Dsynth">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="../assets/theme.js?v=1"></script>
   <link rel="stylesheet" href="../assets/style.css?v=25">
   <link rel="stylesheet" href="style.css?v=3">
-  <link rel="stylesheet" href="dsynth.css?v=12">
-  <script type="module" src="dsynth.js?v=8"></script>
+  <link rel="stylesheet" href="dsynth.css?v=14">
+  <script type="module" src="dsynth.js?v=11"></script>
+  <script type="module" src="install.js?v=1"></script>
 </head>
 <body>
 
@@ -33,6 +40,7 @@
     <details class="appmenu" id="appmenu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary>
       <div class="appmenu-list">
         <a href="#home">My projects</a>
+        <button type="button" id="menu-download">Download song</button>
         <button type="button" id="menu-help">Tutorial</button>
         <button type="button" id="menu-keys">Keyboard shortcuts</button>
         <button type="button" class="theme-word theme">Light or dark</button>
@@ -55,13 +63,21 @@
     <div class="intro">
       <h1>Dsynth</h1>
       <p>Make music from any sound. Record a door, a laugh or your own name, and turn it into a band. You don't need to know anything about music.</p>
-      <div class="row start"><button type="button" class="pill go big" id="new-project">New project</button><button type="button" class="pill big" id="learn">Show me how</button></div>
+      <div class="row start"><button type="button" class="pill go big" id="new-project">New project</button><button type="button" class="pill big" id="learn">Show me how</button><button type="button" class="pill big" id="get-app">Get the app</button></div>
     </div>
-    <h2 class="list-title">My projects</h2>
+    <div class="shelf" id="shelf">
+      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5"/></svg><input type="search" id="search" placeholder="Search projects" aria-label="Search projects" autocomplete="off" spellcheck="false"></label>
+      <div class="sorting"><select id="sort" aria-label="Sort by"><option value="edited">Last edited</option><option value="created">Date made</option><option value="name">Name</option></select><button type="button" id="sort-way" aria-label="Change the order"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div>
+      <div class="views" role="group" aria-label="How to show projects">
+        <button type="button" id="view-list" aria-label="List"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/></svg></button>
+        <button type="button" id="view-grid" aria-label="Grid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 4.500h5.500v5.500H4.500zM14 4.500h5.500v5.500H14zM4.500 14h5.500v5.500H4.500zM14 14h5.500v5.500H14z"/></svg></button>
+      </div>
+    </div>
     <p class="hint" id="no-projects">Nothing here yet. Press New project to make your first song, or Show me how to learn by doing.</p>
     <p class="status bad" id="home-status" role="status"></p>
     <div class="projects" id="projects"></div>
-    <p class="hint">Projects and recordings stay on this computer and are never sent anywhere.</p>
+    <button type="button" class="plus" id="plus" aria-label="New project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <p class="hint">Projects and recordings stay on this device and are never sent anywhere.</p>
     <section class="about">
     <div>
       <h2>The problem</h2>
@@ -119,6 +135,8 @@
   <section class="studio" id="studio" aria-labelledby="h-song">
     <h1 class="sr" id="h-song">Timeline</h1>
     <div class="transport">
+      <div class="controls">
+        <div class="zone">
       <div class="group">
         <button type="button" id="undo" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
         <button type="button" id="redo" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
@@ -131,7 +149,12 @@
       <div class="group"><label>Mood <select id="mood"></select></label></div>
       <div class="group"><label>Feel <select id="swing"><option value="0">Straight</option><option value="0.5">Swing</option><option value="1">Heavy swing</option></select></label></div>
       <button type="button" class="pill" id="match" hidden>Match genre</button>
-      <span class="space"></span>
+        </div>
+        <div class="zone end">
+      <div class="group"><label>Finish <select id="master-preset"></select></label></div>
+      <div class="group volume"><label title="Volume of the whole song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18V6L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><input type="range" id="master-volume" min="0" max="1.4" step="0.05" aria-label="Volume of the whole song"></label><output id="master-level"></output></div>
+        </div>
+      </div>
       <div class="group main">
         <button type="button" id="play" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M7 4.500v15l12-7.500z"/><path class="bars" d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/></svg><span class="sr">Play</span></button>
         <button type="button" id="back" aria-label="Back to start" title="Back to start"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M19 5v14L8 12zM5 5h2.500v14H5z"/></svg></button>
@@ -140,9 +163,6 @@
         <button type="button" id="loop" aria-pressed="false" aria-label="Loop" title="Loop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/></svg></button>
         <output id="place" class="place">00:00.0</output>
       </div>
-      <span class="space"></span>
-      <div class="group"><label>Finish <select id="master-preset"></select></label></div>
-      <div class="group volume"><label title="Volume of the whole song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18V6L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg><input type="range" id="master-volume" min="0" max="1.4" step="0.05" aria-label="Volume of the whole song"></label><output id="master-level"></output></div>
     </div>
     <div class="stage">
     <div class="view-tools"><label title="How far things jump when you drag them">Snap <select id="snap"><option value="16">Bar</option><option value="4" selected>Beat</option><option value="1">Step</option></select></label><button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5M8 10.500h5"/></svg></button><button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5 5M8 10.500h5M10.500 8v5"/></svg></button></div>
@@ -152,7 +172,7 @@
         <div class="drop" id="drop">
           <div>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12M9 18a2.500 2.500 0 1 1-2.500-2.500A2.500 2.500 0 0 1 9 18zM20 16a2.500 2.500 0 1 1-2.500-2.500A2.500 2.500 0 0 1 20 16zM4 3v5M1.500 5.500h5"/></svg>
-            <p>Drop an audio file here</p>
+            <p><span class="with-mouse">Drop an audio file here</span><span class="with-touch">Add an audio file</span></p>
             <div class="row"><button type="button" class="pill" id="drop-file">Choose a file</button><button type="button" class="pill" id="drop-write">Write a song</button></div>
           </div>
         </div>
@@ -173,6 +193,8 @@
         <button type="button" class="pill" id="duplicate">Duplicate</button>
         <button type="button" class="pill" id="split">Split at playhead</button>
         <button type="button" class="pill" id="delete">Delete</button>
+        <button type="button" class="pill phone-only" id="panel-delete">Delete track</button>
+        <label class="phone-only">Volume <input type="range" id="panel-volume" min="0" max="1" step="0.05" aria-label="Volume of this track"></label>
         <span class="hint" id="panel-hint"></span>
         <button type="button" class="mini close" id="close-panel" aria-label="Close">×</button>
       </div>
@@ -215,6 +237,20 @@
 
   </div>
 </main>
+
+<nav class="tabbar" id="tabbar" aria-label="Pages">
+  <button type="button" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5.500v-6h-5v6H4z"/></svg>Projects</button>
+  <button type="button" data-go="sounds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6M9 5.500v13M13 8v8M17 4v16M21 10v4"/></svg>Sounds</button>
+  <button type="button" data-go="timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h9M8 12h12M5 18h8"/></svg>Timeline</button>
+</nav>
+
+<dialog class="library small app" id="install" aria-labelledby="install-title">
+  <div class="library-head"><h2 id="install-title">Get the app</h2><button type="button" class="mini close" id="install-close" aria-label="Close">×</button></div>
+  <p>Dsynth can sit on your home screen like any other app, and it works without the internet.</p>
+  <div id="install-scan"><img src="app/qr.svg" width="190" height="190" alt="QR code for rsuprijanto11.github.io/dsynth"><p>Scan this with your phone's camera, or type <b>rsuprijanto11.github.io/dsynth</b> into its browser. Then:</p></div>
+  <div id="install-iphone"><h3>iPhone or iPad</h3><ol><li>Open Dsynth in Safari.</li><li>Tap the <b>Share</b> button, the square with an arrow pointing up.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
+  <div id="install-android"><h3>Android</h3><ol><li>Open Dsynth in Chrome.</li><li>Tap <b>Get the app</b>. If nothing happens, open the <b>⋮</b> menu and choose <b>Add to Home screen</b>.</li></ol></div>
+</dialog>
 
 <dialog class="library small app" id="naming" aria-labelledby="naming-title">
   <form method="dialog" id="naming-form">

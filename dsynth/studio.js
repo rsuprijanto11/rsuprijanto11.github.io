@@ -231,6 +231,8 @@ let speaker, master;
 export function wake() {
   speaker ??= new AudioContext({ latencyHint: 'interactive' });
   master ??= masterFor(speaker);
+  // Without this, an iPhone on silent plays nothing. Recording needs the other setting.
+  if (navigator.audioSession) navigator.audioSession.type = recording?.mic ? 'play-and-record' : 'playback';
   speaker.resume();
   return speaker;
 }
@@ -558,8 +560,8 @@ async function saveSong() {
     else addBar(bar);
   }
   const out = await context.startRendering();
-  saveWav([out.getChannelData(0), out.getChannelData(1)], 'song');
-  say('Saved as a WAV file. Any music software can open it.');
+  await saveWav([out.getChannelData(0), out.getChannelData(1)], $('project-name').value || 'song');
+  say('Your song is ready as a WAV file. Any music software can open it.');
   did('save');
 }
 
@@ -721,11 +723,12 @@ $('tracks').addEventListener('pointerdown', (e) => {
   const box = e.target.closest('.clip');
   if (!box) return;
   const clip = clipOf(box.dataset.id), kind = e.target.closest('.edge.left') ? 'left' : e.target.closest('.edge.right') ? 'right' : 'move';
-  drag = { clip, kind, x: e.clientX, y: e.clientY, copy: { ...clip }, track: clip.track, moved: false, pointer: e.pointerId };
+  const swipe = e.pointerType === 'touch' && clip.id !== picked.clip;   // the first tap picks it, so swiping can scroll
+  drag = { clip, kind, swipe, x: e.clientX, y: e.clientY, copy: { ...clip }, track: clip.track, moved: false, pointer: e.pointerId };
 });
 addEventListener('pointermove', (e) => {
   if (!drag || e.pointerId !== drag.pointer) return;
-  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;
+  if (drag.swipe || (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4)) return;
   drag.moved = true;
   const { clip, kind } = drag, by = (e.clientX - drag.x) / zoom, now = drag.copy = { ...clip }, end = endOf(clip);
   if (kind === 'move') {
@@ -750,6 +753,7 @@ addEventListener('pointermove', (e) => {
 });
 function drop(e, cancel) {
   if (!drag || e.pointerId !== drag.pointer) return;
+  if (cancel && drag.swipe) { drag = null; return; }
   const { clip, copy, moved } = drag;
   drag = null;
   picked = { track: clip.track, clip: clip.id };
@@ -816,6 +820,7 @@ function showRoll() {
   for (const id of ['layers', 'layer-auto', 'layer-plain']) $(id).hidden = !sounding;
   $('panel-hint').textContent = sounding ? 'Sounds in the same list play together on every note.' : !notes ? 'Drag the clip\'s edges to trim it.'
     : kind === 'drums' ? 'Tap to add or remove a hit.' : 'Tap to add or remove a note. Drag its end to hold it longer.';
+  $('panel-volume').value = track.volume;
   if (sounding) return showLayers(track);
   if (!notes) return;
   $('size').value = clip.size;
@@ -1043,6 +1048,9 @@ $('master-preset').append(...MASTERS.map((m, i) => new Option(m.name, i)));
 const setMaster = (key, value) => { song.master[key] = value; master?.set(); showTransport(); changed(); };
 $('master-preset').onchange = () => { setMaster('preset', +$('master-preset').value); say(`The whole song now sounds ${MASTERS[song.master.preset].name.toLowerCase()}.`); };
 $('master-volume').oninput = () => setMaster('volume', +$('master-volume').value);
+$('panel-delete').onclick = () => edit(() => removeTrack(trackOf(picked.track)));
+$('panel-volume').oninput = () => { trackOf(picked.track).volume = +$('panel-volume').value; playing?.mix.set(); };
+$('panel-volume').onchange = () => { showTracks(); changed(); };
 $('close-panel').onclick = () => { picked = { track: null, clip: null }; refresh(); };
 export function openWriter(on = $('writer').hidden) { $('writer').hidden = !on; $('open-writer').setAttribute('aria-expanded', on); }
 $('open-writer').onclick = $('drop-write').onclick = () => openWriter();
@@ -1159,7 +1167,7 @@ export function showTimeline() {
   $('timeline').scrollLeft = 0;
   openWriter(!song.tracks.length);
   say(song.clips.length ? 'Drag clips to move them, and drag their edges to repeat or shorten them. Pick one to change its notes or sounds.'
-    : 'Your song is empty. Pick a genre and press "Write a song for me", or press "Add track" to choose your own sounds.');
+    : 'Pick a genre and press "Write a song for me", or press "Add track" to choose your own sounds.');
 }
 // Songs from before the timeline had four one-bar parts of 16 rows by 16 steps
 export function fromParts({ parts, tempo, mood, repeat }) {

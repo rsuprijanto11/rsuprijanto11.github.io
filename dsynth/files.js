@@ -41,7 +41,7 @@ export async function forgetOldSong() {
 }
 
 // `channels` is one sound for mono, or two for stereo
-export function saveWav(channels, name) {
+export async function saveWav(channels, name) {
   const count = channels.length, length = channels[0].length, size = length * count * 2;
   const view = new DataView(new ArrayBuffer(44 + size));
   const text = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
@@ -52,9 +52,15 @@ export function saveWav(channels, name) {
   let peak = 1e-6;
   for (const c of channels) for (const v of c) peak = Math.max(peak, Math.abs(v));
   for (let i = 0, at = 44; i < length; i++) for (const c of channels) { view.setInt16(at, c[i] / peak * 31000, true); at += 2; }
+  const file = new File([view], `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'dsynth'}.wav`, { type: 'audio/wav' });
+  // On a phone, open the share sheet, so a song can go to messages, files or another app
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }   // closed on purpose. Anything else falls through to a download.
+  }
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([view], { type: 'audio/wav' }));
-  link.download = `dsynth-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.wav`;
+  link.href = URL.createObjectURL(file);
+  link.download = file.name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
