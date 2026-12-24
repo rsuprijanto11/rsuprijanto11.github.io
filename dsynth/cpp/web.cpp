@@ -13,7 +13,9 @@ static std::vector<Patch> patches(1);
 static std::vector<uint8_t> message;
 static Shape target;
 static std::vector<int> hits;
-static Pattern pattern;
+static Harmony harmony;
+static uint8_t plan[9 + LENGTH];   // 5 scale notes, 4 chords, then which steps have a kick
+static Part part;
 static char name[10];
 
 extern "C" {
@@ -59,10 +61,38 @@ int EXPORT(drumSound)(int drum, unsigned number) {
   output = makeDrum(input, Drum(drum), number);
   return int(output.size());
 }
+int EXPORT(pitchedSound)(double note, double seconds) { output = playAtPitch(input, note, seconds); return int(output.size()); }
 int EXPORT(heldTone)(int deep) { output = holdTone(input, deep); return int(output.size()); }
 int EXPORT(hitCount)() { hits = findHits(input); return int(hits.size()); }
 int EXPORT(hitPlace)(int i) { return hits[i]; }
-const uint8_t* EXPORT(newPattern)() { pattern = compose(); return pattern.data(); }
+
+// Writing music. The page fills in `plan` first, and each part is left in `partData` as row, step and length.
+uint8_t* EXPORT(planSpace)() { return plan; }
+static void readPlan() {
+  std::copy_n(plan, 5, harmony.scale);
+  std::copy_n(plan + 5, BARS, harmony.chords);
+}
+void EXPORT(newChords)() { readPlan(); pickChords(harmony); std::copy_n(harmony.chords, BARS, plan + 5); }
+int EXPORT(drumPart)(int genre, int energy) { part = writeDrums(GENRES[genre], energy); return int(part.size()); }
+int EXPORT(bassPart)(int style) { readPlan(); part = writeBass(harmony, BassStyle(style), plan + 9); return int(part.size()); }
+int EXPORT(melodyPart)(int genre, int style, int energy) {
+  readPlan();
+  part = writeMelody(harmony, GENRES[genre], MelodyStyle(style), energy);
+  return int(part.size());
+}
+const Written* EXPORT(partData)() { return part.data(); }
+
+int EXPORT(genreCount)() { return int(std::size(GENRES)); }
+const char* EXPORT(genreName)(int i) { return GENRES[i].name; }
+const char* EXPORT(genreSections)(int i) { return GENRES[i].sections; }
+// 0 slowest, 1 fastest, 2 mood, 3 swing, 4 bass pattern, 5 melody pattern
+int EXPORT(genreFact)(int i, int fact) {
+  const Genre& g = GENRES[i];
+  const int facts[] = {g.slowest, g.fastest, g.mood, g.swing, g.bass, g.melody};
+  return facts[fact];
+}
+int EXPORT(styleCount)(int melody) { return int(melody ? std::size(MELODY_STYLES) : std::size(BASS_STYLES)); }
+const char* EXPORT(styleName)(int melody, int i) { return melody ? MELODY_STYLES[i] : BASS_STYLES[i]; }
 
 int EXPORT(exampleCount)() { return int(std::size(EXAMPLES)); }
 const char* EXPORT(exampleName)(int i) { return EXAMPLES[i].name; }

@@ -1,19 +1,25 @@
 // The editing space: tracks and clips on a timeline, with a note editor underneath.
 // Time is counted in steps. A step is a sixteenth note, so a beat is 4 steps and a bar is 16.
-import { SR, compose } from './engine.js';
-import { kit, MOODS, ROWS, rowName, instrumentOf, soundFor, toBuffer, loudest } from './instruments.js';
+import { SR, GENRES, BASS_STYLES, MELODY_STYLES, newChords, writeDrums, writeBass, writeMelody } from './engine.js';
+import { kit, NAMES, BASS, MELODY, MOODS, MOST_LAYERS, ROWS, noteOf, rowName, soundOf, toBuffer, loudest } from './instruments.js';
 import { Microphone, readFile } from './players.js';
 import { saveWav } from './files.js';
 
 const $ = (id) => document.getElementById(id);
-const BEAT = 4, BAR = 16;
+const BEAT = 4, BAR = 16, FOUR_BARS = 64;
 const KINDS = { drums: 'Drums', bass: 'Bass', melody: 'Melody', audio: 'Voice or audio' };
 const MOST_AUDIO = 240;                    // longest recording or file, in seconds
 
 // Clips are { id, track, start } plus one of:
 //   notes: { size, skip, length, notes: [{ row, at, len }] }   `size` steps of notes, repeated to fill `length`
 //   audio: { sound, skip, seconds }                            part of a recording, in seconds
-export const song = { tracks: [], clips: [], tempo: 105, mood: 'Happy', loop: { on: false, from: 0, to: 64 } };
+// A track's `layers` are the sounds that play together on every note: [{ from, octave, volume, pan }].
+// `from` is one of the six instruments. A drums track has a list like that for each of its four rows.
+export const song = {
+  tracks: [], clips: [], tempo: 105, mood: 'Happy', swing: 0, loop: { on: false, from: 0, to: 64 },
+  chords: null,                            // four bars of chords, which every written part follows
+  style: { genre: 0, drums: 0, bass: GENRES[0].bass, melody: GENRES[0].melody, layered: true },
+};
 export const sounds = new Map();           // recordings by id
 let picked = { track: null, clip: null }, playhead = 0, zoom = 9, lastLength = 2;
 let changed = () => {};                    // called after every edit, to save it
@@ -107,27 +113,99 @@ function addClip(track, start, size = BAR, notes = []) {
   return clip;
 }
 
-// Notes for one bar, from the engine's 16 by 16 pattern
-function notesFrom(pattern, kind) {
-  const [from, to, up] = { drums: [0, 4, 0], bass: [4, 9, 0], melody: [9, 16, 5] }[kind], notes = [];
-  for (let at = 0; at < BAR; at++) for (let row = from; row < to; row++) {
-    if (pattern[row * BAR + at]) notes.push({ row: row - from + up, at, len: 1 });
-  }
-  if (kind !== 'drums') for (const n of notes) {       // hold each note towards the next one
-    const next = notes.find((m) => m.at > n.at)?.at ?? BAR;
-    n.len = Math.min(next - n.at, 4);
-  }
-  return notes;
-}
-// Fills the first drums, bass and melody tracks with a 16 bar song, leaving other tracks alone
+/* ---------- Writing music ---------- */
+// What each kind of section is called, and how big it should feel
+const SECTIONS = { i: ['Intro', 0], v: ['Verse', 1], c: ['Chorus', 2], b: ['Break', 0], d: ['Drop', 2], o: ['Outro', 0] };
+// Which sections each part plays in, so the song builds up and drops back
+const PLAYS_IN = { drums: 'ivcdo', bass: 'vcdb', melody: 'vcdbo', chords: 'icdb' };
+const energyOf = (label) => Object.values(SECTIONS).find(([name]) => name === label)?.[1] ?? 1;
+const scale = () => MOODS[song.mood];
+const chords = () => (song.chords ??= newChords(scale()));
+const kicksIn = (notes) => { const k = new Uint8Array(FOUR_BARS); for (const n of notes) if (n.row === 0) k[n.at] = 1; return k; };
+
 function writeSong() {
-  const a = compose(), b = compose(), plan = { drums: [[a, 0, 8], [b, 8, 16]], bass: [[a, 2, 8], [b, 8, 16]], melody: [[a, 4, 8], [b, 8, 12], [a, 12, 16]] };
-  for (const kind in plan) {
-    const track = song.tracks.find((t) => t.kind === kind) ?? addTrack(kind);
+  const { style } = song, genre = GENRES[style.genre], written = {};
+  Object.assign(song, { mood: Object.keys(MOODS)[genre.mood], swing: genre.swing, loop: { ...song.loop, on: false },
+    tempo: genre.slowest + Math.floor(Math.random() * (genre.fastest - genre.slowest + 1)) });
+  song.chords = newChords(scale());
+  // Every chorus uses the same notes, and so does every verse, so the song has something to remember
+  const partFor = (kind, energy) => (written[kind + energy] ??= {
+    drums: () => writeDrums(style.drums, energy),
+    bass: () => writeBass(style.bass, scale(), song.chords, kicksIn(partFor('drums', energy))),
+    melody: () => writeMelody(style.genre, style.melody, energy, scale(), song.chords),
+    chords: () => writeMelody(style.genre, MELODY_STYLES.length - 1, energy, scale(), song.chords),
+  }[kind]());
+
+  const old = song.tracks.find((t) => t.role === 'chords');
+  if (old && !style.layered) removeTrack(old);
+  let first;
+  for (const kind of ['drums', 'bass', 'melody', ...(style.layered ? ['chords'] : [])]) {
+    let track = song.tracks.find((t) => (kind === 'chords' ? t.role === 'chords' : t.kind === kind && !t.role));
+    if (!track) {
+      track = addTrack(kind === 'chords' ? 'melody' : kind);
+      if (kind === 'chords') Object.assign(track, { name: 'Chords', role: 'chords', volume: 0.4 });
+    }
+    if (!track.layers || track.autoLayers) layerForMe(track, style.layered);
     song.clips = song.clips.filter((c) => c.track !== track.id);
-    for (const [pattern, from, to] of plan[kind]) addClip(track, from * BAR, BAR, notesFrom(pattern, kind)).length = (to - from) * BAR;
+    let start = 0;
+    for (const [, letter, bars] of genre.sections.matchAll(/(\w)(\d)/g)) {
+      const [label, energy] = SECTIONS[letter], length = bars * BAR;
+      if (PLAYS_IN[kind].includes(letter)) {
+        const notes = partFor(kind, kind === 'melody' && letter === 'b' ? 2 : energy);
+        const clip = Object.assign(addClip(track, start, FOUR_BARS, structuredClone(notes)), { length, label });
+        first ??= clip;
+      }
+      start += length;
+    }
   }
-  picked = { track: song.tracks.find((t) => t.kind === 'drums').id, clip: song.clips.find((c) => trackOf(c.track).kind === 'drums').id };
+  picked = { track: first.track, clip: first.id };
+}
+
+// Writes one clip again in the chosen pattern, to fit the chords and drums around it
+function writeClip(clip, style) {
+  const track = trackOf(clip.track), energy = energyOf(clip.label), before = JSON.stringify(clip.notes);
+  const twins = song.clips.filter((c) => c.track === clip.track && c.label && c.label === clip.label && JSON.stringify(c.notes) === before);
+  const around = Array.from({ length: 4 }, (_, i) => chords()[(Math.floor(clip.start / BAR) + i) % 4]);
+  let notes;
+  if (track.kind === 'drums') notes = writeDrums(style, energy);
+  else if (track.kind === 'bass') {
+    const kicks = Uint8Array.from({ length: FOUR_BARS }, (_, i) => hasKick(clip.start + i));
+    notes = writeBass(style, scale(), around, kicks.includes(1) ? kicks : kicksIn(writeDrums(song.style.drums, 1)));
+  } else notes = writeMelody(song.style.genre, style, energy, scale(), around);
+  for (const c of twins.length ? twins : [clip]) {
+    c.size = c.length <= BAR ? BAR : c.length <= BAR * 2 ? BAR * 2 : FOUR_BARS;
+    c.skip = 0;
+    c.pattern = style;
+    c.notes = structuredClone(notes).filter((n) => n.at < c.size);
+    for (const n of c.notes) n.len = Math.min(n.len, c.size - n.at);
+  }
+  return Math.max(1, twins.length);
+}
+const hasKick = (at) => song.clips.some((c) => c.notes && trackOf(c.track).kind === 'drums' && at >= c.start && at < endOf(c)
+  && c.notes.some((n) => n.row === 0 && n.at === wrap(at - c.start + c.skip, c.size)));
+
+function removeTrack(track) {
+  song.tracks = song.tracks.filter((t) => t !== track);
+  song.clips = song.clips.filter((c) => c.track !== track.id);
+}
+
+/* ---------- Layers ---------- */
+const layer = (from, volume = 1, octave = 0, pan = 0) => ({ from, octave, volume, pan });
+const plain = (track) => (track.kind === 'drums' ? [0, 1, 2, 3].map((i) => [layer(i)]) : [layer(track.kind === 'bass' ? BASS : MELODY)]);
+const layersOf = (track, row) => { const all = track.layers ?? plain(track); return track.kind === 'drums' ? all[row] : all; };
+
+// Adds quieter sounds around the main one: some higher, some lower, and spread to the left and right
+function layerForMe(track, layered = true) {
+  track.autoLayers = true;
+  track.layers = plain(track);
+  if (!layered) return;
+  if (track.kind === 'drums') {
+    track.layers[0].push(layer(3, 0.25, -1));
+    track.layers[1].push(layer(3, 0.3));
+    track.layers[2].push(layer(3, 0.15, 1, 0.35));
+    track.layers[3].push(layer(3, 0.3, 1, -0.4));
+  } else if (track.kind === 'bass') track.layers.push(layer(MELODY, 0.3, 1));
+  else track.layers.push(layer(MELODY, 0.35, 1, 0.45), layer(3, 0.35, 0, -0.45));
 }
 
 /* ---------- Sound ---------- */
@@ -143,21 +221,31 @@ function masterFor(context) {              // keeps the song from distorting whe
   out.connect(context.destination);
   return out;
 }
-function fire(context, out, buffer, volume, when = 0, offset = 0, seconds) {
+function fire(context, out, buffer, volume, when = 0, offset = 0, seconds, side = 0) {
   const source = context.createBufferSource(), gain = context.createGain();
   source.buffer = buffer;
   gain.gain.value = volume;
-  source.connect(gain).connect(out);
+  if (side) {
+    const pan = context.createStereoPanner();
+    pan.pan.value = side;
+    source.connect(gain).connect(pan).connect(out);
+  } else source.connect(gain).connect(out);
   source.start(when, offset, seconds);
 }
 export function playSound(sound) { fire(wake(), master, toBuffer(sound), 0.8 / (loudest(sound) || 1)); }
 
-// Plays one note now, and catches it if you're recording
-export function playRow(kind, row) {
-  const buffer = soundFor(kind, row, song.mood);
-  if (!buffer) return;
+// Plays every layer of a note. More layers sound fuller, not louder.
+function fireNote(context, out, track, row, hold, when, level = 1) {
+  const layers = layersOf(track, row), all = Math.hypot(...layers.map((l) => l.volume)) || 1, note = track.kind === 'drums' ? null : noteOf(track.kind, row, song.mood);
+  for (const l of layers) {
+    const buffer = soundOf(l.from, note, l.octave, note === null && l.from >= BASS ? 0.15 : hold);
+    if (buffer) fire(context, out, buffer, level * l.volume * kit.volumes[l.from] / Math.max(1, all), when, 0, undefined, l.pan);
+  }
+}
+// Plays one note now, and catches it if you're recording. Without a track, it's the plain instrument.
+export function playRow(kind, row, track = { kind }) {
   wake();
-  fire(speaker, master, buffer, kit.volumes[instrumentOf(kind, row)]);
+  fireNote(speaker, master, track, row, 0.5, 0, track.volume);
   if (recording?.notes && trackOf(recording.track).kind === kind) {
     const at = Math.round(position()) - recording.start;
     if (at >= 0 && !recording.notes.some((n) => n.row === row && n.at === at)) recording.notes.push({ row, at, len: kind === 'drums' ? 1 : 2 });
@@ -201,12 +289,11 @@ function fireStep(context, mix, at, when, entry, stopAt) {
       if (buffer && seconds > 0) fire(context, bus, buffer, 1, when, c.skip + into, seconds);
       continue;
     }
-    const inside = wrap(at - c.start + c.skip, c.size);
+    const inside = wrap(at - c.start + c.skip, c.size), late = at % 2 ? song.swing * stepSeconds() : 0;
     for (const n of c.notes) {
       if (n.at !== inside) continue;
       const hold = Math.min(n.len, c.start + c.length - at) * stepSeconds();
-      const buffer = soundFor(track.kind, n.row, song.mood, hold);
-      if (buffer) fire(context, bus, buffer, kit.volumes[instrumentOf(track.kind, n.row)], when);
+      fireNote(context, bus, track, n.row, hold, when + late);
     }
   }
 }
@@ -367,7 +454,13 @@ async function saveSong() {
   if (!end) return say('There is nothing to save yet.', true);
   say('Saving…');
   const context = new OfflineAudioContext(2, Math.ceil((end * stepSeconds() + 1) * SR), SR), mix = busesFor(context, masterFor(context));
-  for (let at = 0; at < end; at++) fireStep(context, mix, at, at * stepSeconds(), at === 0, Infinity);
+  const addBar = (bar) => { for (let at = bar * BAR; at < (bar + 1) * BAR; at++) fireStep(context, mix, at, at * stepSeconds(), at === 0, Infinity); };
+  addBar(0);
+  for (let bar = 1; bar < end / BAR; bar++) {
+    // Adding each bar just before it plays is much faster, but Firefox can only take them all at once
+    if (context.suspend) context.suspend(bar * BAR * stepSeconds() - 0.1).then(() => { addBar(bar); context.resume(); });
+    else addBar(bar);
+  }
   const out = await context.startRendering();
   saveWav([out.getChannelData(0), out.getChannelData(1)], 'song');
   say('Saved as a WAV file. Any music software can open it.');
@@ -400,6 +493,9 @@ function showTransport() {
   $('loop').setAttribute('aria-pressed', song.loop.on);
   $('tempo').value = song.tempo;
   $('mood').value = song.mood;
+  $('swing').value = [...$('swing').options].reduce((a, b) => (Math.abs(b.value - song.swing) < Math.abs(a.value - song.swing) ? b : a)).value;
+  for (const key of ['genre', 'drums', 'bass', 'melody']) $(`${key}-style`).value = song.style[key];
+  $('layered').checked = song.style.layered;
 }
 
 function showTracks() {
@@ -450,10 +546,7 @@ function trackHead(track) {
   const remove = make('button', 'mini', '×');
   remove.title = 'Delete track';
   remove.setAttribute('aria-label', `Delete track ${track.name}`);
-  remove.onclick = () => edit(() => {
-    song.tracks = song.tracks.filter((t) => t !== track);
-    song.clips = song.clips.filter((c) => c.track !== track.id);
-  });
+  remove.onclick = () => edit(() => removeTrack(track));
   first.append(name, add, remove);
   second.append(toggle('mute', 'M', 'Mute'), toggle('solo', 'S', 'Solo'));
   for (const [key, label, min] of [['volume', 'Volume', 0], ['pan', 'Pan', -1]]) {
@@ -480,9 +573,9 @@ function clipBox(clip, track) {
   box.tabIndex = 0;
   box.setAttribute('role', 'button');
   box.setAttribute('aria-pressed', clip.id === picked.clip);
-  box.setAttribute('aria-label', `${track.name} clip at bar ${Math.floor(clip.start / BAR) + 1}, ${+(length / BAR).toFixed(1)} bars long`);
+  box.setAttribute('aria-label', `${track.name}${clip.label ? ` ${clip.label.toLowerCase()}` : ''} clip at bar ${Math.floor(clip.start / BAR) + 1}, ${+(length / BAR).toFixed(1)} bars long`);
   Object.assign(box.style, { left: clip.start * zoom + 'px', width: Math.max(4, length * zoom) + 'px' });
-  box.append(make('span', '', track.name), canvas, make('i', 'edge left'), make('i', 'edge right'));
+  box.append(make('span', '', clip.label ?? track.name), canvas, make('i', 'edge left'), make('i', 'edge right'));
   drawClip(canvas, clip, track, length);
   return box;
 }
@@ -596,25 +689,36 @@ $('ruler').addEventListener('pointerdown', (e) => {
 
 /* ---------- Note editor ---------- */
 let cursor = { row: 0, at: 0 }, rollDrag = null, onNote = false;
+let view = 'notes';                        // which half of the panel is showing: 'notes' or 'sounds'
 function showRoll() {
   const clip = pickedClip(), track = trackOf(picked.track);
-  $('panel').hidden = !clip;
-  if (!clip) return;
-  const { kind } = track, notes = !!clip.notes;
+  $('panel').hidden = !track || (track.kind === 'audio' && !clip);
+  if ($('panel').hidden) return;
+  const { kind } = track, notes = !!clip?.notes, sounding = kind !== 'audio' && (view === 'sounds' || !clip);
   $('panel').className = 'panel ' + kind;
-  $('panel-title').textContent = `${track.name}, bar ${Math.floor(clip.start / BAR) + 1}`;
-  for (const id of ['write-clip', 'size-label', 'roll-box']) $(id).hidden = !notes;
-  $('panel-hint').textContent = !notes ? 'Drag the clip\'s edges to trim it.'
+  $('panel-title').textContent = sounding || !clip ? track.name : `${track.name}, ${clip.label ? clip.label.toLowerCase() : 'bar ' + (Math.floor(clip.start / BAR) + 1)}`;
+  $('tabs').hidden = kind === 'audio';
+  $('tab-notes').setAttribute('aria-pressed', !sounding);
+  $('tab-notes').disabled = !clip;
+  $('tab-sounds').setAttribute('aria-pressed', sounding);
+  for (const id of ['write-clip', 'pattern-label', 'size-label', 'roll-box']) $(id).hidden = !notes || sounding;
+  for (const id of ['duplicate', 'split', 'delete']) $(id).hidden = !clip || sounding;
+  for (const id of ['layers', 'layer-auto', 'layer-plain']) $(id).hidden = !sounding;
+  $('panel-hint').textContent = sounding ? 'Sounds in the same list play together on every note.' : !notes ? 'Drag the clip\'s edges to trim it.'
     : kind === 'drums' ? 'Tap to add or remove a hit.' : 'Tap to add or remove a note. Drag its end to hold it longer.';
+  if (sounding) return showLayers(track);
   if (!notes) return;
   $('size').value = clip.size;
+  const names = kind === 'drums' ? GENRES.map((g) => g.name) : kind === 'bass' ? BASS_STYLES : MELODY_STYLES;
+  $('pattern').replaceChildren(...names.map((n, i) => new Option(n, i)));
+  $('pattern').value = clip.pattern ?? (track.role === 'chords' ? MELODY_STYLES.length - 1 : song.style[kind]);
   const rows = ROWS[kind], tall = kind === 'drums' ? 34 : 20;
   $('roll').style.cssText = `--rows:${rows};--tall:${tall}px;--size:${clip.size}`;
   $('keys').style.cssText = `--tall:${tall}px`;
   $('keys').replaceChildren(...Array.from({ length: rows }, (_, i) => {
     const row = rows - 1 - i, key = make('button', '', rowName(kind, row, song.mood));
     key.tabIndex = -1;
-    key.onpointerdown = () => playRow(kind, row);
+    key.onpointerdown = () => playRow(kind, row, track);
     return key;
   }));
   for (const el of [...$('roll').querySelectorAll('.note')]) el.remove();
@@ -626,6 +730,59 @@ function showRoll() {
     $('roll').append(el);
   }
   placeCursor();
+}
+// The list of sounds on a track, or on each row of a drums track
+function showLayers(track) {
+  const groups = track.kind === 'drums' ? [0, 1, 2, 3] : [track.kind === 'bass' ? 0 : 5];
+  const change = (row, work) => {
+    edit(() => {
+      track.layers = structuredClone(track.layers ?? plain(track));
+      track.autoLayers = false;
+      work(layersOf(track, row));
+    });
+    if (!playing) playRow(track.kind, row, track);
+  };
+  $('layers').replaceChildren(...groups.map((row) => {
+    const group = make('div', 'layer-group'), top = make('div', 'layer-top'), list = layersOf(track, row);
+    const name = track.kind === 'drums' ? NAMES[row] : track.name, listen = make('button', 'pill', 'Play');
+    listen.setAttribute('aria-label', `Play ${name} with its layers`);
+    listen.onclick = () => playRow(track.kind, row, track);
+    top.append(make('h4', '', name), listen);
+    group.append(top);
+    list.forEach((l, i) => {
+      const line = make('div', 'layer'), id = `layer-${row}-${i}-`, about = `layer ${i + 1} of ${name}`;
+      const control = (el, key, label) => {
+        el.dataset.id = id + key;
+        el.setAttribute('aria-label', `${label}, ${about}`);
+        el.onchange = () => change(row, (all) => { all[i][key] = +el.value; });
+        return el;
+      };
+      const from = make('select'), octave = make('select');
+      from.append(...NAMES.map((n, k) => new Option(n, k)));
+      octave.append(...[[2, '2 octaves up'], [1, '1 octave up'], [0, 'Same pitch'], [-1, '1 octave down'], [-2, '2 octaves down']].map(([v, n]) => new Option(n, v)));
+      const slider = (min) => Object.assign(make('input'), { type: 'range', min, max: 1, step: 0.05 });
+      const volume = make('label', '', 'Volume'), side = make('label', '', 'Left/right'), loud = slider(0), pan = slider(-1);
+      from.value = l.from; octave.value = l.octave; loud.value = l.volume; pan.value = l.pan;
+      volume.append(control(loud, 'volume', 'Volume'));
+      side.append(control(pan, 'pan', 'Left or right'));
+      const off = make('button', 'mini', '×');
+      off.title = 'Remove this sound';
+      off.disabled = list.length === 1;
+      off.setAttribute('aria-label', `Remove ${about}`);
+      off.onclick = () => change(row, (all) => all.splice(i, 1));
+      line.append(control(from, 'from', 'Sound'), control(octave, 'octave', 'Pitch'), volume, side, off);
+      group.append(line);
+    });
+    const more = make('button', 'pill', '+ Add a layer');
+    more.dataset.id = `layer-${row}-more`;
+    more.disabled = list.length >= MOST_LAYERS;
+    more.onclick = () => change(row, (all) => {
+      const unused = [3, MELODY, BASS, 0, 1, 2].find((k) => !all.some((l) => l.from === k)) ?? 3;
+      all.push(layer(unused, 0.5, 0, all.length % 2 ? 0.3 : -0.3));
+    });
+    group.append(more);
+    return group;
+  }));
 }
 function placeNote(el, n, clip, rows) {
   Object.assign(el.style, { left: n.at / clip.size * 100 + '%', width: n.len / clip.size * 100 + '%', top: `calc(var(--tall) * ${rows - 1 - n.row})` });
@@ -649,7 +806,7 @@ function toggleNote(clip, kind, { row, at }) {
   const next = Math.min(clip.size, ...clip.notes.filter((n) => n.row === row && n.at > at).map((n) => n.at));
   const note = { row, at, len: kind === 'drums' ? 1 : Math.min(lastLength, next - at) };
   clip.notes.push(note);
-  if (!playing) playRow(kind, row);
+  if (!playing) playRow(kind, row, trackOf(clip.track));
   return note;
 }
 function tidyNote(clip, note) {
@@ -685,7 +842,7 @@ $('roll').addEventListener('pointermove', (e) => {
   if (d.edge) d.copy.len = Math.max(1, cell.at - d.note.at + 1);
   else {
     const row = d.note.row + cell.row - d.cell.row;
-    if (row !== d.copy.row && row >= 0 && row < ROWS[kind] && !playing) playRow(kind, row);
+    if (row !== d.copy.row && row >= 0 && row < ROWS[kind] && !playing) playRow(kind, row, trackOf(picked.track));
     d.copy.row = Math.min(ROWS[kind] - 1, Math.max(0, row));
     d.copy.at = Math.min(clip.size - d.note.len, Math.max(0, d.note.at + cell.at - d.cell.at));
   }
@@ -746,12 +903,35 @@ $('loop').onclick = () => edit(() => { song.loop.on = !song.loop.on; });
 $('tempo').onchange = () => edit(() => { song.tempo = Math.min(200, Math.max(50, Math.round(+$('tempo').value) || song.tempo)); });
 $('mood').append(...Object.keys(MOODS).map((m) => new Option(m)));
 $('mood').onchange = () => edit(() => { song.mood = $('mood').value; });
-$('write-song').onclick = () => { if (!recording) { edit(writeSong); movePlayhead(0); say('Here\'s a new song. Drag the clips around, or press Undo to go back.'); if (!playing) play(); } };
+$('write-song').onclick = () => { if (!recording) { edit(writeSong); movePlayhead(0); say(`Here's a ${GENRES[song.style.genre].name} song. Drag the clips around, or press Undo to go back.`); if (!playing) play(); } };
 $('save').onclick = attempt(saveSong);
 $('duplicate').onclick = duplicate;
 $('split').onclick = split;
 $('delete').onclick = remove;
-$('write-clip').onclick = withClip((clip) => edit(() => { clip.notes = notesFrom(compose(), trackOf(clip.track).kind); clip.size = BAR; clip.skip = 0; }));
+$('write-clip').onclick = withClip((clip) => {
+  let count;
+  edit(() => { count = writeClip(clip, +$('pattern').value); });
+  say(count > 1 ? `Written. The other ${clip.label.toLowerCase()} clips on this track match it.` : 'Written to fit the parts around it.');
+});
+$('tab-notes').onclick = () => { view = 'notes'; showRoll(); };
+$('tab-sounds').onclick = () => { view = 'sounds'; showRoll(); };
+$('layer-auto').onclick = () => edit(() => layerForMe(trackOf(picked.track)));
+$('layer-plain').onclick = () => edit(() => layerForMe(trackOf(picked.track), false));
+
+$('genre-style').append(...GENRES.map((g, i) => new Option(g.name, i)));
+$('drums-style').append(...GENRES.map((g, i) => new Option(g.name, i)));
+$('bass-style').append(...BASS_STYLES.map((n, i) => new Option(n, i)));
+$('melody-style').append(...MELODY_STYLES.map((n, i) => new Option(n, i)));
+$('genre-style').onchange = () => {        // picks the patterns that usually go with the genre
+  const i = +$('genre-style').value;
+  Object.assign(song.style, { genre: i, drums: i, bass: GENRES[i].bass, melody: GENRES[i].melody });
+  showTransport();
+  changed();
+  say('Press "Write a song for me" to hear it. You can change the patterns first.');
+};
+for (const key of ['drums', 'bass', 'melody']) $(`${key}-style`).onchange = () => { song.style[key] = +$(`${key}-style`).value; changed(); };
+$('layered').onchange = () => { song.style.layered = $('layered').checked; changed(); };
+$('swing').onchange = () => edit(() => { song.swing = +$('swing').value; });
 $('size').onchange = withClip((clip) => edit(() => {
   const size = +$('size').value, whole = clip.length === clip.size;
   clip.notes = clip.notes.filter((n) => n.at < size);
@@ -807,7 +987,7 @@ addEventListener('keydown', (e) => {
   else if (key === 'enter' && e.target.matches('.clip')) { const clip = clipOf(e.target.dataset.id); picked = { track: clip.track, clip: clip.id }; refresh(); }
   else if (!e.repeat && 'asdfghjkl'.includes(key) && track && track.kind !== 'audio') {
     const row = 'asdfghjkl'.indexOf(key) + (track.kind === 'melody' ? 5 : 0);
-    if (row < ROWS[track.kind]) playRow(track.kind, row);
+    if (row < ROWS[track.kind]) playRow(track.kind, row, track);
   }
 });
 
@@ -827,10 +1007,11 @@ export function fromParts({ parts, tempo, mood, repeat }) {
   const tracks = ['drums', 'bass', 'melody'].map(addTrack);
   let start = 0;
   for (const part of parts) {
-    const pattern = Uint8Array.from(part);
+    const pattern = [...part].map(Number);
     if (!pattern.includes(1)) continue;
     for (const track of tracks) {
-      const notes = notesFrom(pattern, track.kind);
+      const [from, to, up] = { drums: [0, 4, 0], bass: [4, 9, 0], melody: [9, 16, 5] }[track.kind], notes = [];
+      for (let row = from; row < to; row++) for (let at = 0; at < BAR; at++) if (pattern[row * BAR + at]) notes.push({ row: row - from + up, at, len: 1 });
       if (notes.length) addClip(track, start, BAR, notes).length = BAR * repeat;
     }
     start += BAR * repeat;

@@ -1,6 +1,6 @@
 // The page: choosing a sound, playing the instruments made from it, and saving everything
 import { SR, EXAMPLES, trim, findHits } from './engine.js';
-import { kit, NAMES, BASS, MELODY, soundFor, remakeDrum, grow, stillGrowing, loudest } from './instruments.js';
+import { kit, NAMES, BASS, MELODY, soundOf, remakeDrum, grow, stillGrowing, loudest } from './instruments.js';
 import { Microphone, readFile } from './players.js';
 import { Board } from './board.js';
 import { keep, recall, saveWav } from './files.js';
@@ -28,7 +28,7 @@ function save() {
 /* ---------- Instruments ---------- */
 const kindOf = (i) => (i < BASS ? 'drums' : i === BASS ? 'bass' : 'melody');
 const homeRow = (i) => (i < BASS ? i : i === BASS ? 0 : 5);
-const soundOf = (i) => soundFor(kindOf(i), homeRow(i), song.mood);
+const cardSound = (i) => soundOf(i, i < BASS ? null : i === BASS ? 36 : 60);
 
 function tap(i) {
   playRow(kindOf(i), homeRow(i));
@@ -37,7 +37,7 @@ function tap(i) {
   setTimeout(() => pad.classList.remove('hit'), 140);
 }
 function showCard(i) {
-  const { pad, save, canvas } = cards[i], buffer = soundOf(i);
+  const { pad, save, canvas } = cards[i], buffer = cardSound(i);
   pad.disabled = save.disabled = !buffer;
   if (buffer) drawWave(canvas, buffer.getChannelData(0));
 }
@@ -84,13 +84,14 @@ const cards = NAMES.map((name, i) => {
   const card = make('div', 'inst', ''), pad = make('button', 'pad', name), note = make('small', '', i + 1), canvas = make('canvas', '', '');
   const two = make('div', 'two', ''), again = make('button', 'pill', 'New version'), saveButton = make('button', 'pill', 'Save');
   const label = make('label', '', 'Volume'), volume = make('input', '', '');
+  pad.disabled = saveButton.disabled = true;   // until there's a sound to play
   pad.append(note, canvas);
   pad.addEventListener('pointerdown', () => tap(i));
   pad.addEventListener('click', (e) => { if (e.detail === 0) tap(i); });   // Enter or Space
   again.setAttribute('aria-label', `Make a new ${name.toLowerCase()}`);
   again.onclick = () => newVersion(i);
   saveButton.setAttribute('aria-label', `Save the ${name.toLowerCase()} as a WAV file`);
-  saveButton.onclick = () => saveWav([soundOf(i).getChannelData(0)], name);
+  saveButton.onclick = () => saveWav([cardSound(i).getChannelData(0)], name);
   Object.assign(volume, { type: 'range', min: 0, max: 1, step: 0.05 });
   volume.oninput = () => { kit.volumes[i] = +volume.value; save(); };
   label.append(volume);

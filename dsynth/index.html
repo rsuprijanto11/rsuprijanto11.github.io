@@ -12,8 +12,8 @@
   <script src="../assets/theme.js?v=1"></script>
   <link rel="stylesheet" href="../assets/style.css?v=25">
   <link rel="stylesheet" href="style.css?v=3">
-  <link rel="stylesheet" href="dsynth.css?v=3">
-  <script type="module" src="dsynth.js?v=2"></script>
+  <link rel="stylesheet" href="dsynth.css?v=5">
+  <script type="module" src="dsynth.js?v=3"></script>
 </head>
 <body>
 
@@ -55,9 +55,17 @@
   <section class="studio" id="studio" aria-labelledby="h-song">
     <div class="tools">
       <h2 id="h-song">3. Make a song</h2>
-      <button type="button" class="pill go" id="write-song">Write a song for me</button>
+      <span class="zoom">Zoom <button type="button" class="pill" id="zoom-out" aria-label="Zoom out">−</button><button type="button" class="pill" id="zoom-in" aria-label="Zoom in">+</button></span>
       <button type="button" class="pill" id="save">Save song</button>
       <button type="button" class="pill" id="full">Full screen</button>
+    </div>
+    <div class="tools writer">
+      <label>Genre <select id="genre-style"></select></label>
+      <label>Drums <select id="drums-style"></select></label>
+      <label>Bass <select id="bass-style"></select></label>
+      <label>Melody <select id="melody-style"></select></label>
+      <label><input type="checkbox" id="layered"> Layered</label>
+      <button type="button" class="pill go" id="write-song">Write a song for me</button>
     </div>
     <div class="tools transport">
       <button type="button" class="pill" id="undo" disabled>Undo</button>
@@ -72,8 +80,8 @@
       <span class="gap"></span>
       <label>BPM <input type="number" id="tempo" min="50" max="200"></label>
       <label>Mood <select id="mood"></select></label>
+      <label>Feel <select id="swing"><option value="0">Straight</option><option value="0.22">Swing</option><option value="0.3">Heavy swing</option></select></label>
       <label>Snap <select id="snap"><option value="16">Bar</option><option value="4" selected>Beat</option><option value="1">Step</option></select></label>
-      <span class="zoom"><button type="button" class="pill" id="zoom-out" aria-label="Zoom out">−</button><button type="button" class="pill" id="zoom-in" aria-label="Zoom in">+</button></span>
     </div>
     <div class="timeline" id="timeline">
       <div class="tracks" id="tracks">
@@ -86,19 +94,24 @@
     <div class="panel" id="panel" hidden>
       <div class="tools">
         <h3 id="panel-title"></h3>
+        <span class="tabs" id="tabs"><button type="button" class="pill" id="tab-notes">Notes</button><button type="button" class="pill" id="tab-sounds">Sounds</button></span>
+        <label id="pattern-label">Pattern <select id="pattern"></select></label>
         <button type="button" class="pill" id="write-clip">Write it for me</button>
+        <button type="button" class="pill" id="layer-auto">Layer it for me</button>
+        <button type="button" class="pill" id="layer-plain">One sound only</button>
         <label id="size-label">Length <select id="size"><option value="16">1 bar</option><option value="32">2 bars</option><option value="64">4 bars</option></select></label>
         <button type="button" class="pill" id="duplicate">Duplicate</button>
         <button type="button" class="pill" id="split">Split at playhead</button>
         <button type="button" class="pill" id="delete">Delete</button>
         <span class="hint" id="panel-hint"></span>
       </div>
+      <div class="layers" id="layers" hidden></div>
       <div class="roll-box" id="roll-box">
         <div class="keys-col" id="keys"></div>
         <div class="roll" id="roll" tabindex="0" role="application"><div class="roll-line" id="roll-line" hidden></div><div class="cursor" id="cursor"></div></div>
       </div>
     </div>
-    <p id="song-status" class="status" role="status">Drag clips to move them, and drag their edges to repeat or shorten them. Pick one to change its notes.</p>
+    <p id="song-status" class="status" role="status">Drag clips to move them, and drag their edges to repeat or shorten them. Pick one to change its notes or sounds.</p>
   </section>
 
   <details class="box shortcuts">

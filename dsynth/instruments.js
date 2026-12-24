@@ -1,5 +1,5 @@
 // The six instruments made from your sound: four drums, a bass and a melody
-import { SR, render, makeDrum } from './engine.js';
+import { SR, render, makeDrum, playAtPitch } from './engine.js';
 
 export const NAMES = ['Kick', 'Snare', 'Hi-hat', 'Your sound', 'Bass', 'Melody'];
 export const BASS = 4, MELODY = 5;
@@ -20,7 +20,6 @@ export function rowName(kind, row, mood) {
   const note = noteOf(kind, row, mood);
   return LETTERS[note % 12] + (Math.floor(note / 12) - 1);
 }
-export const instrumentOf = (kind, row) => (kind === 'drums' ? row : kind === 'bass' ? BASS : MELODY);
 
 export const loudest = (sound) => sound.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
 export function toBuffer(sound) {
@@ -30,31 +29,59 @@ export function toBuffer(sound) {
 }
 
 const drums = [], notes = new Map(), home = [], growers = [];
+export const MOST_LAYERS = 4;
 
-// The sound for one row, or null while its instrument is still being made. `hold` is in seconds.
-export function soundFor(kind, row, mood, hold = 0.5) {
-  if (kind === 'drums') return drums[row];
-  const i = kind === 'bass' ? 0 : 1, patch = kit.patches[i];
-  if (!patch) return null;
-  const note = noteOf(kind, row, mood), key = `${i} ${note} ${hold.toFixed(3)}`;
+function fadeOut(sound, seconds) {
+  const fade = Math.min(sound.length, SR * seconds);
+  for (let i = 0; i < fade; i++) sound[sound.length - 1 - i] *= i / fade;
+  return sound;
+}
+// Speeding a sound up makes it higher and shorter, and slowing it down does the opposite
+function atSpeed(sound, speed) {
+  const out = new Float32Array(Math.max(1, Math.floor(sound.length / speed)));
+  for (let i = 0; i < out.length; i++) {
+    const at = i * speed, a = Math.floor(at), b = Math.min(a + 1, sound.length - 1);
+    out[i] = sound[a] + (sound[b] - sound[a]) * (at - a);
+  }
+  return fadeOut(out, 0.03);
+}
+
+// One instrument's sound, or null while it's still being made. Without a `note` it plays as it is.
+// `hold` is in seconds.
+export function soundOf(inst, note = null, octave = 0, hold = 0.5) {
+  if (inst < BASS && note === null && !octave) return drums[inst];
+  const i = inst - BASS, patch = kit.patches[i];
+  if (inst < BASS ? !drums[inst] : !patch) return null;
+  const key = `${inst} ${note} ${octave} ${hold.toFixed(3)}`;
   if (!notes.has(key)) {
     if (notes.size > 400) notes.clear();
-    // One loudness for the whole instrument, measured on its middle C or low C
-    home[i] ??= Math.max(0.001, loudest(render(patch, { note: i ? 60 : 36, hold: 0.5, length: 0.9 })));
-    const sound = render(patch, { note, hold, length: hold + 0.4 }), fade = SR * 0.05;
-    notes.set(key, toBuffer(sound.map((v, n) => v * 0.9 / home[i] * Math.min(1, (sound.length - n) / fade))));
+    let sound;
+    if (inst < BASS) {
+      const drum = drums[inst].getChannelData(0);
+      sound = note === null ? atSpeed(drum, 2 ** octave) : playAtPitch(drum, note + octave * 12, hold + 0.25);
+    } else {
+      // One loudness for the whole instrument, measured on its middle C or low C
+      home[i] ??= Math.max(0.001, loudest(render(patch, { note: i ? 60 : 36, hold: 0.5, length: 0.9 })));
+      const pitch = Math.min(108, Math.max(12, (note ?? (i ? 60 : 36)) + octave * 12));
+      sound = fadeOut(render(patch, { note: pitch, hold, length: hold + 0.4 }).map((v) => v * 0.9 / home[i]), 0.05);
+    }
+    notes.set(key, toBuffer(sound));
   }
   return notes.get(key);
 }
+function forget(inst) { for (const key of [...notes.keys()]) if (key.startsWith(inst + ' ')) notes.delete(key); }
 
-export function remakeDrum(i) { drums[i] = toBuffer(makeDrum(kit.source, i, kit.seeds[i])); }
+export function remakeDrum(i) {
+  drums[i] = toBuffer(makeDrum(kit.source, i, kit.seeds[i]));
+  forget(i);
+}
 
 // Breeds the bass or melody in the background. Calls onProgress(0 to 1), then onDone(error).
 export function grow(inst, onProgress, onDone) {
   const i = inst - BASS;
   growers[i]?.terminate();
   kit.patches[i] = home[i] = null;
-  for (const key of [...notes.keys()]) if (key.startsWith(i + ' ')) notes.delete(key);
+  forget(inst);
   const worker = growers[i] = new Worker(new URL('grow.js', import.meta.url), { type: 'module' });
   const finish = (error) => { worker.terminate(); growers[i] = null; onDone(error); };
   worker.onmessage = ({ data }) => {

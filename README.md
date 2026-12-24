@@ -34,8 +34,8 @@ It has three pages:
 
 The sound engine is C++, in `cpp/`:
 
-- `kit.hpp` makes the drums and finds the best moment in a recording.
-- `compose.hpp` writes the beats and tunes.
+- `kit.hpp` makes the drums, finds the best moment in a recording, and plays any sound in tune.
+- `compose.hpp` writes drums, bass and melody that fit a genre and each other. To change a genre or add one, edit the `GENRES` list.
 - `dx7.hpp` is the synth, `evolve.hpp` breeds its patches, and `analysis.hpp` compares sounds.
 - `examples.hpp` has the example sounds.
 - `main.cpp` is the patch breeder as a standalone program. The command to build it is at the top of the file.

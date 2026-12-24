@@ -100,6 +100,33 @@ inline Sound makeDrum(const Sound& source, Drum drum, unsigned seed) {
   return out;
 }
 
+// Plays any sound at an exact pitch, even one with no pitch of its own, like a door or a set of keys.
+// A tiny slice repeated at a note's frequency is heard as that note, with the slice deciding its tone.
+// The slice moves through the sound every twentieth of a second, so it still changes the way the sound did.
+inline Sound playAtPitch(const Sound& source, double note, double seconds) {
+  const double period = SR / (440 * std::exp2((note - 69) / 12));
+  const int frame = SR / 20, n = int(std::min(seconds * SR, double(source.size())));
+  Sound out(std::max(n, 1));
+  const auto at = [&](double place) {
+    const int a = int(std::floor(place));
+    if (a < 0 || a + 1 >= int(source.size())) return 0.0;
+    return source[a] + (source[a + 1] - source[a]) * (place - a);
+  };
+  // Each slice is two periods long and fades in and out, so two always overlap
+  for (int i = 0; i < n; i++) {
+    const int k = int(i / period);
+    for (int s : {k, k - 1}) {
+      const double start = s * period, inside = i - start, from = std::floor(std::max(0.0, start) / frame) * frame;
+      out[i] += float(at(from + inside) * (0.5 - 0.5 * std::cos(PI * inside / period)));
+    }
+  }
+  out = detail::filter(out, 30, true);
+  const int fade = std::min(n, int(0.03 * SR));
+  for (int i = 0; i < fade; i++) out[n - 1 - i] *= float(i) / fade;
+  detail::setPeak(out, 0.9);
+  return out;
+}
+
 // Holds the loudest moment of a sound as a one-second note that slowly fades. The bass and melody are
 // bred from this, because a click or a knock on its own is too short to play a tune with.
 // `deep` slows it to a quarter speed, two octaves lower, so even a high ping can become a bass.

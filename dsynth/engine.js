@@ -80,6 +80,10 @@ export function makeDrum(sound, drum, seed) {
   input(sound);
   return output(cpp.drumSound(drum, seed));
 }
+export function playAtPitch(sound, note, seconds) {   // any sound, in tune
+  input(sound);
+  return output(cpp.pitchedSound(note, seconds));
+}
 export function holdTone(sound, deep) {   // its loudest moment, as a one-second note
   input(sound);
   return output(cpp.heldTone(deep));
@@ -88,7 +92,6 @@ export function findHits(sound) {        // sample positions, strongest first
   input(sound);
   return Array.from({ length: cpp.hitCount() }, (_, i) => cpp.hitPlace(i));
 }
-export const compose = () => bytes(cpp.newPattern(), 256).slice();   // 16 rows of 16 steps
 
 function text(at) {
   const all = bytes(at, 64);
@@ -98,3 +101,31 @@ export const EXAMPLES = Array.from({ length: cpp.exampleCount() }, (_, i) => ({
   label: text(cpp.exampleName(i)), note: cpp.exampleNote(i), hold: cpp.exampleHold(i),
   make: () => output(cpp.exampleSound(i)),
 }));
+
+/* Writing music. Parts are four bars of 16 steps, as [{ row, at, len }]. */
+export const GENRES = Array.from({ length: cpp.genreCount() }, (_, i) => {
+  const [slowest, fastest, mood, swing, bass, melody] = Array.from({ length: 6 }, (_, f) => cpp.genreFact(i, f));
+  return { name: text(cpp.genreName(i)), sections: text(cpp.genreSections(i)), slowest, fastest, mood, swing: swing / 100, bass, melody };
+});
+const styles = (melody) => Array.from({ length: cpp.styleCount(melody) }, (_, i) => text(cpp.styleName(melody, i)));
+export const BASS_STYLES = styles(0), MELODY_STYLES = styles(1);
+
+const plan = () => bytes(cpp.planSpace(), 73);
+function part(count) {
+  const data = bytes(cpp.partData(), count * 3);
+  return Array.from({ length: count }, (_, i) => ({ row: data[i * 3], at: data[i * 3 + 1], len: data[i * 3 + 2] }));
+}
+export function newChords(scale) {
+  plan().set(scale);
+  cpp.newChords();
+  return [...plan().slice(5, 9)];
+}
+export const writeDrums = (genre, energy) => part(cpp.drumPart(genre, energy));
+export function writeBass(style, scale, chords, kicks) {   // `kicks` is 64 steps of 0 or 1
+  plan().set([...scale, ...chords, ...kicks]);
+  return part(cpp.bassPart(style));
+}
+export function writeMelody(genre, style, energy, scale, chords) {
+  plan().set([...scale, ...chords]);
+  return part(cpp.melodyPart(genre, style, energy));
+}
