@@ -14,6 +14,7 @@ let history = [];       // one { best, mid } per generation
 let run = null;         // the current run, or null when paused
 let changed = false;    // settings changed, so every patch needs scoring again
 let recording = null;
+let own = null;         // your own sound, at full length
 
 const usingMidi = () => $('synth').value === 'midi';
 const noteSettings = () => ({ note: +$('note').value, hold: +$('hold').value, length: target.sound.length / SR });
@@ -261,7 +262,7 @@ function startOver() {
 // Settings that affect scoring can't change mid-run
 function lock() {
   $('run').textContent = run ? 'Pause' : people.length ? 'Continue' : 'Start';
-  for (const id of ['example', 'record', 'open', 'note', 'hold', 'synth', 'size', 'midi-out', 'channel', 'mic']) $(id).disabled = !!run;
+  for (const id of ['example', 'record', 'open', 'from', 'note', 'hold', 'synth', 'size', 'midi-out', 'channel', 'mic']) $(id).disabled = !!run;
 }
 
 function explain(e) {
@@ -287,9 +288,23 @@ function setTarget(sound, { note, hold } = {}) {
   if (!heard) say('No clear pitch found, so the note is set to C4. Change it if you know better.');
 }
 
-function useExample() {
+function chooseSound() {
   const e = EXAMPLES[$('example').value];
+  $('part').hidden = !!e || own.length <= MOST * SR;
   if (e) setTarget(e.make(), e);
+  else usePart();
+}
+
+// Matches up to 3 seconds of your sound, from wherever the slider is
+const MOST = 3;
+function showPart() { $('from-out').textContent = (+$('from').value).toFixed(1) + ' s'; }
+function usePart() {
+  showPart();
+  const from = $('part').hidden ? 0 : Math.round($('from').value * SR);
+  try {
+    setTarget(own.slice(from, from + MOST * SR));
+    return true;
+  } catch (e) { say('That part is too quiet to use. Move the start.', true); }
 }
 
 async function openFile(file) {
@@ -299,16 +314,21 @@ async function openFile(file) {
     const mono = new Float32Array(buffer.length);
     for (let c = 0; c < buffer.numberOfChannels; c++) buffer.getChannelData(c).forEach((v, i) => { mono[i] += v / buffer.numberOfChannels; });
     if (run) return;
-    setTarget(mono);
-    ownSound(file.name);
+    useOwn(mono, file.name);
   } catch (e) {
     say(e.name === 'EncodingError' ? 'That file is not audio this browser can read.' : explain(e), true);
   }
 }
 
-function ownSound(name) {
+function useOwn(sound, name) {
+  const cut = trim(sound, Infinity);
+  if (cut.length < SR * 0.05) throw new Error('That was too quiet or too short to use.');
+  own = cut;
+  $('from').max = Math.max(0, cut.length / SR - 0.5).toFixed(1);
+  $('from').value = 0;
   $('example').querySelector('[value=own]')?.remove();
   $('example').add(new Option(name.length > 24 ? name.slice(0, 23) + '…' : name, 'own', true, true));
+  chooseSound();
 }
 
 async function toggleRecording() {
@@ -319,8 +339,7 @@ async function toggleRecording() {
     $('run').disabled = false;
     try {
       const sound = await mic.stop();
-      setTarget(sound);
-      ownSound('Your recording');
+      useOwn(sound, 'Your recording');
     } catch (e) { say(explain(e), true); }
     lock();
     mic.close();
@@ -421,12 +440,21 @@ $('tiles').onclick = (e) => {
   tile.classList.add('on');
   hear(tile.person);
 };
-$('example').onchange = useExample;
+$('example').onchange = chooseSound;
+$('from').oninput = showPart;
+$('from').onchange = () => { if (usePart()) play(target.sound); else hush(); };
 $('record').onclick = toggleRecording;
 $('open').onclick = () => $('file').click();
 $('file').onchange = () => { openFile($('file').files[0]); $('file').value = ''; };
-addEventListener('dragover', (e) => e.preventDefault());
-addEventListener('drop', (e) => { e.preventDefault(); openFile(e.dataTransfer.files[0]); });
+const dropping = (on) => document.body.classList.toggle('dropping', on);
+addEventListener('dragover', (e) => { e.preventDefault(); dropping(!run && !recording); });
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) dropping(false); });
+addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropping(false);
+  if (run) return say('Pause first, then add your sound.', true);
+  openFile(e.dataTransfer.files[0]);
+});
 $('hold').oninput = () => { $('hold-out').textContent = (+$('hold').value).toFixed(1) + ' s'; changed = true; };
 $('note').onchange = () => { changed = true; };
 $('synth').onchange = changeSynth;
@@ -447,4 +475,4 @@ $('send').onclick = () => {
   try { hardware.send(named()); say('Sent. Save it on the synth to keep it.'); } catch (e) { say(explain(e), true); }
 };
 
-useExample();
+chooseSound();

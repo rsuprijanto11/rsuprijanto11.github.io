@@ -14,6 +14,9 @@
 .row .grow { flex: 1 1 200px; white-space: nowrap; }
 .grow input { flex: 1; min-width: 60px; }
 .grow output { color: var(--ink); min-width: 4ch; font-variant-numeric: tabular-nums; }
+.own { display: grid; gap: 12px; padding: 16px; border: 1px dashed var(--muted); border-radius: var(--r-img); }
+.own h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.dropping .own { border-color: var(--red); background: var(--panel); }
 .hint, .credit { font-size: 14px; color: var(--muted); }
 .credit { margin-top: 12px; max-width: 75ch; }
 #status { font-size: 15px; min-height: 1.55em; }
