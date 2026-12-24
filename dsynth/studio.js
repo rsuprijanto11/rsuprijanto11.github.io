@@ -23,8 +23,9 @@ const BLANK = {
   tracks: [], clips: [], tempo: 105, mood: 'Happy', swing: 0, loop: { on: false, from: 0, to: 64 },
   master: { volume: 1, preset: 0 },        // the whole song's volume, and which finishing sound it has
   chords: null,                            // four bars of chords, which every written part follows
-  // `own` lists which of tempo, mood and swing you set yourself, so writing a song leaves them alone
-  style: { genre: 0, drums: 0, bass: GENRES[0].bass, melody: GENRES[0].melody, layered: true, own: {} },
+  plan: null,                              // the sections of a generated song, such as 'i4v8c8'
+  // `parts` are what Generate makes. `own` lists which of tempo, mood and swing you set yourself, so writing a song leaves them alone
+  style: { genre: 0, drums: 0, bass: GENRES[0].bass, chords: 0, melody: GENRES[0].melody, parts: ['drums', 'bass', 'chords', 'melody'], layered: true, own: {} },
 };
 export const song = structuredClone(BLANK);
 export const sounds = new Map();           // recordings by id
@@ -109,7 +110,7 @@ function freeSpot(track, start, length) {
   return start;
 }
 function addTrack(kind) {
-  const same = song.tracks.filter((t) => t.kind === kind).length;
+  const same = song.tracks.filter((t) => t.kind === kind && !t.role).length;
   const track = { id: newId(), kind, name: (kind === 'audio' ? 'Voice' : KINDS[kind]) + (same ? ' ' + (same + 1) : ''), volume: 0.8, pan: 0, mute: false, solo: false };
   song.tracks.push(track);
   return track;
@@ -122,9 +123,10 @@ function addClip(track, start, size = BAR, notes = []) {
 
 /* ---------- Writing music ---------- */
 // What each kind of section is called, and how big it should feel
-const SECTIONS = { i: ['Intro', 0], v: ['Verse', 1], c: ['Chorus', 2], b: ['Break', 0], d: ['Drop', 2], o: ['Outro', 0] };
+// `y` is a part you made yourself, which everything else joins in with.
+const SECTIONS = { y: ['Verse', 1], i: ['Intro', 0], v: ['Verse', 1], c: ['Chorus', 2], b: ['Break', 0], d: ['Drop', 2], o: ['Outro', 0] };
 // Which sections each part plays in, so the song builds up and drops back
-const PLAYS_IN = { drums: 'ivcdo', bass: 'vcdb', melody: 'vcdbo', chords: 'icdb' };
+const PLAYS_IN = { drums: 'yivcdo', bass: 'yvcdb', melody: 'yvcdbo', chords: 'yicdb' };
 const energyOf = (label) => Object.values(SECTIONS).find(([name]) => name === label)?.[1] ?? 1;
 const scale = () => MOODS[song.mood];
 const chords = () => (song.chords ??= newChords(scale()));
@@ -138,46 +140,79 @@ function matchGenre(keep = {}) {
   if (!keep.swing) song.swing = swing;
 }
 
-function writeSong() {
-  const { style } = song, genre = GENRES[style.genre], written = {};
+// The parts Generate can make, and the ways it can play chords
+const PARTS = ['drums', 'bass', 'chords', 'melody'];
+const CHORD_STYLES = ['Full chords', 'Broken chords', 'Pulsing', 'Offbeat'];
+function writeChords(energy) {
+  const { style } = song, broken = style.chords === 1;
+  const notes = writeMelody(style.genre, MELODY_STYLES.indexOf(broken ? 'Broken chords' : 'Full chords'), energy, scale(), song.chords);
+  if (style.chords < 2) return notes;
+  const [late, len] = style.chords === 2 ? [0, 3] : [2, 2];    // chop the long chords into one for each beat
+  return notes.flatMap((n) => Array.from({ length: n.len / BEAT }, (_, i) => ({ ...n, at: n.at + i * BEAT + late, len })));
+}
+// Four chords that go with notes someone made: tries a few sets, and keeps the one the notes land on most
+function chordsFor(clips) {
+  const rows = scale(), tone = (row) => rows[row % 5] + 12 * Math.floor(row / 5);
+  const notes = clips.flatMap(writtenOut), fits = (set) => notes.reduce((sum, n) => {
+    const gap = wrap(tone(n.row) - tone(set[Math.floor(n.at / BAR) % 4]), 12);
+    return sum + ([0, 3, 4, 7].includes(gap) ? n.len + (n.at % BEAT ? 0 : 2) : 0);
+  }, 0);
+  return Array.from({ length: 24 }, () => newChords(rows)).reduce((best, set) => (fits(set) > fits(best) ? set : best));
+}
+
+// Makes the chosen parts. Clips someone made themselves have no label. They stay, and new music fills in around them.
+// Returns the parts it made, and whether anything was already there for them to fit with.
+function generate(wanted) {
+  const { style } = song, written = {}, made = [];
+  const trackFor = (kind) => song.tracks.find((t) => (kind === 'chords' ? t.role === 'chords' : t.kind === kind && !t.role));
+  const off = { drums: [0, 1, 2, 3].every(isOff), bass: isOff(BASS), melody: isOff(MELODY), chords: isOff(MELODY) };   // instruments you chose not to use
+  const replaced = wanted.map(trackFor).filter(Boolean).map((t) => t.id);
+  song.clips = song.clips.filter((c) => !(c.label && replaced.includes(c.track)));
+  const rest = song.clips.filter((c) => c.notes), mine = rest.filter((c) => !c.label), tunes = rest.filter((c) => trackOf(c.track).kind !== 'drums');
+  if (!song.clips.length) matchGenre(style.own);
   song.loop = { ...song.loop, on: false };
-  matchGenre(style.own);
-  song.chords = newChords(scale());
+  if (!tunes.some((c) => c.label)) song.chords = tunes.length ? chordsFor(tunes) : newChords(scale());
+  if (rest.length === mine.length) {
+    // Everything joins in under your own music, and then the song carries on if you asked for more of the same part
+    const { sections } = GENRES[style.genre], bars = Math.ceil(Math.max(0, ...mine.map(endOf)) / FOUR_BARS) * 4;
+    song.plan = !bars ? sections : `y${bars}` + (mine.some((c) => replaced.includes(c.track)) ? sections.replace(/i\d/, '') : '');
+  }
+
   // Every chorus uses the same notes, and so does every verse, so the song has something to remember
-  const partFor = (kind, energy) => (written[kind + energy] ??= {
+  const partFor = (kind, energy, start) => (written[kind + energy] ??= {
     drums: () => writeDrums(style.drums, energy).filter((n) => !isOff(n.row)),
-    bass: () => writeBass(style.bass, scale(), song.chords, kicksIn(partFor('drums', energy))),
+    bass: () => {
+      const kicks = Uint8Array.from({ length: FOUR_BARS }, (_, i) => hasKick(start + i));
+      return writeBass(style.bass, scale(), song.chords, kicks.includes(1) ? kicks : kicksIn(partFor('drums', energy, start)));
+    },
     melody: () => writeMelody(style.genre, style.melody, energy, scale(), song.chords),
-    chords: () => writeMelody(style.genre, MELODY_STYLES.length - 1, energy, scale(), song.chords),
+    chords: () => writeChords(energy),
   }[kind]());
 
-  const old = song.tracks.find((t) => t.role === 'chords');
-  if (old && !style.layered) removeTrack(old);
   let first;
-  const off = { bass: isOff(BASS), melody: isOff(MELODY), chords: isOff(MELODY) };   // instruments you chose not to use
-  for (const kind of ['drums', 'bass', 'melody', ...(style.layered ? ['chords'] : [])]) {
-    if (off[kind] && !song.tracks.some((t) => t.kind === kind)) continue;
-    let track = song.tracks.find((t) => (kind === 'chords' ? t.role === 'chords' : t.kind === kind && !t.role));
+  for (const kind of PARTS.filter((k) => wanted.includes(k) && !off[k])) {
+    let track = trackFor(kind), start = 0;
     if (!track) {
       track = addTrack(kind === 'chords' ? 'melody' : kind);
       if (kind === 'chords') Object.assign(track, { name: 'Chords', role: 'chords', volume: 0.4 });
     }
     if (!track.layers || track.autoLayers) layerForMe(track, style.layered);
-    song.clips = song.clips.filter((c) => c.track !== track.id);
-    let start = 0;
-    if (off[kind]) continue;
-    for (const [, letter, bars] of genre.sections.matchAll(/(\w)(\d)/g)) {
+    const own = mine.filter((c) => c.track === track.id);
+    for (const [, letter, bars] of song.plan.matchAll(/(\w)(\d+)/g)) {
       const [label, energy] = SECTIONS[letter], length = bars * BAR;
-      if (PLAYS_IN[kind].includes(letter)) {
-        const notes = partFor(kind, kind === 'melody' && letter === 'b' ? 2 : energy);
-        if (!notes.length) { start += length; continue; }
-        const clip = Object.assign(addClip(track, start, FOUR_BARS, structuredClone(notes)), { length, label });
+      const notes = PLAYS_IN[kind].includes(letter) ? partFor(kind, kind === 'melody' && letter === 'b' ? 2 : energy, start) : [];
+      let spaces = notes.length ? [[start, start + length]] : [];
+      for (const c of own) spaces = spaces.flatMap(([from, to]) => [[from, Math.min(to, c.start)], [Math.max(from, Math.ceil(endOf(c) - 1e-6)), to]]).filter(([from, to]) => to > from);
+      for (const [from, to] of spaces) {
+        const clip = Object.assign(addClip(track, from, FOUR_BARS, structuredClone(notes)), { length: to - from, skip: wrap(from - start, FOUR_BARS), label });
         first ??= clip;
+        if (!made.includes(kind)) made.push(kind);
       }
       start += length;
     }
   }
   picked = { track: first?.track ?? null, clip: first?.id ?? null };
+  return { made, fitted: !!song.clips.some((c) => !c.label || !made.some((kind) => trackFor(kind).id === c.track)) };
 }
 
 // Writes one clip again in the chosen pattern, to fit the chords and drums around it
@@ -427,7 +462,7 @@ function play(countIn = 0) {
   playing.timer = setInterval(schedule, 30);
   schedule();
   showTransport();
-  if (!song.clips.length && !recording) say('Your song is empty. Press "Write a song", or "Add track".');
+  if (!song.clips.length && !recording) say('Your song is empty. Press "Add track". Feeling stuck? Press "Generate".');
   requestAnimationFrame(follow);
 }
 function stop() {
@@ -649,7 +684,10 @@ function showTransport() {
   $('tempo').value = song.tempo;
   $('mood').value = song.mood;
   $('swing').value = [...$('swing').options].reduce((a, b) => (Math.abs(b.value - song.swing) < Math.abs(a.value - song.swing) ? b : a)).value;
-  for (const key of ['genre', 'drums', 'bass', 'melody']) $(`${key}-style`).value = song.style[key];
+  for (const key of ['genre', ...PARTS]) $(`${key}-style`).value = song.style[key];
+  for (const kind of PARTS) $(`${kind}-style`).disabled = !($(`make-${kind}`).checked = song.style.parts.includes(kind));
+  $('write-song').disabled = !song.style.parts.length;
+  $('write-song').textContent = song.style.parts.length ? `Generate ${listOf(PARTS.filter((kind) => song.style.parts.includes(kind)))}` : 'Pick something to generate';
   $('layered').checked = song.style.layered;
   $('match').hidden = !Object.values(song.style.own).some(Boolean);
 }
@@ -1292,9 +1330,27 @@ $('mood').onchange = () => edit(() => { song.mood = $('mood').value; song.style.
 // Names the settings a new song kept, such as ' with your mood and feel'
 function kept() {
   const names = [['tempo', 'BPM'], ['mood', 'mood'], ['swing', 'feel']].filter(([key]) => song.style.own[key]).map(([, name]) => name);
-  return names.length ? ` with your ${names.join(', ').replace(/, ([^,]*)$/, ' and $1')}` : '';
+  return names.length ? ` with your ${listOf(names)}` : '';
 }
-$('write-song').onclick = () => { if (!recording) { edit(writeSong); openWriter(false); did('write'); movePlayhead(0); say(`Here's a ${GENRES[song.style.genre].name} song${kept()}. Drag the clips around, or press Undo to go back.`); if (!playing) play(); } };
+const listOf = (words) => words.join(', ').replace(/, ([^,]*)$/, ' and $1');
+$('write-song').onclick = () => {
+  if (recording) return;
+  let result;
+  edit(() => { result = generate(song.style.parts); });
+  if (!result.made.length) return say('Those instruments are turned off, so there was nothing to generate. Choose sounds for them on the Sounds page.', true);
+  const { made, fitted } = result, { name } = GENRES[song.style.genre];
+  openWriter(false);
+  did('write');
+  movePlayhead(0);
+  say(fitted ? `Generated ${name} ${listOf(made)} to fit the rest of your song. Press Undo to go back.`
+    : `Generated ${name} ${listOf(made)}${kept()}. Drag the clips around, or press Undo to go back.`);
+  if (!playing) play();
+};
+for (const kind of PARTS) $(`make-${kind}`).onchange = () => {
+  song.style.parts = PARTS.filter((k) => $(`make-${k}`).checked);
+  showTransport();
+  changed();
+};
 $('save').onclick = attempt(saveSong);
 $('master-preset').append(...MASTERS.map((m, i) => new Option(m.name, i)));
 const setMaster = (key, value) => { song.master[key] = value; master?.set(); showTransport(); changed(); };
@@ -1314,7 +1370,7 @@ $('delete').onclick = remove;
 $('write-clip').onclick = withClip((clip) => {
   let count;
   edit(() => { count = writeClip(clip, +$('pattern').value); });
-  say(count > 1 ? `Written. The other ${clip.label.toLowerCase()} clips on this track match it.` : 'Written to fit the parts around it.');
+  say(count > 1 ? `Generated. The other ${clip.label.toLowerCase()} clips on this track match it.` : 'Generated to fit the parts around it.');
 });
 $('tab-notes').onclick = () => { view = 'notes'; showRoll(); };
 $('tab-sounds').onclick = () => { view = 'sounds'; showRoll(); };
@@ -1331,15 +1387,16 @@ $('layer-plain').onclick = () => edit(() => layerForMe(trackOf(picked.track), fa
 $('genre-style').append(...GENRES.map((g, i) => new Option(g.name, i)));
 $('drums-style').append(...GENRES.map((g, i) => new Option(g.name, i)));
 $('bass-style').append(...BASS_STYLES.map((n, i) => new Option(n, i)));
-$('melody-style').append(...MELODY_STYLES.map((n, i) => new Option(n, i)));
+$('chords-style').append(...CHORD_STYLES.map((n, i) => new Option(n, i)));
+$('melody-style').append(...MELODY_STYLES.map((n, i) => new Option(n, i)).filter((o) => o.text !== 'Full chords'));   // those are their own part
 $('genre-style').onchange = () => {        // picks the patterns that usually go with the genre
   const i = +$('genre-style').value;
   Object.assign(song.style, { genre: i, drums: i, bass: GENRES[i].bass, melody: GENRES[i].melody });
   showTransport();
   changed();
-  say('Press "Write a song for me" to hear it. You can change the patterns first.');
+  say('Press the red Generate button to hear it. You can change the patterns first.');
 };
-for (const key of ['drums', 'bass', 'melody']) $(`${key}-style`).onchange = () => { song.style[key] = +$(`${key}-style`).value; changed(); };
+for (const key of PARTS) $(`${key}-style`).onchange = () => { song.style[key] = +$(`${key}-style`).value; changed(); };
 $('layered').onchange = () => { song.style.layered = $('layered').checked; changed(); };
 $('swing').onchange = () => {
   edit(() => { song.swing = +$('swing').value; song.style.own.swing = true; });
@@ -1415,6 +1472,10 @@ export function openSong(saved, onChange) {
   Object.assign(song, structuredClone(BLANK), saved);
   master?.set();
   song.style.own ??= {};
+  song.style.chords ??= 0;                 // older songs had chords as part of layering, or as a melody
+  song.style.parts ??= PARTS.filter((kind) => kind !== 'chords' || song.style.layered);
+  if (song.style.melody === MELODY_STYLES.indexOf('Full chords')) song.style.melody = GENRES[song.style.genre].melody;
+  if (song.clips.some((c) => c.label)) song.plan ??= GENRES[song.style.genre].sections;
   song.swing = { 0.22: 0.5, 0.3: 1 }[song.swing] ?? song.swing;   // how older songs stored it
   picked = { track: null, clip: null };
   playhead = 0;
@@ -1427,7 +1488,7 @@ export function showTimeline() {
   $('timeline').scrollLeft = 0;
   openWriter(!song.tracks.length);
   say(song.clips.length ? 'Drag clips to move them, and drag their edges to repeat or shorten them. Pick one to change its notes or sounds.'
-    : 'Pick a genre and press "Write a song for me", or press "Add track" to choose your own sounds.');
+    : 'Press "Add track" to choose your own sounds.');
 }
 // Songs from before the timeline had four one-bar parts of 16 rows by 16 steps
 export function fromParts({ parts, tempo, mood, repeat }) {
@@ -1455,7 +1516,7 @@ export function newTrack({ kind, name, layers = null }) {
     picked = { track: track.id, clip: null };
   });
   $('timeline').scrollTop = $('timeline').scrollHeight;
-  say(kind === 'audio' ? 'Added. Press the red Voice button to record.' : 'Added. Press + on the track to make a clip, then tap in some notes or press "Write it for me".');
+  say(kind === 'audio' ? 'Added. Press the red Voice button to record.' : 'Added. Press + on the track to make a clip, then tap in some notes or press "Generate" to have them made for you.');
 }
 // Puts one of your own sounds on the timeline, as it is
 export function placeSound({ name, source }) {

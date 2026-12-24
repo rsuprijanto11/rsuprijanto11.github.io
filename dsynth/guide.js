@@ -23,8 +23,8 @@ const LESSON = [
     text: 'You don\'t have to use your sound for everything. Open the list under Melody and pick a ready-made one, like Bells.' },
   { page: 'sounds', at: '#next', when: 'page timeline', title: 'On to the music',
     text: 'Happy with your band? Press Next to go to the timeline, where songs get made.' },
-  { page: 'timeline', at: '#writer', when: 'write', title: 'Make a whole song',
-    text: 'Pick a genre, like Hip-hop or House. Then press Write a song for me.', before: openWriter },
+  { page: 'timeline', at: '#writer', when: 'write', title: 'Feeling stuck? Try generating',
+    text: 'Dsynth can make drums, bass, chords and a melody for you. Pick a genre, then press the red Generate button.', before: openWriter },
   { page: 'timeline', at: '#timeline', when: 'clip', title: 'Look at your song',
     text: 'The song plays from left to right. Each colored block is a bit of music. Click any block to look inside it.' },
   { page: 'timeline', at: '#roll-box', when: 'note', title: 'Change the music',
@@ -97,12 +97,13 @@ function place(el) {
   spot.style.visibility = box?.width ? '' : 'hidden';
   if (box?.width) Object.assign(spot.style, { left: box.left - 6 + 'px', top: box.top - 6 + 'px', width: box.width + 12 + 'px', height: box.height + 12 + 'px' });
   const w = coach.offsetWidth, h = coach.offsetHeight, above = covered(), lowest = innerHeight - h - 12;
-  let top = lowest;                        // the bottom of the screen, if there's no room beside it
+  let top = lowest, left = box?.width ? box.left + box.width / 2 - w / 2 : (innerWidth - w) / 2;
   if (box?.width) {
     if (box.bottom + gap + h < innerHeight - 8) top = box.bottom + gap;
     else if (box.top - gap - h > above) top = box.top - gap - h;
+    else if (box.left - gap - w > 12) { left = box.left - gap - w; top = box.top; }
+    else if (box.top - above > innerHeight - box.bottom) top = above;   // no room beside it, so cover as little as possible
   }
-  const left = box?.width ? box.left + box.width / 2 - w / 2 : (innerWidth - w) / 2;
   coach.style.top = Math.max(above, Math.min(lowest, top)) + 'px';
   coach.style.left = Math.max(12, Math.min(innerWidth - w - 12, left)) + 'px';
 }
@@ -138,15 +139,15 @@ export const IDEAS = [
   { id: 'kitchen', name: 'Kitchen band', about: 'Make a whole song from one thing in your kitchen.', need: 'A cup, pot or spoon', genre: 'House', steps: [
     { text: 'Record one tap on a cup, pot or bowl.', ...RECORD },
     { text: 'Tap the instruments it made. Swap any you don\'t like for a ready-made one.', when: 'tap', times: 3, page: 'sounds', at: '#kit' },
-    { text: 'Press Next, then Write a song for me.', ...WRITE },
+    { text: 'Press Next, then the red Generate button.', ...WRITE },
     { text: 'Click the Melody track, then Sounds. Change the first sound to Your sound, so the cup plays the tune.', when: 'layers', page: 'timeline', at: '#panel' }, SAVE] },
   { id: 'name', name: 'My name is a beat', about: 'Turn your own name into a hip-hop song.', need: 'Your voice', genre: 'Hip-hop', steps: [
     { text: 'Record yourself saying your name.', ...RECORD },
-    { text: 'Press Next, then Write a song for me. Listen for your name in the drums.', ...WRITE },
+    { text: 'Press Next, then the red Generate button. Listen for your name in the drums.', ...WRITE },
     { text: 'Click a red Drums block and add more squares on the Your sound row.', when: 'note', page: 'timeline', at: '#panel' }, SAVE] },
   { id: 'story', name: 'Story soundtrack', about: 'Make the music for a scene in a book, then read over it.', need: 'A book or your own story', genre: 'Lo-fi', steps: [
     { text: 'Pick a scene. Record a sound from it, like footsteps or a door.', ...RECORD },
-    { text: 'Press Next, then Write a song for me.', ...WRITE },
+    { text: 'Press Next, then the red Generate button.', ...WRITE },
     { text: 'Change Mood to match the scene. Dark is good for scary parts.', when: 'mood', page: 'timeline', at: '#mood' },
     { text: 'Press the red Voice button, wait for four clicks, and read your scene over the music.', ...VOICE }, SAVE] },
   { id: 'science', name: 'Sound detective', about: 'Find out why metal, wood and plastic sound different.', need: 'Three things to tap, and paper', genre: 'Rock', steps: [
@@ -154,15 +155,15 @@ export const IDEAS = [
     { text: 'Do the same with wood, then plastic.', when: 'sound', times: 2, page: 'sounds', at: '#record' },
     { text: 'Look at the three red pictures side by side. Which sound lasts longest? Write down why you think that is.', page: 'sounds', at: '#my-sounds' },
     { text: 'Choose a different one for the kick, the snare and the hi-hat.', when: 'choose', times: 2, page: 'sounds', at: '#kit' },
-    { text: 'Press Next, then Write a song for me.', ...WRITE }, SAVE] },
+    { text: 'Press Next, then the red Generate button.', ...WRITE }, SAVE] },
   { id: 'nature', name: 'Nature remix', about: 'Bring a sound from outside into a calm song.', need: 'A phone or laptop outside', genre: 'Lo-fi', steps: [
     { text: 'Record a bird, some leaves or the rain. You can also upload a recording from a phone.', ...RECORD },
     { text: 'Choose something soft for the Melody, like Flute or Strings.', when: 'choose', page: 'sounds', at: '#kit .inst:nth-child(6)' },
-    { text: 'Press Next, then Write a song for me.', ...WRITE },
+    { text: 'Press Next, then the red Generate button.', ...WRITE },
     { text: 'Click a track, then Sounds, then Add a layer. Add Your sound.', when: 'layers', page: 'timeline', at: '#panel' }, SAVE] },
   { id: 'ad', name: 'Make a jingle', about: 'Write a short, catchy tune for something you invented.', need: 'An idea for something to sell', genre: 'Pop', steps: [
     { text: 'Record a sound your invention would make.', ...RECORD },
-    { text: 'Press Next, then Write a song for me.', ...WRITE },
+    { text: 'Press Next, then the red Generate button.', ...WRITE },
     { text: 'Keep the best part. Click the blocks you don\'t want and press Delete.', when: 'delete', page: 'timeline', at: '#timeline' },
     { text: 'Press the red Voice button, wait for four clicks, and say your slogan.', ...VOICE }, SAVE] },
 ];

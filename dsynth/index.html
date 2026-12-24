@@ -18,7 +18,7 @@
   <script src="../assets/theme.js?v=1"></script>
   <link rel="stylesheet" href="../assets/style.css?v=25">
   <link rel="stylesheet" href="style.css?v=3">
-  <link rel="stylesheet" href="dsynth.css?v=21">
+  <link rel="stylesheet" href="dsynth.css?v=22">
   <script type="module" src="dsynth.js?v=17"></script>
   <script type="module" src="install.js?v=3"></script>
 </head>
@@ -189,7 +189,7 @@
           <div>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12M9 18a2.500 2.500 0 1 1-2.500-2.500A2.500 2.500 0 0 1 9 18zM20 16a2.500 2.500 0 1 1-2.500-2.500A2.500 2.500 0 0 1 20 16zM4 3v5M1.500 5.500h5"/></svg>
             <p><span class="with-mouse">Drop an audio file here</span><span class="with-touch">Add an audio file</span></p>
-            <div class="row"><button type="button" class="pill" id="drop-file">Choose a file</button><button type="button" class="pill" id="drop-write">Write a song</button></div>
+            <div class="row"><button type="button" class="pill" id="drop-file">Choose a file</button><button type="button" class="pill" id="drop-write">Generate</button></div>
           </div>
         </div>
         <div class="playhead" id="line"></div>
@@ -205,7 +205,7 @@
         <span class="tabs" id="tabs"><button type="button" class="pill" id="tab-notes">Notes</button><button type="button" class="pill" id="tab-sounds">Sounds</button><button type="button" class="pill" id="tab-effects">Effects</button></span>
         <button type="button" class="pill loop-pill" id="clip-loop" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h12l-3-3M20 13v2a3 3 0 0 1-3 3H5l3 3"/></svg>Loop</button>
         <label id="pattern-label">Pattern <select id="pattern"></select></label>
-        <button type="button" class="pill" id="write-clip">Write it for me</button>
+        <button type="button" class="pill" id="write-clip">Generate</button>
         <select id="add-effect" aria-label="Add an effect"></select>
         <button type="button" class="pill" id="plug-upload">Upload a plug-in</button>
         <a class="where" id="plug-example" href="plugins/echo.js" download="my-plugin.js">Get an example to make your own</a>
@@ -229,17 +229,19 @@
       </div>
     </div>
     <div class="writer" id="writer" hidden>
-      <div class="writer-head"><h2>Write a song</h2><button type="button" class="mini close" id="close-writer" aria-label="Close">×</button></div>
+      <div class="writer-head"><h2>Feeling stuck? Try generating</h2><button type="button" class="mini close" id="close-writer" aria-label="Close">×</button></div>
+      <p>Pick what you want, and Dsynth makes it. Anything you made yourself stays.</p>
       <label>Genre <select id="genre-style"></select></label>
-      <label>Drums <select id="drums-style"></select></label>
-      <label>Bass <select id="bass-style"></select></label>
-      <label>Melody <select id="melody-style"></select></label>
-      <label class="tick"><input type="checkbox" id="layered"> Layered, with chords underneath</label>
-      <button type="button" class="pill go" id="write-song">Write a song for me</button>
+      <div class="part drums"><label><input type="checkbox" id="make-drums"> Drums</label><select id="drums-style" aria-label="Drums pattern"></select></div>
+      <div class="part bass"><label><input type="checkbox" id="make-bass"> Bass</label><select id="bass-style" aria-label="Bass pattern"></select></div>
+      <div class="part chords"><label><input type="checkbox" id="make-chords"> Chords</label><select id="chords-style" aria-label="Chords pattern"></select></div>
+      <div class="part melody"><label><input type="checkbox" id="make-melody"> Melody</label><select id="melody-style" aria-label="Melody pattern"></select></div>
+      <label class="tick"><input type="checkbox" id="layered"> Layer extra sounds for a fuller mix</label>
+      <button type="button" class="pill go" id="write-song">Generate</button>
     </div>
     <div class="dock">
       <p id="song-status" class="status" role="status"></p>
-      <div class="group"><button type="button" id="open-writer" aria-expanded="false" aria-controls="writer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/></svg><span>Write a song</span></button></div>
+      <div class="group"><button type="button" id="open-writer" aria-expanded="false" aria-controls="writer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/></svg><span><small>Feeling stuck?</small> Generate</span></button></div>
     </div>
   </section>
 

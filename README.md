@@ -34,6 +34,7 @@ It has three files to open:
   - `dsynth.js` moves between the pages, and opens and saves projects.
   - `sounds.js` is the Sounds page, and `instruments.js` makes the six instruments in the band.
   - `studio.js` is the timeline, and `library.js` is the window of sounds that opens from Add track.
+  - **Generate**, on the timeline, makes any mix of drums, bass, chords and melody. It never changes clips people made themselves, and fits new parts around them. That's `generate()` in `studio.js`.
   - `effects.js` runs effects plug-ins, and `plugins/` has the ones that come with the app.
   - `help.js` is the Help page. To add an answer, edit the `HOW` or `PROBLEMS` list. `settings.js` is the Settings window.
   - `guide.js` is the tutorial and the project ideas. To add an idea, edit the `IDEAS` list.
@@ -60,7 +61,7 @@ VST and AU plug-ins can't run in Dsynth, including in the Windows app.
 - `apps/windows/` puts the whole app inside a Windows program, so it works offline. In that folder, run `npm install`, `node copy-site.js` and `npx electron-builder --win dir --x64 --publish never`, then make the installer with `makensis installer.nsi`. Do this again whenever `dsynth/` changes.
 - On phones, the home page asks people to add Dsynth to their home screen. It's the live site, so there's nothing separate to build.
 - **When you publish a change**, raise the number in `sw.js` and `VERSION` in `install.js` together. Copies of the app that are already open then ask to update.
-- The Download window links to `Dsynth-Setup.exe` in the repository's latest GitHub release. To hide the link, make `WINDOWS_READY` in `install.js` `false`.
+- The Download window links to `Dsynth-Setup.exe` in the repository's latest GitHub release. The link stays hidden until `WINDOWS_READY` in `install.js` is `true`.
 
 ### Sound engine
 

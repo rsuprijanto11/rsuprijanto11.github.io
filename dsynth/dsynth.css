@@ -241,7 +241,9 @@ body:not(.working) :is(.stages, .project-name, .steps .right) { display: none; }
 .writer { position: absolute; z-index: 9; right: 14px; bottom: 66px; display: grid; gap: 12px; width: min(330px, 100% - 28px); padding: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 14px 50px rgba(0,0,0,.4); }
 .writer-head, .library-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .writer label { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--muted); }
-.writer select { width: 190px; } .writer .tick { justify-content: flex-start; }
+.writer select { width: 170px; } .writer .tick { justify-content: flex-start; } .writer p { margin: -6px 0 2px; font-size: 15px; } .writer h2 { font-size: 19px; }
+.part.chords { --clip: #7a48cc; } .part { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-left: 10px; border-left: 4px solid var(--clip); border-radius: 4px; } .writer .part label { flex: 1; justify-content: flex-start; color: var(--ink); font-size: 16px; padding: 6px 0; cursor: pointer; } .part input { width: 19px; height: 19px; accent-color: var(--button); } .part select:disabled { opacity: .4; }
+#open-writer small { margin-right: 5px; opacity: .75; font-size: 14px; }
 
 /* Windows that open over the page */
 .library { width: min(760px, 100% - 28px); height: min(600px, 100dvh - 28px); margin: auto; padding: 0; gap: 0; overflow: hidden; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); }
@@ -334,6 +336,7 @@ body:not(.working) :is(.stages, .project-name, .steps .right) { display: none; }
   .head { padding: 0 6px 0 11px; gap: 6px; } .head .levels input { display: none; } .mini { width: 27px; height: 26px; } .head .levelrow:first-child .mini { width: 22px; height: 22px; }
   .drop { width: calc(100vw - var(--side) - 20px); margin: 10px; padding: 12px 8px; } .drop.empty { padding: 22px 10px; font-size: 16px; } .drop.empty > div { gap: 8px; }
   .dock { gap: 10px; padding: 6px 8px 6px 12px; } .dock .status { flex: 1; font-size: 13px; line-height: 1.3; max-height: 2.6em; overflow: hidden; } .dock .group { height: 38px; }
+  #open-writer small { display: none; }
   .writer { bottom: 58px; right: 8px; width: calc(100% - 16px); max-height: calc(100% - 66px); overflow: auto; gap: 9px; padding: 14px 16px; }
   .panel { max-height: 56%; padding-bottom: 8px; } .panel .tools { position: sticky; top: 0; left: 0; z-index: 5; flex-wrap: nowrap; overflow-x: auto; padding: 8px 10px; background: var(--card); scrollbar-width: none; } .panel .tools > * { flex: none; } .panel .hint { display: none; }
   .panel .close { order: -1; margin: 0; } .tools .phone-only { display: inline-flex; } .phone-only input { width: 90px; }
