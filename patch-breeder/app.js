@@ -1,4 +1,4 @@
-import { SR, BANDS, EXAMPLES, render, trim, detectNote, setTarget as aimAt, randomPatch, breed, rename, toSysex, algorithmOf } from './engine.js';
+import { SR, BANDS, EXAMPLES, render, trim, detectNote, setTarget as aimAt, randomPatch, breed, rename, toSysex, toCartridge, algorithmOf } from './engine.js';
 import { BuiltIn, Hardware, Microphone } from './players.js';
 
 const $ = (id) => document.getElementById(id);
@@ -70,7 +70,7 @@ function show() {
   $('s-match').textContent = ready ? percent(best.score) : '–';
   $('s-gen').textContent = history.length ? history.length - 1 : '–';
   $('s-alg').textContent = ready ? algorithmOf(best.patch) : '–';
-  for (const id of ['play-best', 'save', 'send']) $(id).disabled = !ready;
+  for (const id of ['play-best', 'save-dexed', 'save', 'send']) $(id).disabled = !ready;
   $('restart').disabled = !people.length;
 
   const tiles = $('tiles');
@@ -459,13 +459,20 @@ $('midi-out').onchange = () => hardware.choose($('midi-out').value);
 $('channel').onchange = () => { hardware.channel = +$('channel').value; };
 $('auto').onchange = () => { if (!$('auto').checked) hush(); };
 
-const named = () => rename(people[0].patch, $('name').value || 'BREEDER');
-$('save').onclick = () => {
+const name = () => $('name').value.trim() || 'BREEDER';
+const named = () => rename(people[0].patch, name());
+function download(data, ending) {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([toSysex(named())], { type: 'application/octet-stream' }));
-  link.download = ($('name').value.trim().replace(/[^\w-]+/g, '-') || 'breeder') + '.syx';
+  link.href = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }));
+  link.download = (name().replace(/[^\w-]+/g, '-') + ending).toLowerCase();
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+$('save').onclick = () => download(toSysex(named()), '.syx');
+// Dexed takes 32 patches at a time, so the runners-up fill the other slots
+$('save-dexed').onclick = () => {
+  const others = people.slice(1, 32).filter((p) => p.score != null);
+  download(toCartridge([named(), ...others.map((p, i) => rename(p.patch, `${name().slice(0, 7)} ${i + 2}`))]), '-dexed.syx');
 };
 $('send').onclick = () => {
   if (run) return say('Pause first, then send the patch.', true);

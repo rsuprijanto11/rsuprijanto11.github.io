@@ -76,6 +76,38 @@ inline std::vector<uint8_t> toSysex(const Patch& p, int channel = 0) {
   return m;
 }
 
+// 32 voice bulk dump, or "cartridge": each patch squeezed into 128 bytes. Software like Dexed loads these.
+// On a real DX7 this replaces all 32 saved patches. Slots without a patch get a silent one.
+inline std::vector<uint8_t> toCartridge(const std::vector<Patch>& patches) {
+  std::vector<uint8_t> m = {0xf0, 0x43, 0x00, 0x09, 0x20, 0x00};
+  for (size_t slot = 0; slot < 32; slot++) {
+    Patch p = blankPatch();
+    if (slot < patches.size()) p = patches[slot];
+    else setName(p, "EMPTY");
+    const auto put = [&](int v) { m.push_back(uint8_t(v)); };
+    for (int op = 5; op >= 0; op--) {
+      const uint8_t* o = &p[opBase(op)];
+      for (int i = 0; i < 11; i++) put(o[i]);          // envelope and level scaling
+      put(o[12] << 2 | o[11]);                         // level scaling curves
+      put(o[DETUNE] << 3 | o[RATE_SCALING]);
+      put(o[15] << 2 | o[14]);                         // velocity and tremolo sensitivity
+      put(o[OUTPUT_LEVEL]);
+      put(o[COARSE] << 1 | o[FIXED]);
+      put(o[FINE]);
+    }
+    for (int i = 126; i < 135; i++) put(p[i]);         // pitch envelope and algorithm
+    put(p[136] << 3 | p[FEEDBACK]);                    // oscillator restart
+    for (int i = 137; i < 141; i++) put(p[i]);         // LFO speed, delay and depths
+    put(p[143] << 4 | p[142] << 1 | p[141]);           // vibrato sensitivity, LFO shape and restart
+    for (int i = 144; i < PATCH_SIZE; i++) put(p[i]);  // transpose and name
+  }
+  int sum = 0;
+  for (size_t i = 6; i < m.size(); i++) sum += m[i];
+  m.push_back(uint8_t(-sum & 127));
+  m.push_back(0xf7);
+  return m;
+}
+
 // "2>1" means operator 2 modulates operator 1. Then the operators you hear, then the feedback path (from, to).
 struct Algorithm { const char *links, *heard, *feedback; };
 constexpr Algorithm ALGORITHMS[32] = {

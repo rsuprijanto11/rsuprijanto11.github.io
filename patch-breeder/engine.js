@@ -67,6 +67,11 @@ export function toSysex(patch, channel = 0) {
   putPatches([patch]);
   return bytes(cpp.sysex(channel), PATCH_SIZE + 8).slice();
 }
+// Up to 32 patches in one file
+export function toCartridge(patches) {
+  putPatches(patches.slice(0, 32));
+  return bytes(cpp.cartridge(), 4104).slice();
+}
 export const algorithmOf = (patch) => patch[134] + 1;
 
 function text(at) {

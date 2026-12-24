@@ -2,5 +2,5 @@
 patch-breeder
 main
 *.exe
-best.syx
+best*.syx
 best.wav

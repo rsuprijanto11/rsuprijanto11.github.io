@@ -49,6 +49,8 @@ char* EXPORT(nameSpace)() { return name; }   // 10 letters
 void EXPORT(namePatch)() { setName(patches[0], std::string(name, 10)); }
 const uint8_t* EXPORT(sysex)(int channel) { message = toSysex(patches[0], channel); return message.data(); }
 
+const uint8_t* EXPORT(cartridge)() { message = toCartridge(patches); return message.data(); }
+
 int EXPORT(exampleCount)() { return int(std::size(EXAMPLES)); }
 const char* EXPORT(exampleName)(int i) { return EXAMPLES[i].name; }
 int EXPORT(exampleNote)(int i) { return EXAMPLES[i].note; }

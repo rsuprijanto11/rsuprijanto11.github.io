@@ -12,7 +12,7 @@
   <script src="../assets/theme.js?v=1"></script>
   <link rel="stylesheet" href="../assets/style.css?v=25">
   <link rel="stylesheet" href="style.css?v=2">
-  <script type="module" src="app.js?v=3"></script>
+  <script type="module" src="app.js?v=4"></script>
 </head>
 <body>
 
@@ -100,10 +100,11 @@
       <div id="keys" class="keys" aria-label="Keyboard"></div>
       <div class="row">
         <label>Name <input type="text" id="name" maxlength="10" value="BREEDER" size="11" spellcheck="false" autocomplete="off"></label>
-        <button type="button" class="pill go" id="save" disabled>Download .syx</button>
+        <button type="button" class="pill go" id="save-dexed" disabled>Download for Dexed</button>
+        <button type="button" class="pill" id="save" disabled>Download for DX7 or TX7</button>
         <button type="button" class="pill" id="send" hidden disabled>Send to synth</button>
       </div>
-      <p class="hint">A .syx file loads into a DX7, a TX7, or a software DX7 such as Dexed. Other synths will sound close, not identical.</p>
+      <p class="hint">Dexed is a free DX7 plugin for music software. Its file holds your best patch first, then up to 31 runners-up. Don't send that one to a real DX7, because it replaces every saved patch. Other synths will sound close, not identical.</p>
     </section>
   </div>
 

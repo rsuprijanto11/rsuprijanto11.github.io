@@ -132,8 +132,14 @@ int main(int argc, char** argv) try {
   }
 
   writeFile("best.syx", toSysex(people[0].patch));
+  std::vector<Patch> best;
+  for (size_t i = 0; i < std::min<size_t>(32, people.size()); i++) {
+    best.push_back(people[i].patch);
+    setName(best[i], "BREED " + std::to_string(i + 1));
+  }
+  writeFile("best-dexed.syx", toCartridge(best));
   writeWav("best.wav", render(people[0].patch, note));
-  std::cout << "Saved best.syx (the patch) and best.wav (how it sounds).\n";
+  std::cout << "Saved best.syx (for a DX7 or TX7), best-dexed.syx (for Dexed) and best.wav (how it sounds).\n";
 } catch (const std::exception& e) {
   std::cerr << e.what() << "\n";
   return 1;
