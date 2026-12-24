@@ -1,8 +1,9 @@
-// Plays patches on the built-in synth and scores them against the target, away from the page's main thread
-import { render } from './dx7.js';
-import { analyse, match } from './analysis.js';
+// Plays patches on the built-in synth and scores them, away from the page's main thread
+const loading = import('./engine.js');
 
-onmessage = ({ data: { id, target, note, patch } }) => {
-  const { mels, mfcc, frames } = analyse(render(patch, note));
-  postMessage({ id, mels, score: match(target, { mfcc, frames }) }, [mels.buffer]);
+onmessage = async ({ data: { target, id, note, patch } }) => {
+  const engine = await loading;
+  if (target) { engine.setTarget(target); return; }
+  const { score, mels } = engine.scoreSound(engine.render(patch, note));
+  postMessage({ id, score, mels }, [mels.buffer]);
 };

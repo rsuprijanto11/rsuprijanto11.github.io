@@ -1,0 +1,6 @@
+# Made by building or running main.cpp
+patch-breeder
+main
+*.exe
+best.syx
+best.wav

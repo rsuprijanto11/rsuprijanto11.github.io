@@ -1,23 +1,21 @@
-import { SR, render, toSysex, setName, algorithmOf } from './dx7.js';
-import { analyse, trim, detectNote, BANDS } from './analysis.js';
-import { randomPatch, breed } from './evolve.js';
+import { SR, BANDS, EXAMPLES, render, trim, detectNote, setTarget as aimAt, randomPatch, breed, rename, toSysex, algorithmOf } from './engine.js';
 import { BuiltIn, Hardware, Microphone } from './players.js';
-import { EXAMPLES } from './examples.js';
 
 const $ = (id) => document.getElementById(id);
 const percent = (v) => Math.round(v * 100) + '%';
 const mic = new Microphone(), builtIn = new BuiltIn(), hardware = new Hardware(mic);
 
-const target = { sound: null, shape: null };
+let target = null;      // the sound to match
 let people = [];        // the population, as { patch, score, mels, audio }
 let history = [];       // one { best, mid } per generation
 let run = null;         // the current run, or null when paused
 let changed = false;    // settings changed, so every patch needs scoring again
+const MOST = 3;         // longest sound to match, in seconds
 let recording = null;
 let own = null;         // your own sound, at full length
 
 const usingMidi = () => $('synth').value === 'midi';
-const noteSettings = () => ({ note: +$('note').value, hold: +$('hold').value, length: target.sound.length / SR });
+const noteSettings = () => ({ note: +$('note').value, hold: +$('hold').value, length: target.length / SR });
 
 function say(text, bad = false) {
   $('status').textContent = text;
@@ -169,7 +167,7 @@ async function scoreAll(me, list) {
   let next = 0, done = 0;
   await Promise.all(Array.from({ length: player.size }, async () => {
     while (next < todo.length && run === me) {
-      const person = todo[next++], result = await player.score(person.patch, target.shape, settings);
+      const person = todo[next++], result = await player.score(person.patch, settings);
       if (run !== me) return;
       Object.assign(person, { score: result.score, mels: result.mels, audio: result.audio });
       done++;
@@ -223,8 +221,8 @@ async function evolve(me) {
       finishGeneration();
     }
     while (run === me) {
-      const { survivors, children } = breed(people, +$('rate').value);
-      const next = [...survivors, ...children.map((patch) => ({ patch, score: null }))];
+      const { survivors, children } = breed(people.map((p) => p.patch), +$('rate').value);
+      const next = [...people.slice(0, survivors), ...children.map((patch) => ({ patch, score: null }))];
       if (usingMidi()) { people = next; show(); }
       if (!await scoreAll(me, next)) return;
       people = next;
@@ -273,11 +271,11 @@ function explain(e) {
 
 /* ---------- Target ---------- */
 function setTarget(sound, { note, hold } = {}) {
-  const cut = trim(sound);
+  const cut = trim(sound, MOST);
   if (cut.length < SR * 0.05) throw new Error('That was too quiet or too short to use.');
-  target.sound = cut;
-  target.shape = analyse(cut);
-  draw($('target-pic'), target.shape.mels);
+  target = cut;
+  builtIn.setTarget(cut);
+  draw($('target-pic'), aimAt(cut));
   const heard = note ?? detectNote(cut), seconds = cut.length / SR;
   $('note').value = Math.min(96, Math.max(24, heard ?? 60));
   $('hold').max = Math.max(0.1, seconds).toFixed(1);
@@ -295,8 +293,7 @@ function chooseSound() {
   else usePart();
 }
 
-// Matches up to 3 seconds of your sound, from wherever the slider is
-const MOST = 3;
+// Matches your sound from wherever the slider is
 function showPart() { $('from-out').textContent = (+$('from').value).toFixed(1) + ' s'; }
 function usePart() {
   showPart();
@@ -431,7 +428,7 @@ for (let c = 0; c < 16; c++) $('channel').add(new Option(c + 1, c));
 
 $('run').onclick = () => (run ? pause() : start());
 $('restart').onclick = () => { startOver(); lock(); };
-$('play-target').onclick = () => play(target.sound);
+$('play-target').onclick = () => play(target);
 $('play-best').onclick = () => hear(people[0]);
 $('tiles').onclick = (e) => {
   const tile = e.target.closest('.tile');
@@ -442,7 +439,7 @@ $('tiles').onclick = (e) => {
 };
 $('example').onchange = chooseSound;
 $('from').oninput = showPart;
-$('from').onchange = () => { if (usePart()) play(target.sound); else hush(); };
+$('from').onchange = () => { if (usePart()) play(target); else hush(); };
 $('record').onclick = toggleRecording;
 $('open').onclick = () => $('file').click();
 $('file').onchange = () => { openFile($('file').files[0]); $('file').value = ''; };
@@ -462,7 +459,7 @@ $('midi-out').onchange = () => hardware.choose($('midi-out').value);
 $('channel').onchange = () => { hardware.channel = +$('channel').value; };
 $('auto').onchange = () => { if (!$('auto').checked) hush(); };
 
-const named = () => { const p = people[0].patch.slice(); setName(p, $('name').value || 'BREEDER'); return p; };
+const named = () => rename(people[0].patch, $('name').value || 'BREEDER');
 $('save').onclick = () => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([toSysex(named())], { type: 'application/octet-stream' }));

@@ -13,8 +13,10 @@ Plain HTML and CSS, with no build step.
 - `assets/models/`: 3D model files for the gym timer enclosure.
 - `assets/code/`: downloadable code and Wokwi diagrams.
 - `patch-breeder/`: a web app that evolves DX7 synth patches to match a sound. Nothing on the site links to it yet.
-  - `dx7.js` is the patch format and built-in synth, `analysis.js` compares sounds, and `evolve.js` does the breeding.
-  - `players.js` plays patches on the built-in synth or a real one, and `app.js` runs the page.
+  - `cpp/` is the engine, in C++: `dx7.hpp` is the patch format and synth, `analysis.hpp` compares sounds, `evolve.hpp` does the breeding, and `examples.hpp` has the example sounds.
+  - The page runs that engine as `engine.wasm`. After changing the C++, rebuild it with `cpp/build.sh`, which needs [Emscripten](https://emscripten.org/docs/getting_started/downloads.html).
+  - `cpp/main.cpp` is the same engine without the page. It needs only a C++17 compiler, and the command is at the top of the file.
+  - The JavaScript runs the page: `app.js` is the buttons and pictures, `players.js` handles MIDI and the microphone, and `engine.js` connects to the C++.
   - It needs a web server, so to try it locally run `python3 -m http.server` and open http://localhost:8000/patch-breeder/
 
 To add a project, add its section, then add it to the carousel, the Projects menu, the footer and the carousel dashes.

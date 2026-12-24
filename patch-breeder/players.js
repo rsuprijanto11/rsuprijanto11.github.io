@@ -1,7 +1,6 @@
 // Two ways to play and score a patch: the built-in synth, or a real one over MIDI and a microphone.
-// Both have score(patch, target, note), which resolves to { score, mels, audio }.
-import { SR, toSysex } from './dx7.js';
-import { analyse, match, trim } from './analysis.js';
+// Both have score(patch, note), which resolves to { score, mels, audio }.
+import { SR, toSysex, trim, scoreSound } from './engine.js';
 
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -20,11 +19,12 @@ export class BuiltIn {
       return w;
     });
   }
-  score(patch, target, note) {
+  setTarget(sound) { for (const w of this.workers) w.postMessage({ target: sound }); }
+  score(patch, note) {
     const id = this.next++;
     return new Promise((done, fail) => {
       this.waiting.set(id, { done, fail });
-      this.workers[id % this.size].postMessage({ id, target, note, patch });
+      this.workers[id % this.size].postMessage({ id, note, patch });
     });
   }
 }
@@ -88,12 +88,11 @@ export class Hardware {
     output.send([0x90 | channel, note, 100]);
     try { await wait(hold * 1000); } finally { output.send([0x80 | channel, note, 0]); }
   }
-  async score(patch, target, note) {
+  async score(patch, note) {
     this.mic.start();
     await this.play(patch, note);
     await wait((note.length - note.hold) * 1000 + 300);
     const heard = trim(await this.mic.stop(), note.length, false);
-    const sound = analyse(heard);
-    return { score: match(target, sound), mels: sound.mels, audio: heard };
+    return { ...scoreSound(heard), audio: heard };
   }
 }
