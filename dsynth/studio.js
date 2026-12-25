@@ -126,9 +126,9 @@ function addClip(track, start, size = BAR, notes = []) {
 /* ---------- Writing music ---------- */
 // What each kind of section is called, and how big it should feel
 // `y` is a part you made yourself, which everything else joins in with.
-const SECTIONS = { u: ['Build-up', 3], y: ['Verse', 1], i: ['Intro', 0], v: ['Verse', 1], c: ['Chorus', 2], b: ['Break', 0], d: ['Drop', 2], o: ['Outro', 0] };
+const SECTIONS = { u: ['Build-up', 3], e: ['Second drop', 4], y: ['Verse', 1], i: ['Intro', 0], v: ['Verse', 1], c: ['Chorus', 2], b: ['Break', 0], d: ['Drop', 2], o: ['Outro', 0] };
 // Which sections each part plays in, so the song builds up and drops back
-const PLAYS_IN = { drums: 'yivcudo', bass: 'yvcdb', melody: 'yvcudbo', chords: 'yicudb' };
+const PLAYS_IN = { drums: 'yivcudeo', bass: 'yvcdeb', melody: 'yvcudebo', chords: 'yicudeb' };
 const energyOf = (label) => Object.values(SECTIONS).find(([name]) => name === label)?.[1] ?? 1;
 const scale = () => MOODS[song.mood];
 const chords = () => (song.chords ??= newChords(scale()));
@@ -181,14 +181,15 @@ function generate(wanted) {
   }
 
   // Every chorus uses the same notes, and so does every verse, so the song has something to remember
+  const big = (energy) => (energy === 4 ? 2 : energy);   // tunes and chords treat both drops the same
   const partFor = (kind, energy, start) => (written[kind + energy] ??= {
     drums: () => writeDrums(style.drums, energy).filter((n) => !isOff(n.row)),
     bass: () => {
       const kicks = Uint8Array.from({ length: FOUR_BARS }, (_, i) => hasKick(start + i));
       return writeBass(style.bass, scale(), song.chords, kicks.includes(1) ? kicks : kicksIn(partFor('drums', energy, start)));
     },
-    melody: () => writeMelody(style.genre, style.melody, energy, scale(), song.chords),
-    chords: () => writeChords(energy),
+    melody: () => writeMelody(style.genre, style.melody, big(energy), scale(), song.chords),
+    chords: () => writeChords(big(energy)),
   }[kind]());
 
   let first;
@@ -203,7 +204,9 @@ function generate(wanted) {
     for (const [, letter, bars] of song.plan.matchAll(/(\w)(\d+)/g)) {
       const [label, energy] = SECTIONS[letter], length = bars * BAR;
       const rests = kind === 'bass' && letter === 'b' && style.bass === GROWLS;   // so the next drop hits harder
-      const notes = PLAYS_IN[kind].includes(letter) && !rests ? partFor(kind, kind === 'melody' && letter === 'b' ? 2 : energy, start) : [];
+      const last = letter === 'u' && kind !== 'drums' ? FOUR_BARS - 6 : FOUR_BARS;   // your sound gets the end of a build-up to itself
+      const notes = (PLAYS_IN[kind].includes(letter) && !rests ? partFor(kind, kind === 'melody' && letter === 'b' ? 2 : energy, start) : [])
+        .filter((n) => n.at < last).map((n) => ({ ...n, len: Math.min(n.len, last - n.at) }));
       let spaces = notes.length ? [[start, start + length]] : [];
       for (const c of own) spaces = spaces.flatMap(([from, to]) => [[from, Math.min(to, c.start)], [Math.max(from, Math.ceil(endOf(c) - 1e-6)), to]]).filter(([from, to]) => to > from);
       for (const [from, to] of spaces) {
@@ -228,7 +231,7 @@ function writeClip(clip, style) {
   else if (track.kind === 'bass') {
     const kicks = Uint8Array.from({ length: FOUR_BARS }, (_, i) => hasKick(clip.start + i));
     notes = writeBass(style, scale(), around, kicks.includes(1) ? kicks : kicksIn(writeDrums(song.style.drums, 1)));
-  } else notes = writeMelody(song.style.genre, style, energy, scale(), around);
+  } else notes = writeMelody(song.style.genre, style, Math.min(energy, 2), scale(), around);
   for (const c of twins.length ? twins : [clip]) {
     c.size = c.length <= BAR ? BAR : c.length <= BAR * 2 ? BAR * 2 : FOUR_BARS;
     c.skip = 0;
@@ -345,10 +348,14 @@ export function playRow(kind, row, track = { kind }) {
 const playedBy = (track, clip) => (clip?.layers ? { ...track, layers: clip.layers } : track);
 const isHeard = (t) => (song.tracks.some((x) => x.solo) ? t.solo : !t.mute);
 // One volume and pan control per track, all joined into one output
+const CLIP = Float32Array.from({ length: 2049 }, (_, i) => Math.tanh(1.9 * (i / 1024 - 1)) / 1.12);
 function busesFor(context, out) {
-  const all = context.createGain(), dip = context.createGain(), buses = new Map();
-  all.connect(out);
-  dip.connect(all);
+  const all = context.createGain(), dip = context.createGain(), thin = context.createBiquadFilter(), solid = context.createWaveShaper(), buses = new Map();
+  thin.type = 'highpass';
+  thin.frequency.value = 10;
+  solid.oversample = '2x';
+  dip.connect(thin).connect(all);
+  all.connect(solid).connect(out);
   // Joins a track's effects together between its volume and its pan. Ones that are still loading are left out until they're ready.
   const join = (t, bus) => {
     const wanted = (t.effects ?? []).filter((e) => !e.off && plugs.has(e.id)), use = wanted.filter((e) => isLoaded(context, e.id)), key = use.map((e) => e.id).join();
@@ -362,6 +369,7 @@ function busesFor(context, out) {
     } else use.forEach((e, i) => bus.nodes[i]?.port.postMessage({ ...e.knobs }));
   };
   const set = () => {
+    solid.curve = song.pump ? CLIP : null;   // shaves the tallest peaks off, so the drop feels solid
     for (const t of song.tracks) {
       if (!buses.has(t.id)) {
         const gain = context.createGain(), pan = context.createStereoPanner();
@@ -379,7 +387,9 @@ function busesFor(context, out) {
     dip.gain.setTargetAtTime(0.22, when, 0.004);
     dip.gain.setTargetAtTime(1, when + 0.06, 0.07);
   };
-  return { all, buses, set, duck };
+  // Takes the low notes out of the tunes and chords during a build-up, a little more each step, so the drop brings them back
+  const build = (along, when) => thin.frequency.setTargetAtTime(along == null ? 10 : 30 * 25 ** along, when, along == null ? 0.003 : 0.05);
+  return { all, buses, set, duck, build };
 }
 const audioBuffers = new Map();
 function audioBuffer(id) {
@@ -393,10 +403,14 @@ const SWING = [0, 0.4, 0.67, 0.5];
 function strength(clip, track, at) {
   if (!song.pump || !clip.label) return 1;
   const lead = track.kind === 'drums' || track.kind === 'bass';
-  return { Drop: lead ? 1 : 0.35, 'Build-up': 0.25 + 0.35 * (at - clip.start) / clip.length, Break: 0.45, Verse: 0.7, Chorus: lead ? 1 : 0.6 }[clip.label] ?? 0.35;
+  return { Drop: lead ? 1 : 0.35, 'Second drop': lead ? 1 : 0.4, 'Build-up': 0.25 + 0.35 * (at - clip.start) / clip.length, Break: 0.45, Verse: 0.7, Chorus: lead ? 1 : 0.6 }[clip.label] ?? 0.35;
 }
 // Starts everything that begins on a step. `entry` means playback jumped here, so recordings start part way in.
 function fireStep(context, mix, at, when, entry, stopAt) {
+  if (song.pump) {
+    const rise = song.clips.find((c) => c.label === 'Build-up' && at >= c.start && at < endOf(c));
+    mix.build(rise ? (at - rise.start) / rise.length : null, when);
+  }
   for (const c of song.clips) {
     if (at < c.start || at >= endOf(c)) continue;
     const track = trackOf(c.track), bus = mix.buses.get(c.track)?.gain;

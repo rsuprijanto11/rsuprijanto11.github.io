@@ -2,7 +2,7 @@
 // They run in an audio worklet: a sealed-off part of the browser with no internet, files, storage or page.
 import { keepPlugs, recallPlugs } from './files.js';
 
-const BUILT_IN = ['echo', 'reverb', 'robot', 'crunch'], MOST_PLUGS = 20, MOST_KNOBS = 8;
+const BUILT_IN = ['echo', 'reverb', 'robot', 'crunch', 'squash'], MOST_PLUGS = 20, MOST_KNOBS = 8;
 export const plugs = new Map();            // { id, name, knobs, code, own }
 
 // The plug-in's code goes inside a function, then gets wrapped as something the browser can play sound through

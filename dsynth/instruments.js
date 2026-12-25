@@ -35,6 +35,19 @@ export function rowName(kind, row, mood) {
 }
 
 export const loudest = (sound) => sound.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
+// Spreads everything above the deep notes to the left and right. Played on one speaker, it adds up to the same sound.
+function wideBuffer(sound) {
+  const buffer = new AudioBuffer({ length: Math.max(1, sound.length), sampleRate: SR, numberOfChannels: 2 }), late = Math.round(0.011 * SR);
+  const [left, right] = [buffer.getChannelData(0), buffer.getChannelData(1)], high = new Float32Array(sound.length), cut = 1 - Math.exp(-2 * Math.PI * 260 / SR);
+  for (let i = 0, low = 0; i < sound.length; i++) {
+    low += cut * (sound[i] - low);
+    high[i] = sound[i] - low;
+    const side = 0.6 * (i < late ? 0 : high[i - late]);
+    left[i] = sound[i] + side;
+    right[i] = sound[i] - side;
+  }
+  return buffer;
+}
 export function toBuffer(sound) {
   const buffer = new AudioBuffer({ length: Math.max(1, sound.length), sampleRate: SR });
   buffer.copyToChannel(sound, 0);
@@ -123,7 +136,7 @@ export function soundOf(name, note = null, octave = 0, hold = 0.5) {
       const middle = slot === MELODY ? 60 : 36, pitch = Math.min(108, Math.max(12, (note ?? middle) + octave * 12));
       sound = fadeOut(render(source, { note: pitch, hold, length: hold + 0.4 }).map((v) => v * 0.9 / loudnessOf(ref, source, middle)), 0.05);
     }
-    notes.set(key, toBuffer(sound));
+    notes.set(key, growls ? wideBuffer(sound) : toBuffer(sound));
   }
   return notes.get(key);
 }

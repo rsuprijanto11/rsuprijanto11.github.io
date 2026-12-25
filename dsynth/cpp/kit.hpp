@@ -137,18 +137,25 @@ inline Sound playAtPitch(const Sound& source, double note, double seconds) {
 
 // Bends any sound into a growling bass. Tiny slices of it, repeated at the note's frequency, keep its character.
 // Then it's overdriven, and pushed through a filter shaped like a mouth that opens and closes in time with the beat.
-// Short notes bark, middling ones say "yow", and long ones wobble. A clean low tone underneath gives it weight.
+// Short notes bark, middling ones say "yow", and long ones wobble. A clean, very deep tone underneath gives it weight.
 inline Sound growl(const Sound& source, double note, double seconds, double stepsPerSecond) {
   const int n = std::max(1, int(seconds * SR));
   Sound out(n), even(source.size());
   if (source.size() < 64) return out;
-  // Level the sound out, so quiet parts growl as much as loud ones
-  double loud = 0.02;
-  for (float v : source) loud = std::max(loud, std::abs(double(v)) * 0.1);
-  const double floor = loud;
+  // Squash the low, middle and high parts separately, so every little gurgle in it comes out as loud as the rest
+  double peak = 0.02, lows = 0, rest = 0, loud[3] = {};
+  for (float v : source) peak = std::max(peak, std::abs(double(v)));
+  const double cutLow = 1 - std::exp(-2 * PI * 220 / SR), cutHigh = 1 - std::exp(-2 * PI * 2500 / SR);
   for (size_t i = 0; i < source.size(); i++) {
-    loud = std::max({std::abs(double(source[i])), loud * 0.9995, floor});
-    even[i] = float(source[i] / loud);
+    lows += cutLow * (source[i] - lows);
+    rest += cutHigh * (source[i] - rest);
+    const double parts[] = {lows, rest - lows, source[i] - rest};
+    double sum = 0;
+    for (int k = 0; k < 3; k++) {
+      loud[k] = std::max({std::abs(parts[k]), loud[k] * 0.9993, peak * 0.04});
+      sum += parts[k] / loud[k] * (k == 1 ? 0.6 : 0.35);
+    }
+    even[i] = float(sum);
   }
   const auto at = [&](double place) {
     const size_t a = size_t(std::max(0.0, place)) % even.size(), b = (a + 1) % even.size();
@@ -183,8 +190,8 @@ inline Sound growl(const Sound& source, double note, double seconds, double step
     low1 += cut * (s - low1);
     low2 += cut * (low1 - low2);
     const double x = std::min(1.0, open * 2), y = std::max(0.0, open * 2 - 1);
-    const double peaks[] = {300 + 430 * x - 350 * y, 800 + 350 * x + 950 * y, 2300 + 200 * x + 400 * y}, strong[] = {1.5, 1.3, 0.8};
-    double mouth = 0.45 * low2;
+    const double peaks[] = {300 + 430 * x - 350 * y, 800 + 350 * x + 950 * y, 2300 + 200 * x + 400 * y}, strong[] = {1.4, 1.7, 1.9};
+    double mouth = 0.4 * low2 + (0.1 + 0.35 * open) * (s - low1) * std::min(1.0, 0.25 + open);   // the last part is bite
     for (int k = 0; k < 3; k++) {
       const double f = 2 * std::sin(PI * peaks[k] / SR);
       hold[k] += f * band[k];
@@ -195,7 +202,7 @@ inline Sound growl(const Sound& source, double note, double seconds, double step
     block = dirty - before + 0.985 * block;              // leaves the lowest notes to the clean tone
     before = dirty;
     const double level = steps <= 2.2 ? std::exp(-3 * along) : 0.75 + 0.25 * open;
-    out[i] = float(0.8 * block * level + 0.42 * std::sin(2 * PI * phase * (hz > 90 ? 0.5 : 1)) * std::min(1.0, t / 0.008));
+    out[i] = float(0.8 * block * level + 0.62 * std::sin(2 * PI * phase * (hz > 110 ? 0.25 : hz > 58 ? 0.5 : 1)) * std::min(1.0, t / 0.008));
   }
   const int fade = std::min(n, int(0.012 * SR));
   for (int i = 0; i < fade; i++) out[n - 1 - i] *= float(i) / fade;

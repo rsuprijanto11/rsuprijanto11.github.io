@@ -17,7 +17,7 @@ enum MelodyStyle { HOOK, ARPEGGIO, ANSWER, HELD_MELODY, RIFF, CHORDS };
 inline const char* const MELODY_STYLES[] = {"Catchy hook", "Broken chords", "Call and answer", "Long notes", "Riff", "Full chords"};
 
 // Drum patterns are one or two bars: x always plays, ? sometimes plays, and o plays only in the big sections.
-// Sections are a letter and a number of bars: intro, verse, chorus, break, build-up (u), drop and outro.
+// Sections are a letter and a number of bars: intro, verse, chorus, break, build-up (u), drop, second drop (e) and outro.
 struct Genre {
   const char* name;
   int slowest, fastest;            // beats per minute
@@ -54,9 +54,9 @@ inline const Genre GENRES[] = {
   {"Rock", 112, 138, 1, 0, STEADY, RIFF,
     "x.....x.x.......x.x...x.x.......", "....x.......x...", "x.x.x.x.x.x.x.x.", "o...............................",
     {"x.x..x.xx.......", "x..x..x.x.x....."}, "i4v8c8v8c8"},
-  {"Growl bass", 140, 148, 1, 0, GROWLS, ANSWER,
-    "x.....x...o.....x..x......x.....", "........x.......", "x.x.x.x.x.x.x.xxx.x.xxx.x.x.x.x.", "x.............................o.",
-    {"x..x..x...x.....", "x.....x..x..x..."}, "i4u4d8b4u4d8o4"},
+  {"Growl bass", 134, 137, 1, 0, GROWLS, ANSWER,
+    "x.x.......xo....x.x.......x.....", "........x......o....o...x..o....", "x.x.x.x.x.x.x.xxx.x.xxx.x.x.x.x.", "x...............................",
+    {"x..x..x...x.....", "x.....x..x..x..."}, "i4u4d8b4u4e8o4"},
 };
 
 // Four chords, as the row each is built on. Which ones sound good depends on the scale.
@@ -88,14 +88,33 @@ inline void holdNotes(Part& part, int most) {
 }
 inline void add(Part& part, int row, int at) { part.push_back({uint8_t(row), uint8_t(at), 1}); }
 
-// `energy` is 0 for quiet sections, 1 for verses, 2 for choruses and drops, and 3 for a build-up
+// Heavy drops hold their breath: everything stops for half a beat every two bars, and your sound pokes through the gap
+constexpr int PHRASE = BAR * 2, GAP = 2;
+inline void cutPhrases(Part& part, bool drums = true) {
+  part.erase(std::remove_if(part.begin(), part.end(), [](const Written& n) { return n.at % PHRASE >= PHRASE - GAP; }), part.end());
+  for (Written& n : part) n.len = uint8_t(std::min(int(n.len), PHRASE - GAP - n.at % PHRASE));
+  if (drums) for (int at = PHRASE - GAP; at < LENGTH; at += PHRASE) add(part, 3, at);
+}
+
+// `energy` is 0 for quiet sections, 1 for verses, 2 for choruses and drops, 3 for a build-up, and 4 for a second drop
 inline Part writeDrums(const Genre& g, int energy) {
   Part part;
   if (energy == 3) {
     // The snare doubles its speed, then doubles it again. Everything stops, your sound plays alone, and the drop lands.
-    for (int at = 0; at < LENGTH - 4; at += at < BAR * 2 ? 4 : at < BAR * 3 ? 2 : 1) add(part, 1, at);
+    for (int at = 0; at < LENGTH - 6; at += at < BAR * 2 ? 4 : at < BAR * 3 ? 2 : 1) add(part, 1, at);
     for (int at = 0; at < BAR * 3; at += 4) add(part, 0, at);
-    for (int at : {0, BAR * 2, LENGTH - 4}) add(part, 3, at);
+    for (int at : {0, BAR * 2, LENGTH - 6}) add(part, 3, at);
+    return part;
+  }
+  // A second drop changes the beat completely: a kick on every beat, claps, and hats in between
+  if (energy == 4) {
+    const bool busy = chance() < 0.5;
+    for (int at = 0; at < LENGTH; at++) {
+      if (at % 4 == 0) add(part, 0, at);
+      if (at % 8 == 4) add(part, 1, at);
+      if (at % 4 == 2 || (busy && at % 2)) add(part, 2, at);
+    }
+    cutPhrases(part);
     return part;
   }
   const char* lines[] = {g.kick, g.snare, g.hat, g.yours};
@@ -110,7 +129,8 @@ inline Part writeDrums(const Genre& g, int energy) {
       if (c == 'x' || (c == 'o' && energy == 2) || (c == '?' && maybe[at % (BAR * 2)])) add(part, row, at);
     }
   }
-  if (energy > 0) {
+  if (energy == 2 && g.bass == GROWLS) cutPhrases(part);
+  else if (energy > 0) {
     // A fill at the end of the fourth bar leads into whatever comes next
     constexpr const char* FILLS[] = {"x.xx", "..xx", "xxxx"};
     const std::string fill = FILLS[pick(3)];
@@ -129,12 +149,18 @@ inline Part writeBass(const Harmony& h, BassStyle style, const uint8_t* kick) {
     static const std::vector<Bark> IDEAS[] = {{{0, 3}, {3, 1}, {4, 4}, {10, 6}}, {{0, 6}, {6, 2}, {10, 2}, {12, 4}}, {{0, 4}, {4, 2}, {6, 2}, {9, 1}, {10, 6}}};
     static const std::vector<Bark> REPLIES[] = {{{0, 8}, {10, 1}, {11, 1}, {12, 4}}, {{0, 2}, {2, 2}, {4, 4}, {9, 1}, {10, 2}, {13, 3}}, {{0, 3}, {3, 3}, {6, 2}, {10, 3}, {13, 3}}};
     static const std::vector<Bark> FILLS[] = {{{0, 8}, {8, 8}}, {{0, 1}, {1, 1}, {2, 2}, {4, 4}, {9, 1}, {10, 1}, {11, 1}, {12, 1}, {13, 1}, {14, 2}}, {{0, 12}, {12, 2}, {14, 2}}};
+    // Over a kick on every beat, the growls answer it from the gaps instead
+    static const std::vector<Bark> ROLLS[] = {{{2, 2}, {6, 2}, {10, 2}, {14, 2}}, {{2, 1}, {3, 1}, {6, 2}, {10, 1}, {11, 1}, {14, 2}}, {{1, 3}, {5, 3}, {9, 3}, {13, 3}}};
+    int beats = 0;
+    for (int at = 0; at < LENGTH; at += 4) beats += kick[at] != 0;
     const std::vector<Bark>*bars[] = {&IDEAS[pick(3)], &REPLIES[pick(3)], nullptr, &FILLS[pick(3)]};
     bars[2] = bars[0];
+    if (beats >= 14) { bars[0] = bars[2] = &ROLLS[pick(3)]; bars[1] = &ROLLS[pick(3)]; }
     for (int bar = 0; bar < BARS; bar++) {
       const int root = bar < 2 ? h.chords[0] : h.chords[bar];   // staying on one note at first makes the drop feel heavy
       for (const Bark& b : *bars[bar]) part.push_back({uint8_t(b.len == 1 ? root + 5 : root), uint8_t(bar * BAR + b.at), uint8_t(b.len)});
     }
+    cutPhrases(part, false);
     return part;
   }
   const bool high = chance() < 0.5;                     // whether jumps go to the octave or the fifth
