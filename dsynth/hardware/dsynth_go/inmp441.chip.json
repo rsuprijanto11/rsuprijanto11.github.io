@@ -1,0 +1,19 @@
+{
+  "name": "Microphone",
+  "author": "Ryan Suprijanto",
+  "pins": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "GND",
+    "VDD",
+    "SD",
+    "WS",
+    "SCK",
+    "L/R"
+  ],
+  "controls": []
+}

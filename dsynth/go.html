@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dsynth Go | Ryan Suprijanto</title>
+  <meta name="description" content="A design for a music maker you can carry, with its own screen, and instructions for building it.">
+  <meta name="theme-color" content="#0c0d0f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="../assets/theme.js?v=1"></script>
+  <link rel="stylesheet" href="../assets/style.css?v=25">
+  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="dsynth.css?v=24">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="logo" href="../">RYAN<span class="logo-dash"></span>SUPRIJANTO</a>
+  <nav aria-label="Main">
+    <a class="nav-about" href="../#about">About</a>
+    <a href="../#projects">Projects</a>
+    <a href="../resume.html">Resume</a>
+    <button type="button" class="theme" aria-label="Switch between dark and light"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sun" d="M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/><path class="moon" d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z"/></svg></button>
+  </nav>
+</header>
+
+<main class="app guide kitpage go">
+  <div class="intro">
+    <p class="back"><a href="./">Back to Dsynth</a></p>
+    <h1>Dsynth Go</h1>
+    <p>Dsynth in a box you can carry. It has its own screen, pads, mixing knobs and battery, so you can make a song on the bus, at the park, or in the back seat.</p>
+    <p class="callout">This is a design. The pictures are computer models. The wiring works in the Wokwi simulator, but a real one hasn't been built yet.</p>
+  </div>
+  <img class="shot" src="img/go/go.jpg" width="1600" height="1000" alt="A wooden music maker with a touchscreen, four colored knobs, five buttons and a red strap, next to a pair of headphones">
+
+  <section class="trio">
+    <div><h2>Catch it</h2><p>Hold the red button and record anything around you.</p></div>
+    <div><h2>Shape it</h2><p>Pick the best part on the screen, then press Generate for a whole song.</p></div>
+    <div><h2>Mix it</h2><p>Turn the knobs to bring the drums, bass, chords and melody up and down.</p></div>
+  </section>
+
+  <section class="screen-only">
+    <h2 class="big-title">Look inside</h2>
+    <model-viewer class="inside" src="hardware/case/go-case.glb" alt="3D model of Dsynth Go with its lid lifted" camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="14deg" interaction-prompt="none" camera-orbit="-25deg 60deg auto" exposure="0.95" shadow-intensity="0.8" environment-image="neutral" loading="lazy"></model-viewer>
+    <p class="hint">Drag to turn it around. The box is 280 mm wide, 170 mm deep and 60 mm tall, about the size of a big book.</p>
+  </section>
+
+  <section>
+    <h2 class="big-title">What you need</h2>
+    <img class="shot" src="img/go/parts.jpg" width="1600" height="1000" alt="Every part laid out flat, with 17 numbers" loading="lazy">
+    <ol class="parts"><li><b>6 wooden pieces</b><span>The box. It also needs four small posts.</span></li><li><b>Screen</b><span>A 5 inch touchscreen with a Raspberry Pi 5 on its back. That's the computer.</span></li><li><b>Breadboard</b><span>A board full of holes, for joining wires without glue or solder.</span></li><li><b>The brain</b><span>An ESP32-S3. It reads the buttons, the knobs and the mic.</span></li><li><b>Power bank</b><span>The battery. It charges through the window in the side.</span></li><li><b>4 big buttons</b><span>Your drum pads.</span></li><li><b>1 red button</b><span>Hold it to record.</span></li><li><b>4 knobs</b><span>Drums, bass, chords and melody.</span></li><li><b>Microphone</b><span>Listens to your noise.</span></li><li><b>Light</b><span>Glows while you record.</span></li><li><b>Speaker</b><span>A small USB one.</span></li><li><b>Sound box</b><span>A USB headphone socket.</span></li><li><b>Color wires</b><span>One for each button and knob, and three for the mic.</span></li><li><b>Black and red wires</b><span>Black is −, and red is +.</span></li><li><b>USB cables</b><span>Three for data and one for power.</span></li><li><b>Strap</b><span>To carry it.</span></li><li><b>Screwdriver and 4 screws</b><span>For the lid.</span></li></ol>
+  </section>
+
+  <section id="build">
+    <div class="build-head"><h2 class="big-title">Build it</h2><a class="pill screen-only" href="hardware/Dsynth-Go-Build-Guide.pdf">Print the guide</a></div>
+    <p class="callout">Build this with a grown-up. Keep the power bank unplugged until step 12. The kit has small parts, so keep it away from little kids.</p>
+    <p class="hint">In steps 5 to 11, each picture only shows the wires you're adding. The wires from earlier steps stay where they are. The pictures are from Wokwi, so your buttons will look bigger.</p>
+    <article class="step">
+      <img src="img/go/box.jpg" width="1200" height="820" alt="The base with four walls being pushed in, and a wooden post in each corner" loading="lazy">
+      <div>
+        <h3><span>1</span>Build the box</h3>
+        <ol><li>Glue a wooden post in each corner of the base. That's the big piece with no holes.</li><li>Push in the back, left and right walls, then the front. The wall with the round pattern goes on the left.</li><li>Leave the lid off. Let the glue dry.</li></ol>
+        <p class="why"><b>Why?</b> The posts give the lid screws something to bite into.</p>
+      </div>
+    </article>
+    <article class="step">
+      <img src="img/go/pads.jpg" width="1200" height="820" alt="A white button and a purple knob being pushed into the lid" loading="lazy">
+      <div>
+        <h3><span>2</span>Pads and knobs</h3>
+        <ol><li>Hold the lid with the words facing you.</li><li>Push the four big buttons into the front holes until they click. The red one goes in RECORD.</li><li>Push each knob up from underneath. Screw its nut on by hand, then press the cap on.</li></ol>
+        <p class="why"><b>Why?</b> The pads play drums. Each knob makes one part of your song louder or quieter.</p>
+      </div>
+    </article>
+    <article class="step">
+      <img src="img/go/mic.jpg" width="1200" height="820" alt="The underside of the lid, with the mic taped down and the light pushed in" loading="lazy">
+      <div>
+        <h3><span>3</span>Add the mic and the light</h3>
+        <ol><li>Turn the lid over.</li><li>Put the mic flat over the seven small holes. Tape down two edges, but not the holes.</li><li>Push the light into the small hole beside it.</li></ol>
+        <p class="why"><b>Why?</b> Sound has to reach the mic through the air, so the holes let it in.</p>
+      </div>
+    </article>
+    <article class="step">
+      <img src="img/go/inside.jpg" width="1200" height="820" alt="The box from above with the speaker, breadboard, power bank and sound box in place" loading="lazy">
+      <div>
+        <h3><span>4</span>Stick the parts in the box</h3>
+        <ol><li>Peel the back off the breadboard and press it down.</li><li>Tape down the power bank with its sockets facing the long window. Leave a thumb's width for the plug.</li><li>Tape the speaker behind its holes, and the sound box behind the square hole.</li></ol>
+        <p class="why"><b>Why?</b> Heavy things stay low, so the box won't tip over.</p>
+      </div>
+    </article>
+    <article class="step wire">
+      <img src="img/go/wire-1-brain.jpg" width="1610" height="1006" alt="The ESP32 in the breadboard, with three short wires labeled" loading="lazy">
+      <div>
+        <h3><span>5</span>Push in the brain</h3>
+        <ol><li>Hold the brain with its USB end by hole 1.</li><li>Line up one side with row <b>b</b> and the other with row <b>i</b>. Press down gently, a little on each side at a time.</li><li>Add three short wires: <b>a22</b> to the red + line, <b>a1</b> to the blue − line, and <b>j22</b> to the other blue − line.</li></ol>
+        <p class="why"><b>Why?</b> Under a breadboard, the five holes beside a number are joined together. A wire next to one of the brain's pins is touching that pin.</p>
+      </div>
+    </article>
+    <article class="step wire">
+      <img src="img/go/wire-2-pads.jpg" width="1300" height="1228" alt="Five colored wires from the buttons to holes j15 to j19" loading="lazy">
+      <div>
+        <h3><span>6</span>Color wires for the buttons</h3>
+        <ol><li>Every button has two metal legs. Clip a color wire onto one of them. Either leg works.</li><li>Push the other end into its hole: Record <b>j15</b>, Kick <b>j16</b>, Snare <b>j17</b>, Hi-hat <b>j18</b>, Your sound <b>j19</b>.</li></ol>
+        <p class="why"><b>Why?</b> Each button gets its own pin, so the brain knows which one you pressed.</p>
+      </div>
+    </article>
+    <article class="step wire">
+      <img src="img/go/wire-3-ground.jpg" width="1300" height="1228" alt="Five black wires from the buttons to the blue line" loading="lazy">
+      <div>
+        <h3><span>7</span>Black wires for the buttons</h3>
+        <ol><li>Clip a black wire onto the other leg of each button.</li><li>Push the other ends into the bottom blue − line. Any hole on that line works.</li></ol>
+        <p class="why"><b>Why?</b> Electricity needs a loop. The black wires are the way back.</p>
+      </div>
+    </article>
+    <article class="step wire">
+      <img src="img/go/wire-4-knobpower.jpg" width="1118" height="1446" alt="A black and a red wire from each knob to the top lines" loading="lazy">
+      <div>
+        <h3><span>8</span>Power for the knobs</h3>
+        <ol><li>Hold a knob with its three legs facing you.</li><li>Left leg: black wire to the top blue − line. Right leg: red wire to the top red + line.</li><li>Do the same for all four.</li></ol>
+        <p class="why"><b>Why?</b> A knob splits the power between its two ends. Turning it changes how much comes out of the middle leg.</p>
+      </div>
+    </article>
+    <article class="step wire">
+      <img src="img/go/wire-5-knobs.jpg" width="1118" height="1446" alt="Four colored wires from the knobs' middle legs to holes a16 to a19" loading="lazy">
+      <div>
+        <h3><span>9</span>Color wires for the knobs</h3>
+        <ol><li>Now the middle legs: Drums <b>a16</b>, Bass <b>a17</b>, Chords <b>a18</b>, Melody <b>a19</b>.</li></ol>
+        <p class="why"><b>Why?</b> The brain measures each middle leg, and turns it into a number from 0 to 100.</p>
+      </div>
+    </article>
+    <article class="step wire">
+      <img src="img/go/wire-6-mic.jpg" width="2136" height="1112" alt="Six wires from the mic, each with the hole it goes to" loading="lazy">
+      <div>
+        <h3><span>10</span>Connect the mic</h3>
+        <ol><li>Match the letters printed on the mic.</li><li>VDD goes to the red + line. GND and L/R go to the blue − line.</li><li>SD <b>a13</b>, WS <b>a14</b>, SCK <b>a15</b>.</li></ol>
+        <p class="why"><b>Careful:</b> Never use the hole marked 5V for the mic. That's too strong for it.</p>
+      </div>
+    </article>
+    <article class="step wire">
+      <img src="img/go/wire-7-light.jpg" width="1780" height="770" alt="The light's two wires going to j14 and the blue line" loading="lazy">
+      <div>
+        <h3><span>11</span>Connect the light</h3>
+        <ol><li>The light has one long leg and one short leg.</li><li>Long leg to <b>j14</b>. Short leg to the bottom blue − line.</li></ol>
+        <p class="why"><b>Why?</b> A light only works one way round. The striped bit is a resistor. It keeps the light from getting too much power.</p>
+      </div>
+    </article>
+    <article class="step">
+      <img src="img/go/cables.jpg" width="1200" height="820" alt="Cables joining the brain, speaker, sound box and power bank to the back of the screen" loading="lazy">
+      <div>
+        <h3><span>12</span>Plug in the cables</h3>
+        <ol><li>Rest the screen in the box, face down. The green board on its back is a small computer.</li><li>Plug the brain, the speaker and the sound box into its USB sockets. On the brain, use the socket marked UART.</li><li>Plug the power bank into the small socket on the side. It turns on, so the screen should light up.</li></ol>
+        <p class="why"><b>Why?</b> The brain is quick but tiny. The green computer is the one that makes the music.</p>
+      </div>
+    </article>
+    <article class="step">
+      <img src="img/go/screen.jpg" width="1200" height="820" alt="The screen being lowered face down into its window in the lid" loading="lazy">
+      <div>
+        <h3><span>13</span>Put in the screen</h3>
+        <ol><li>Lay the lid upside down beside the box.</li><li>Put strips of double-sided tape around the window.</li><li>Lower the screen in, face down, and press the edges. Not the middle!</li></ol>
+        <p class="why"><b>Why?</b> Glass is strong at its edges and weak in its middle.</p>
+      </div>
+    </article>
+    <article class="step">
+      <img src="img/go/close.jpg" width="1200" height="820" alt="The lid going onto the box, with a screw above each corner" loading="lazy">
+      <div>
+        <h3><span>14</span>Close it up</h3>
+        <ol><li>Tuck every wire inside.</li><li>Turn the lid over onto the box, and put a screw in each corner. Stop when it feels snug.</li><li>Thread the strap through the two back holes and tie a big knot in each end.</li></ol>
+        <p class="why"><b>Why?</b> Screws, not glue, so you can open it and fix it.</p>
+      </div>
+    </article>
+    <article class="step">
+      <img src="img/go/play.jpg" width="1200" height="820" alt="The finished Dsynth Go, with its strap on" loading="lazy">
+      <div>
+        <h3><span>15</span>Play!</h3>
+        <ol><li>Open or start a project on the screen.</li><li>Hold the red button, make a noise, and let go. Pick the part you like.</li><li>Tap the pads, press <b>Generate</b>, and mix your song with the knobs.</li><li>Plug headphones into the round hole on the side.</li></ol>
+        <p class="why"><b>Did it work?</b> The light glows while you hold the red button, and the screen shows a number when you turn a knob.</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="box">
+    <h2>If something's wrong</h2>
+    <div class="scroll-x"><table>
+      <thead><tr><th>What you see</th><th>What to try</th></tr></thead>
+      <tbody>
+        <tr><td>Nothing turns on</td><td>Press the power bank's button. Check its plug is pushed all the way in.</td></tr>
+        <tr><td>The screen says no board is connected</td><td>On the Sounds page, press <b>Connect Dsynth board</b> and pick it. You only do this once. If it isn't in the list, check the cable is in the socket marked UART.</td></tr>
+        <tr><td>One button does nothing</td><td>Count the holes again. Being one hole off is the most common mistake.</td></tr>
+        <tr><td>No buttons work</td><td>Check the short wire from <b>j22</b> to the blue − line.</td></tr>
+        <tr><td>A knob works backwards</td><td>Swap its red and black wires.</td></tr>
+        <tr><td>A knob does nothing</td><td>Check there's a track of that kind in your song, then check its middle wire.</td></tr>
+        <tr><td>The light never glows</td><td>Turn it round, so the long leg goes to <b>j14</b>.</td></tr>
+        <tr><td>Something feels hot or smells odd</td><td>Unplug the power bank straight away, and get a grown-up.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="box maker screen-only">
+    <h2>For the grown-up</h2>
+    <h3>What to buy</h3>
+    <div class="scroll-x"><table><thead><tr><th>Part</th><th>How many</th></tr></thead><tbody><tr><td>Raspberry Pi 5, 4 GB, with a cooler that is less than 20 mm tall</td><td>1</td></tr><tr><td>microSD card, 32 GB or more</td><td>1</td></tr><tr><td>Raspberry Pi Touch Display 2, 5 inch</td><td>1</td></tr><tr><td>ESP32-S3-DevKitC-1, with pins attached</td><td>1</td></tr><tr><td>Half-size breadboard, 30 columns</td><td>1</td></tr><tr><td>Snap-in arcade button, 30 mm hole</td><td>4</td></tr><tr><td>Snap-in arcade button, 24 mm hole</td><td>1</td></tr><tr><td>10k linear potentiometer with a 7 mm shaft, plus a knob</td><td>4</td></tr><tr><td>INMP441 microphone board, with pins attached</td><td>1</td></tr><tr><td>5 mm LED with wires and a 220 ohm resistor attached</td><td>1</td></tr><tr><td>USB headphone adapter</td><td>1</td></tr><tr><td>USB speaker, up to 36 mm across and 22 mm deep</td><td>1</td></tr><tr><td>Slim USB-C power bank, up to 140 by 68 by 15 mm, 5 volts and at least 3 amps</td><td>1</td></tr><tr><td>USB-C cable with a right-angle plug, for power</td><td>1</td></tr><tr><td>Short USB-A to USB cable that fits the ESP32's UART socket</td><td>1</td></tr><tr><td>Jumper wires: about 25, some with clips for the buttons</td><td>1</td></tr><tr><td>3 mm plywood, at least 465 by 485 mm</td><td>1</td></tr><tr><td>Wood post, 12 by 12 by 54 mm</td><td>4</td></tr><tr><td>Small wood screws, about 12 mm long</td><td>4</td></tr></tbody></table></div>
+    <h3>Why an ESP32-S3?</h3>
+    <p>The ESP32 in the first kit is one hole too wide for a breadboard, so it covers every hole on one side. The S3 leaves a free hole beside every pin.</p>
+    <h3>Cut the box</h3>
+    <p>Download <a href="hardware/case/go-case.svg" download>go-case.svg</a>. Red lines cut and blue lines engrave. It's drawn for wood that is exactly 3 mm thick. If yours isn't, change <b>THICK</b> in <a href="hardware/case/make_case.py" download>make_case.py</a>, put <a href="hardware/case/make_go_case.py" download>make_go_case.py</a> in the same folder, and run it. Cut one small side first to test the joints.</p>
+    <h3>Try the wiring in Wokwi first</h3>
+    <img class="circuit" src="img/go/wire-full.jpg" width="2062" height="1946" alt="The whole circuit in the Wokwi simulator: four knobs, a mic, a light and five buttons around an ESP32-S3 on a breadboard" loading="lazy">
+    <ol>
+      <li>Open <a href="https://wokwi.com/projects/new/esp32">a new ESP32 project in Wokwi</a>. You don't need an account.</li>
+      <li>Press the blue <b>+</b>, choose <b>Custom Chip</b>, name it <b>inmp441</b>, and create it. This stands in for the microphone.</li>
+      <li>Copy these files over the ones in the project: <a href="hardware/dsynth_go/dsynth_go.ino" download>dsynth_go.ino</a> into sketch.ino, <a href="hardware/dsynth_go/diagram.json" download>diagram.json</a>, <a href="hardware/dsynth_go/inmp441.chip.json" download>inmp441.chip.json</a> and <a href="hardware/dsynth_go/inmp441.chip.c" download>inmp441.chip.c</a>.</li>
+      <li>In sketch.ino, change <b>TESTING = false</b> to <b>true</b>, then press the green play button.</li>
+      <li>Press the buttons and turn the knobs. The text window says what each one did.</li>
+    </ol>
+    <p>All five buttons, all four knobs and the light work there. Wokwi can't simulate this microphone, so that part needs testing on a real board.</p>
+    <h3>Put the code on the ESP32</h3>
+    <ol>
+      <li>In the <a href="https://www.arduino.cc/en/software">Arduino IDE</a>, install <b>esp32</b> by Espressif Systems under <b>Tools &gt; Board &gt; Boards Manager</b>.</li>
+      <li>Open dsynth_go.ino, with <b>TESTING</b> set to <b>false</b>. Plug in the ESP32 using its UART socket.</li>
+      <li>Choose <b>ESP32S3 Dev Module</b> and your port, then press <b>Upload</b>.</li>
+    </ol>
+    <h3>Set up the screen's computer</h3>
+    <ol>
+      <li>Put Raspberry Pi OS (64-bit, with desktop) on the memory card, and connect it to Wi-Fi.</li>
+      <li>Follow <a href="https://www.raspberrypi.com/tutorials/how-to-use-a-raspberry-pi-in-kiosk-mode/">Raspberry Pi's guide to opening one web page at start-up</a>, with <b>https://rsuprijanto11.github.io/dsynth/</b> as the page.</li>
+      <li>Open Dsynth once with the internet on, so it can save itself for use without it.</li>
+      <li>On the Sounds page, press <b>Connect Dsynth board</b> and pick the ESP32. After that it joins by itself.</li>
+    </ol>
+    <h3>Every wire</h3>
+    <div class="scroll-x"><table><thead><tr><th>Part</th><th>Pin on the ESP32-S3</th><th>Hole</th></tr></thead><tbody><tr><td>Record button</td><td>40</td><td>j15</td></tr><tr><td>Kick pad</td><td>41</td><td>j16</td></tr><tr><td>Snare pad</td><td>42</td><td>j17</td></tr><tr><td>Hi-hat pad</td><td>2</td><td>j18</td></tr><tr><td>Your sound pad</td><td>1</td><td>j19</td></tr><tr><td>Drums knob</td><td>7</td><td>a16</td></tr><tr><td>Bass knob</td><td>6</td><td>a17</td></tr><tr><td>Chords knob</td><td>5</td><td>a18</td></tr><tr><td>Melody knob</td><td>4</td><td>a19</td></tr><tr><td>Mic SD</td><td>17</td><td>a13</td></tr><tr><td>Mic WS</td><td>16</td><td>a14</td></tr><tr><td>Mic SCK</td><td>15</td><td>a15</td></tr><tr><td>Light</td><td>39</td><td>j14</td></tr><tr><td>Red + line</td><td>3V3</td><td>a22</td></tr><tr><td>Top blue − line</td><td>GND</td><td>a1</td></tr><tr><td>Bottom blue − line</td><td>GND</td><td>j22</td></tr></tbody></table></div>
+    <h3>What still needs testing on a real one</h3>
+    <ul>
+      <li>Whether the Raspberry Pi plays a full song with effects without crackling. Test this first, before buying the rest.</li>
+      <li>How long the battery lasts, and whether 3 amps is enough for everything at once.</li>
+      <li>How warm it gets with the lid on. It may need air holes.</li>
+      <li>The microphone's wiring and loudness.</li>
+    </ul>
+    <p>To sell these, you'd also need electronics and battery safety testing for each country you sell in.</p>
+  </section>
+</main>
+</body>
+</html>

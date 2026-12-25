@@ -304,6 +304,7 @@ body:not(.working) :is(.stages, .project-name, .steps .right) { display: none; }
 .step img { width: 100%; height: auto; border-radius: 18px; }
 .app .step h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; font-size: 24px; line-height: 1.2; }
 .step h3 span { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--button); color: #fff; font-size: 20px; }
+.step.wire img { max-height: 460px; object-fit: contain; background: #dcdcdc; } .circuit { display: block; width: min(620px, 100%); height: auto; margin: 14px 0; border-radius: 14px; } .maker ul { padding-left: 22px; font-size: 16px; }
 .why { margin-top: 14px; font-size: 16px; color: var(--muted); } .why b { color: var(--ink); }
 
 @media (min-width: 861px) {
@@ -368,6 +369,7 @@ body:not(.working) :is(.stages, .project-name, .steps .right) { display: none; }
   .kitpage section:has(.parts), .kitpage #build, .kitpage #build + .box { break-before: page; }
   .kitpage .parts { grid-template-columns: 1fr 1fr; gap: 10px 26px; } .parts li { break-inside: avoid; }
   .kitpage .step { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 12px; break-inside: avoid; }
+  .go section:has(.parts) .shot { width: 74%; margin: 0 auto; display: block; } .go .parts { gap: 7px 26px; } .go .parts span { font-size: 13px; } .go #build + .box { break-before: auto; break-inside: avoid; } .go .step.wire { grid-template-columns: 1.7fr 1fr; } .go .step.wire img { max-height: 330px; }
   .kitpage .step h3 { font-size: 20px; margin-bottom: 8px; } .kitpage .step ol { font-size: 14px; gap: 5px; } .kitpage .why { margin-top: 8px; font-size: 13px; }
   .kitpage .box { display: block; padding: 0; border: 0; background: none; } .kitpage .box h3 { margin: 12px 0 2px; } .kitpage table { font-size: 14px; } .kitpage .box h2 { margin-bottom: 8px; }
 }

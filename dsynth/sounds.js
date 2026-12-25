@@ -4,7 +4,7 @@ import { kit, SLOTS, EXTRA, BASS, MELODY, MOST_SOUNDS, ownSound, isOff, nameOf, 
 import { Microphone, readFile, withoutClick } from './players.js';
 import { Board } from './board.js';
 import { saveWav } from './files.js';
-import { playRow, playSound, hush, dropSound } from './studio.js';
+import { playRow, playSound, hush, dropSound, turnKnob } from './studio.js';
 import { editSound, MOST_KEPT } from './sampler.js';
 import { did } from './guide.js';
 
@@ -246,6 +246,7 @@ const board = new Board({
   onRecord: () => { hush(); showPage('sounds'); say('The board is listening. Let go when you\'re done.'); },
   onSound: (sound) => attempt(() => addSound(sound, 'Board recording')),
   onPad: (i) => { if (i < 4) tap(i); },
+  onKnob: turnKnob,
   onLost: () => { $('board').disabled = false; $('board').textContent = 'Connect Dsynth board'; say('The board was disconnected.', true); },
 });
 
@@ -262,10 +263,11 @@ $('everyday').onchange = () => {
 };
 addEventListener('dragover', (e) => e.preventDefault());
 addEventListener('drop', (e) => { e.preventDefault(); if (!$('page-sounds').hidden) openFile(e.dataTransfer.files[0]); });
+const joined = () => { $('board').disabled = true; $('board').textContent = 'Board connected'; };
+board.rejoin().then((yes) => { if (yes) joined(); });
 $('board').onclick = () => attempt(async () => {
   await board.connect();
-  $('board').disabled = true;
-  $('board').textContent = 'Board connected';
+  joined();
   say('Connected. Hold the record button on the board and make a noise.');
 });
 addEventListener('keydown', (e) => {

@@ -28,7 +28,7 @@ Live at https://rsuprijanto11.github.io/dsynth/
 
 **Who it's for:** people who aren't musically inclined, and people who want a unique sound to spice up the music they make.
 
-It has three files to open:
+It has four files to open:
 
 - `index.html` is the app. Its pages are home (your projects), new project, sounds, the timeline, Help and Mission.
   - `dsynth.js` moves between the pages, and opens and saves projects.
@@ -44,8 +44,12 @@ It has three files to open:
 - `kit.html` is the design for the kit, with instructions for building it. The kit is a mock-up, and no real one has been built yet.
   - `hardware/dsynth/dsynth.ino` is the code for the ESP32, and `board.js` receives its sound over USB.
   - `hardware/case/case.svg` is the laser-cutting file. `make_case.py` makes it, so change the wood thickness there.
-  - `hardware/Dsynth-Build-Guide.pdf` is the printed guide. After editing `kit.html`, run `tools/make-kit-guide-pdf.sh` to rebuild it.
+  - `hardware/Dsynth-Build-Guide.pdf` is the printed guide. After editing `kit.html` or `go.html`, run `tools/make-kit-guide-pdf.sh` to rebuild both guides.
   - `img/` has the pictures.
+- `go.html` is the design for Dsynth Go, a version with its own screen and battery. It hasn't been built yet either.
+  - `hardware/dsynth_go/` has the ESP32-S3 code, and the files for running the circuit in [Wokwi](https://wokwi.com/projects/new/esp32). Set `TESTING` to `true` there. Wokwi can't simulate the microphone.
+  - `hardware/case/make_go_case.py` makes `go-case.svg`, the laser-cutting file. It needs `make_case.py` beside it.
+  - `img/go/` has the pictures. The wiring ones are Wokwi screenshots with labels added.
 - `breeder.html` shows an instrument evolving to copy a sound, and exports DX7 patches. `breeder.js` runs it.
 
 ### Plug-ins

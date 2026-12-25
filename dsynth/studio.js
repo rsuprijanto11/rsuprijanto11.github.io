@@ -1393,6 +1393,15 @@ $('master-volume').oninput = () => setMaster('volume', +$('master-volume').value
 $('panel-delete').onclick = () => edit(() => removeTrack(trackOf(picked.track)));
 $('panel-volume').oninput = () => { trackOf(picked.track).volume = +$('panel-volume').value; playing?.mix.set(); };
 $('panel-volume').onchange = () => { showTracks(); changed(); };
+// The four knobs on a Dsynth Go: how loud the drums, bass, chords and melody are
+export function turnKnob(knob, level) {
+  const tracks = song.tracks.filter((t) => (t.role === 'chords' ? 'chords' : t.kind) === PARTS[knob]);
+  if (!tracks.length) return;
+  for (const t of tracks) t.volume = level;
+  playing?.mix.set();
+  if (!$('page-timeline').hidden) { showTracks(); say(`${KINDS[PARTS[knob]] ?? 'Chords'}: ${Math.round(level * 100)}%`); }
+  changed();
+}
 $('close-panel').onclick = () => { picked = { track: null, clip: null }; refresh(); };
 export function openWriter(on = $('writer').hidden) { $('writer').hidden = !on; $('open-writer').setAttribute('aria-expanded', on); }
 $('open-writer').onclick = $('drop-write').onclick = () => openWriter();

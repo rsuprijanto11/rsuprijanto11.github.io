@@ -1,15 +1,26 @@
-// Listens to the Dsynth board over USB. The messages are described in hardware/dsynth/dsynth.ino.
+// Listens to the Dsynth board over USB. The messages are described in hardware/dsynth/dsynth.ino,
+// and hardware/dsynth_go/dsynth_go.ino adds one for the knobs.
 import { resample } from './players.js';
 
 export class Board {
-  // onRecord() when a recording starts, onSound(sound) when it ends, onPad(0 to 3), and onLost() if it's unplugged
+  // onRecord() when a recording starts, onSound(sound) when it ends, onPad(0 to 3),
+  // onKnob(0 to 3, 0 to 1) on a Dsynth Go, and onLost() if it's unplugged
   constructor(events) { this.events = events; }
 
   async connect() {
     if (!navigator.serial) throw new Error('This browser can\'t talk to the board. Use Chrome or Edge on a computer.');
-    this.port = await navigator.serial.requestPort();
-    await this.port.open({ baudRate: 921600, bufferSize: 65536 });
+    await this.open(await navigator.serial.requestPort());
+  }
+  async open(port) {
+    await port.open({ baudRate: 921600, bufferSize: 65536 });
+    this.port = port;
     this.listen();
+  }
+  // Joins a board you've already allowed, without asking again. A Dsynth Go needs this each time it's switched on.
+  async rejoin() {
+    const ports = await navigator.serial?.getPorts() ?? [];
+    if (ports.length !== 1) return false;
+    try { await this.open(ports[0]); return true; } catch { return false; }   // something else is using it
   }
 
   async listen() {
@@ -44,6 +55,7 @@ export class Board {
 
   async handle(kind, contents) {
     if (kind === 'P') this.events.onPad(contents[0]);
+    else if (kind === 'K') this.events.onKnob?.(contents[0], contents[1] / 100);
     else if (kind === 'R') {
       this.rate = contents[0] + contents[1] * 256;
       this.chunks = [];
