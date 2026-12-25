@@ -702,13 +702,14 @@
           <span class="tags"><span class="tag">Capstone</span><span class="tag wip">Work in progress</span></span>
           <h2>Dsynth</h2>
           <span class="card-desc">A kit and app that teach kids how electronics work, then let them make music from any sound. It started as my high school capstone, and I’m still making it better.</span>
-          <span class="card-facts"><span>My part</span><span>The idea, the research and the first version. The new one is built with Claude Code.</span><span>Status</span><span>The app works. The kit is still a design.</span></span>
+          <span class="card-facts"><span>My part</span><span>The idea, the research and the first version. The new one is built with Claude Code.</span><span>Status</span><span>The app works. The two kits are still designs.</span></span>
           <span class="view"><span class="v-open">View full project</span><span class="v-close">Close project</span><i aria-hidden="true"></i></span>
         </span>
       </summary>
       <div class="proj-body">
         <p class="links">
           <a href="dsynth/">Try the app</a>
+          <a href="dsynth/go.html">See Dsynth Go</a>
           <a href="dsynth/kit.html">See the kit design</a>
         </p>
         <dl class="specs"><div><dt>Started as</dt><dd>My high school capstone</dd></div><div><dt>Status</dt><dd>Work in progress</dd></div><div><dt>New version</dt><dd>Built with Claude Code, an AI coding tool</dd></div><div><dt>Supported by</dt><dd>Braskem</dd></div></dl>
@@ -736,18 +737,40 @@
           <div class="chap-body">
             <ol>
               <li><b>Add a sound.</b> Record one, upload one, or try an example.</li>
+              <li><b>Shape it.</b> A sound editor opens, where you pick the best part, change its pitch, tone and “dirt,” fade it, or play it backwards.</li>
               <li><b>It becomes a band.</b> Dsynth makes six instruments from it: kick, snare, hi-hat, an extra sound, bass and melody.</li>
-              <li><b>Make a song.</b> Arrange the parts on a timeline, or let it generate drums, bass, chords and melody that fit together.</li>
+              <li><b>Make a song.</b> Arrange the parts on a timeline, or let it generate drums, bass, chords and melody that fit together, in styles from pop to house.</li>
             </ol>
             <p>To copy a sound, it starts with random synthesizer settings and plays each one. The closest matches are kept and mixed, and it repeats that until the result sounds like yours.</p>
             <div class="shots">
-              <figure><a href="assets/img/dsynth/sounds.jpg"><img class=contain src="assets/img/dsynth/sounds.jpg" alt="Dsynth sounds page after adding jingling keys" loading="lazy"></a><figcaption><b>One sound</b>Jingling keys, turned into the whole band.</figcaption></figure>
-              <figure><a href="assets/img/dsynth/timeline.jpg"><img class=contain src="assets/img/dsynth/timeline.jpg" alt="Dsynth timeline with drums, bass and chords" loading="lazy"></a><figcaption><b>A full song</b>The same keys as drums, bass and chords.</figcaption></figure>
+              <figure><a href="assets/img/dsynth/editor.jpg"><img class=contain src="assets/img/dsynth/editor.jpg" alt="Dsynth sound editor with a waveform, two red handles and sliders" loading="lazy"></a><figcaption><b>Sound editor</b>Picking the best part of a sound.</figcaption></figure>
+              <figure><a href="assets/img/dsynth/timeline.jpg"><img class=contain src="assets/img/dsynth/timeline.jpg" alt="Dsynth timeline with drums, bass and chords" loading="lazy"></a><figcaption><b>A full song</b>That same sound as drums, bass and chords.</figcaption></figure>
             </div>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>04</span><h3>Use cases</h3></div>
+          <div class="chap-head"><span>04</span><h3>Dsynth Go</h3></div>
+          <div class="chap-body">
+            <p>The newest part of the project is a version you can carry. It has its own screen, battery and speaker, so you could make a song on the bus without a laptop.</p>
+            <table class="shapes">
+              <thead><tr><th scope="col">Part</th><th scope="col">What it does</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Raspberry Pi 5</th><td>Runs the app on a 5 inch touchscreen</td></tr>
+                <tr><th scope="row">ESP32-S3</th><td>Reads the buttons, knobs and microphone</td></tr>
+                <tr><th scope="row">4 pads</th><td>Play the drums and your own sound</td></tr>
+                <tr><th scope="row">4 knobs</th><td>Mix the drums, bass, chords and melody</td></tr>
+                <tr><th scope="row">Record button</th><td>Hold it to catch a sound</td></tr>
+                <tr><th scope="row">Case</th><td>Laser-cut wood, 280 × 170 × 60&nbsp;mm, with a strap</td></tr>
+              </tbody>
+            </table>
+            <div class="shots">
+              <figure><a href="dsynth/img/go/go.jpg"><img src="dsynth/img/go/go.jpg" alt="Computer model of Dsynth Go: a wooden box with a screen, knobs, buttons and a red strap" loading="lazy"></a><figcaption><b>Dsynth Go</b>A computer model, not a photo.</figcaption></figure>
+              <figure><a href="dsynth/img/go/wire-full.jpg"><img class=contain src="dsynth/img/go/wire-full.jpg" alt="Wiring diagram: an ESP32-S3 on a breadboard with four knobs, five buttons, a microphone and a light" loading="lazy"></a><figcaption><b>Wiring</b>Built in the Wokwi simulator.</figcaption></figure>
+            </div>
+          </div>
+        </div>
+        <div class="chap">
+          <div class="chap-head"><span>05</span><h3>Use cases</h3></div>
           <div class="chap-body">
             <ul>
               <li><b>Kids and classrooms.</b> Build the kit to learn about circuits, then use it to make a song.</li>
@@ -757,7 +780,7 @@
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>05</span><h3>Design process</h3></div>
+          <div class="chap-head"><span>06</span><h3>Design process</h3></div>
           <div class="chap-body">
             <ol>
               <li><b>Start with a passion.</b> I wanted my capstone to join music production, which I enjoy, with STEM.</li>
@@ -769,7 +792,7 @@
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>06</span><h3>Iterations</h3></div>
+          <div class="chap-head"><span>07</span><h3>Iterations</h3></div>
           <div class="chap-body">
             <ol>
               <li><b>First idea.</b> A device that takes any MP3 and turns it into music by itself, like an automatic synthesizer.</li>
@@ -777,21 +800,23 @@
               <li><b>New engine.</b> After the capstone, I started a new version that studies a sound and evolves instruments to match it.</li>
               <li><b>Full app.</b> Tracks you can drag and layer, a hands-on tutorial, saved projects, and a phone layout that works offline.</li>
               <li><b>New kit design.</b> Four drum pads, a record button and a microphone in a laser-cut case, with a picture for every step.</li>
+              <li><b>Sound editor.</b> Recordings can be cut and shaped before they’re used. A new “Growl bass” style turns any sound into a heavy bass, with a build-up and a drop.</li>
+              <li><b>Dsynth Go.</b> A portable design with its own screen, so it no longer needs a laptop.</li>
             </ol>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>07</span><h3>Challenges</h3></div>
+          <div class="chap-head"><span>08</span><h3>Challenges</h3></div>
           <div class="chap-body">
             <ul>
-              <li><b>Not enough memory.</b> An ESP32 board could handle a microphone, but it couldn’t hold the music software. I looked at using a Raspberry Pi, a small computer, but I had never used one. So I moved the software to a laptop, which let me start testing sooner.</li>
+              <li><b>Not enough memory.</b> An ESP32 board could handle a microphone, but it couldn’t hold the music software. I looked at using a Raspberry Pi, a small computer, but I had never used one. So I moved the software to a laptop, which let me start testing sooner. The Dsynth Go design now uses a Raspberry Pi, like I first wanted.</li>
               <li><b>Building music software from scratch.</b> A full music program has a lot of parts, and I had to work out how every sound would be processed.</li>
               <li><b>Being afraid to start.</b> I worried the software would be too hard, so I kept researching instead of building. It was a big mental block, and I got less done early on because of it.</li>
             </ul>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>08</span><h3>What I learned</h3></div>
+          <div class="chap-head"><span>09</span><h3>What I learned</h3></div>
           <div class="chap-body">
             <ul>
               <li><b>Build sooner.</b> If I did it again, I’d research less and try more. Trying things is what brings up the right questions.</li>
@@ -801,16 +826,16 @@
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>09</span><h3>Still to do</h3></div>
+          <div class="chap-head"><span>10</span><h3>Still to do</h3></div>
           <div class="chap-body">
             <p>I’m still improving Dsynth. The new app works and you can try it, but it’s changing often.</p>
             <ul>
-              <li><b>Build the new kit.</b> The case, wiring and instructions are designed, but the first one hasn’t been built. The picture is a computer model.</li>
-              <li><b>Test it.</b> The kit’s code and wiring still have to be tried on real parts.</li>
-              <li><b>Drop the laptop.</b> Using a laptop was a good starting point. I’d like the kit to work without one someday.</li>
+              <li><b>Build them.</b> The kit and Dsynth Go both have a case, wiring and step-by-step instructions, but neither has been built yet. The pictures are computer models.</li>
+              <li><b>Test on real parts.</b> The Dsynth Go wiring works in the Wokwi simulator, but the simulator can’t test the microphone.</li>
+              <li><b>Try it with kids.</b> The instructions are written for them, so they should be the ones to test them.</li>
             </ul>
             <div class="shots">
-              <figure><a href="dsynth/img/kit.jpg"><img src="dsynth/img/kit.jpg" alt="Computer model of the Dsynth kit: a wooden box with colored buttons beside a laptop" loading="lazy"></a><figcaption><b>The planned kit</b>A computer model, not a photo.</figcaption></figure>
+              <figure><a href="dsynth/img/kit.jpg"><img src="dsynth/img/kit.jpg" alt="Computer model of the Dsynth kit: a wooden box with colored buttons beside a laptop" loading="lazy"></a><figcaption><b>The first kit, for use with a laptop</b>A computer model, not a photo.</figcaption></figure>
             </div>
           </div>
         </div>
