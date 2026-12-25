@@ -32,6 +32,7 @@ It has three files to open:
 
 - `index.html` is the app. Its pages are home (your projects), new project, sounds, the timeline, Help and Mission.
   - `dsynth.js` moves between the pages, and opens and saves projects.
+  - `sampler.js` is the sound editor. It opens after every recording or upload, so people pick the part, shape it, and choose which instruments play it.
   - `sounds.js` is the Sounds page, and `instruments.js` makes the six instruments in the band.
   - `studio.js` is the timeline, and `library.js` is the window of sounds that opens from Add track.
   - **Generate**, on the timeline, makes any mix of drums, bass, chords and melody. It never changes clips people made themselves, and fits new parts around them. That's `generate()` in `studio.js`.
@@ -67,7 +68,7 @@ VST and AU plug-ins can't run in Dsynth, including in the Windows app.
 
 The sound engine is C++, in `cpp/`:
 
-- `kit.hpp` makes the drums, finds the best moment in a recording, and plays any sound in tune.
+- `kit.hpp` makes the drums, finds the best moment in a recording, plays any sound in tune, and turns any sound into a growling bass (`growl()`).
 - `presets.hpp` has the ready-made instruments.
 - `compose.hpp` writes drums, bass and melody that fit a genre and each other. To change a genre or add one, edit the `GENRES` list.
 - `dx7.hpp` is the synth, `evolve.hpp` breeds its patches, and `analysis.hpp` compares sounds.

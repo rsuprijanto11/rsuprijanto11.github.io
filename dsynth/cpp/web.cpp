@@ -70,6 +70,7 @@ int EXPORT(drumSound)(int drum, unsigned number) {
   return int(output.size());
 }
 int EXPORT(pitchedSound)(double note, double seconds) { output = playAtPitch(input, note, seconds); return int(output.size()); }
+int EXPORT(growlSound)(double note, double seconds, double stepsPerSecond) { output = growl(input, note, seconds, stepsPerSecond); return int(output.size()); }
 int EXPORT(heldTone)(int deep) { output = holdTone(input, deep); return int(output.size()); }
 int EXPORT(hitCount)() { hits = findHits(input); return int(hits.size()); }
 int EXPORT(hitPlace)(int i) { return hits[i]; }

@@ -43,6 +43,7 @@ function tunes(kind, slot) {
   return [
     ...(isOff(slot) ? [] : [{ kind, name: SLOTS[slot], title: `Your band's ${kind}`, about: 'The one from your Sounds page', layers: [layer(slot)] }]),
     ...PRESETS[slot].map((name, i) => ({ kind, name, about: 'Ready-made', layers: [layer(`preset:${slot}:${i}`)] })),
+    ...(kind === 'bass' ? kit.sounds.map((s) => ({ kind, name: `${s.name} growl`, about: 'Your sound, bent into a heavy growl', layers: [layer(`growl:${s.id}:${BASS}`)] })) : []),
     ...made.map(({ ref, about }) => ({ kind, name: soundName(ref), about, layers: [layer(ref)], grow: ref })),
   ];
 }

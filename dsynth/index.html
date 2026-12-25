@@ -18,9 +18,9 @@
   <script src="../assets/theme.js?v=1"></script>
   <link rel="stylesheet" href="../assets/style.css?v=25">
   <link rel="stylesheet" href="style.css?v=3">
-  <link rel="stylesheet" href="dsynth.css?v=22">
-  <script type="module" src="dsynth.js?v=17"></script>
-  <script type="module" src="install.js?v=3"></script>
+  <link rel="stylesheet" href="dsynth.css?v=23">
+  <script type="module" src="dsynth.js?v=18"></script>
+  <script type="module" src="install.js?v=4"></script>
 </head>
 <body>
 
@@ -137,7 +137,7 @@
         <button type="button" class="pill" id="board">Connect Dsynth board</button>
       </div>
       <p id="sound-status" class="status" role="status"></p>
-      <p class="hint" id="no-sounds">No sounds yet. The first one you add turns into a whole band.</p>
+      <p class="hint" id="no-sounds">No sounds yet. Record something, then shape it how you like.</p>
       <div class="my-sounds" id="my-sounds"></div>
     </section>
     <section class="box" aria-labelledby="h-kit">
@@ -237,6 +237,7 @@
       <div class="part chords"><label><input type="checkbox" id="make-chords"> Chords</label><select id="chords-style" aria-label="Chords pattern"></select></div>
       <div class="part melody"><label><input type="checkbox" id="make-melody"> Melody</label><select id="melody-style" aria-label="Melody pattern"></select></div>
       <label class="tick"><input type="checkbox" id="layered"> Layer extra sounds for a fuller mix</label>
+      <label class="tick"><input type="checkbox" id="pump"> Pump: everything dips when the kick hits</label>
       <button type="button" class="pill go" id="write-song">Generate</button>
     </div>
     <div class="dock">
@@ -258,6 +259,27 @@
   <button type="button" data-go="sounds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v6M9 5.500v13M13 8v8M17 4v16M21 10v4"/></svg>Sounds</button>
   <button type="button" data-go="timeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h9M8 12h12M5 18h8"/></svg>Timeline</button>
 </nav>
+
+<dialog class="library sampler app" id="sample" aria-labelledby="sample-title">
+    <div class="library-head"><h2 id="sample-title">Shape your sound</h2><button type="button" class="pill" id="sample-reset">Start over</button></div>
+    <div class="sample-body" id="sample-body">
+      <p>Drag the two red handles to pick the part you like. The change plays when you let go.</p>
+      <div class="sample-box" id="sample-box"><canvas id="sample-wave"></canvas><span class="sample-end" id="sample-from" role="slider" tabindex="0" aria-label="Where it starts"></span><span class="sample-end" id="sample-to" role="slider" tabindex="0" aria-label="Where it ends"></span></div>
+      <div class="row"><button type="button" class="pill go" id="sample-play">Play</button><label class="tick"><input type="checkbox" id="sample-loop"> Loop</label><button type="button" class="pill" id="sample-zoom" aria-pressed="false">Zoom in</button><button type="button" class="pill" id="sample-next">Next noise</button><span class="hint" id="sample-length"></span></div>
+      <div class="sample-knobs">
+        <label><span>Pitch <b id="sample-pitch-is"></b></span><input type="range" id="sample-pitch" min="-24" max="24" step="1"><small><i>Low and slow</i><i>High and fast</i></small></label>
+        <label><span>Tone</span><input type="range" id="sample-tone" min="-1" max="1" step="0.05"><small><i>Muffled</i><i>Thin</i></small></label>
+        <label><span>Dirt</span><input type="range" id="sample-dirt" min="0" max="1" step="0.02"><small><i>Clean</i><i>Crunchy</i></small></label>
+        <label><span>Fade in</span><input type="range" id="sample-fadeIn" min="0" max="1" step="0.02"><small><i>Sudden</i><i>Slow</i></small></label>
+        <label><span>Fade out</span><input type="range" id="sample-fadeOut" min="0" max="1" step="0.02"><small><i>Sudden</i><i>Slow</i></small></label>
+        <div><button type="button" class="pill" id="sample-back" aria-pressed="false">Play it backwards</button></div>
+      </div>
+      <h3>What should play it?</h3>
+      <div class="row sample-uses" id="sample-uses"></div>
+      <label class="setting" id="sample-how">How <select id="sample-exact"><option value="fit">Turn it into each instrument</option><option value="exact">Keep it exactly as I made it</option></select></label>
+    </div>
+    <div class="sample-foot"><button type="button" class="pill" id="sample-cancel">Cancel</button><button type="button" class="pill go" id="sample-done">Use it</button></div>
+  </dialog>
 
 <dialog class="library small app" id="install" aria-labelledby="install-title">
   <div class="library-head"><h2 id="install-title">Get the app</h2><button type="button" class="mini close" id="install-close" aria-label="Close">×</button></div>

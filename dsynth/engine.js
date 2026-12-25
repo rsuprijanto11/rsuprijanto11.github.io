@@ -93,6 +93,10 @@ export function playAtPitch(sound, note, seconds) {   // any sound, in tune
   input(sound);
   return output(cpp.pitchedSound(note, seconds));
 }
+export function growl(sound, note, seconds, stepsPerSecond) {   // any sound, as a growling bass
+  input(sound);
+  return output(cpp.growlSound(note, seconds, stepsPerSecond));
+}
 export function holdTone(sound, deep) {   // its loudest moment, as a one-second note
   input(sound);
   return output(cpp.heldTone(deep));

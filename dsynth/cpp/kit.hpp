@@ -93,7 +93,7 @@ inline Sound makeDrum(const Sound& source, Drum drum, unsigned seed) {
   } else {
     // Your sound as it is, sometimes sped up or slowed down
     const double speeds[] = {1, 0.75, 1.5, 0.5, 2}, speed = seed ? speeds[random() % 5] : 1;
-    const size_t n = size_t(std::min(0.8, source.size() / speed / SR) * SR);
+    const size_t n = size_t(std::min(4.0, source.size() / speed / SR) * SR);
     out.resize(n);
     for (size_t i = 0; i < n; i++) {
       const double at = i * speed;
@@ -132,6 +132,74 @@ inline Sound playAtPitch(const Sound& source, double note, double seconds) {
   const int fade = std::min(n, int(0.03 * SR));
   for (int i = 0; i < fade; i++) out[n - 1 - i] *= float(i) / fade;
   detail::setPeak(out, 0.9);
+  return out;
+}
+
+// Bends any sound into a growling bass. Tiny slices of it, repeated at the note's frequency, keep its character.
+// Then it's overdriven, and pushed through a filter shaped like a mouth that opens and closes in time with the beat.
+// Short notes bark, middling ones say "yow", and long ones wobble. A clean low tone underneath gives it weight.
+inline Sound growl(const Sound& source, double note, double seconds, double stepsPerSecond) {
+  const int n = std::max(1, int(seconds * SR));
+  Sound out(n), even(source.size());
+  if (source.size() < 64) return out;
+  // Level the sound out, so quiet parts growl as much as loud ones
+  double loud = 0.02;
+  for (float v : source) loud = std::max(loud, std::abs(double(v)) * 0.1);
+  const double floor = loud;
+  for (size_t i = 0; i < source.size(); i++) {
+    loud = std::max({std::abs(double(source[i])), loud * 0.9995, floor});
+    even[i] = float(source[i] / loud);
+  }
+  const auto at = [&](double place) {
+    const size_t a = size_t(std::max(0.0, place)) % even.size(), b = (a + 1) % even.size();
+    return even[a] + (even[b] - even[a]) * (place - std::floor(place));
+  };
+  const double hz = 440 * std::exp2((note - 69) / 12), steps = seconds * stepsPerSecond;
+  double phase = 0, low1 = 0, low2 = 0, band[3] = {}, hold[3] = {}, block = 0, before = 0;
+  for (int i = 0; i < n; i++) {
+    const double t = double(i) / SR, along = double(i) / n, step = t * stepsPerSecond;
+    // How far open the mouth is, from 0 to 1
+    double open;
+    if (steps <= 2.2) open = std::exp(-9 * along) * std::min(1.0, t / 0.004);
+    else if (steps <= 4.2) open = std::pow(std::sin(PI * std::pow(along, 0.7)), 1.4);
+    else open = 0.5 - 0.5 * std::cos(2 * PI * step / (steps > 8 && step > 8 ? 4.0 / 3 : 2));
+    // Barks fall into their note from above
+    phase += hz * (1 + (steps <= 2.2 ? 0.7 * std::exp(-45 * t) : 0)) / SR;
+
+    // Two overlapping slices of the sound, from a place that moves with the mouth, and one an octave higher
+    double s = 0;
+    const double period = SR / hz, places = std::max(1.0, even.size() - 2 * period), place = (0.1 + 0.8 * open) * places;
+    for (int octave = 1; octave <= 2; octave++) {
+      const double turn = phase * octave, inside = turn - std::floor(turn);
+      const double from = std::floor(place / 400) * 400;
+      s += (at(from + inside * period / octave) * (0.5 - 0.5 * std::cos(PI * (1 + inside)))
+          + at(from + (inside + 1) * period / octave) * (0.5 - 0.5 * std::cos(PI * inside))) / octave;
+    }
+    s += 0.55 * (2 * (phase - std::floor(phase)) - 1);   // a buzzing edge, so even a soft sound can growl
+    s = std::tanh(3.5 * s);
+
+    // A low-pass filter that opens, and three peaks that slide between "oo", "ah" and "ee"
+    const double cut = 1 - std::exp(-2 * PI * (180 + 6500 * open * open) / SR);
+    low1 += cut * (s - low1);
+    low2 += cut * (low1 - low2);
+    const double x = std::min(1.0, open * 2), y = std::max(0.0, open * 2 - 1);
+    const double peaks[] = {300 + 430 * x - 350 * y, 800 + 350 * x + 950 * y, 2300 + 200 * x + 400 * y}, strong[] = {1.5, 1.3, 0.8};
+    double mouth = 0.45 * low2;
+    for (int k = 0; k < 3; k++) {
+      const double f = 2 * std::sin(PI * peaks[k] / SR);
+      hold[k] += f * band[k];
+      band[k] += f * (low1 - hold[k] - 0.16 * band[k]);
+      mouth += strong[k] * 0.16 * band[k] * 2.2;
+    }
+    double dirty = std::tanh(2.6 * mouth);
+    block = dirty - before + 0.985 * block;              // leaves the lowest notes to the clean tone
+    before = dirty;
+    const double level = steps <= 2.2 ? std::exp(-3 * along) : 0.75 + 0.25 * open;
+    out[i] = float(0.8 * block * level + 0.42 * std::sin(2 * PI * phase * (hz > 90 ? 0.5 : 1)) * std::min(1.0, t / 0.008));
+  }
+  const int fade = std::min(n, int(0.012 * SR));
+  for (int i = 0; i < fade; i++) out[n - 1 - i] *= float(i) / fade;
+  detail::setPeak(out, 0.95);
   return out;
 }
 

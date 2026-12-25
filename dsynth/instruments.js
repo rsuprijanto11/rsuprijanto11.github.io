@@ -1,14 +1,16 @@
 // The six places in a project's band, and what plays in each: one of your own sounds, or a ready-made instrument
-import { SR, PRESETS, render, makeDrum, playAtPitch, presetDrum, presetPatch } from './engine.js';
+import { SR, EXAMPLES, PRESETS, render, makeDrum, playAtPitch, growl, presetDrum, presetPatch } from './engine.js';
 
 export const SLOTS = ['Kick', 'Snare', 'Hi-hat', 'Extra', 'Bass', 'Melody'];
 export const EXTRA = 3, BASS = 4, MELODY = 5;
 export const MOST_LAYERS = 4, MOST_SOUNDS = 8;
 const GROW_SECONDS = 4;
 
-// `sounds` are your own: { id, name, source, seeds, patches }. Drums made from one come from its seeds, and
+// `sounds` are your own: { id, name, full, edit, source, seeds, patches }. `source` is the part of `full` picked in the
+// sound editor, with its changes made. Drums made from one come from its seeds, and
 // the bass and melody from its patches, which are bred the first time they're needed.
-// Each slot is { own: id }, { preset: number } or { off: true }.
+// Each slot is { own: id }, { preset: number } or { off: true }. With `as: 'exact'` your sound plays just as you made it,
+// in tune on the bass and melody, and with `as: 'growl'` it's bent into a growling bass.
 export const kit = {};
 // `patches` are DX7 sounds you uploaded: { id, name, patch }
 export const newKit = () => ({ sounds: [], patches: [], slots: SLOTS.map(() => ({ preset: 0 })), volumes: [0.9, 0.7, 0.45, 0.6, 0.75, 0.55] });
@@ -58,7 +60,18 @@ function atSpeed(sound, speed) {
 
 /* A track can play any sound, not only the six in the band. A sound is named by its slot number, or by
    'preset:slot:number' for a ready-made one, 'own:id:slot' for one made from your own sound, or
-   'dx7:id:slot' for an uploaded DX7 patch. */
+   'dx7:id:slot' for an uploaded DX7 patch. 'growl:id:4' is your own sound as a growling bass, and 'growl:any:4'
+   uses whichever one you have, or a squeaky door if you have none. */
+// What a slot number stands for when it plays your sound in one of those other ways
+function real(ref) {
+  const { own, as } = (typeof ref === 'number' && kit.slots[ref]) || {};
+  return as === 'exact' ? `exact:${own}:${EXTRA}` : as === 'growl' ? `growl:${own}:${BASS}` : ref;
+}
+let door;
+const growler = (id) => kit.sounds.find((s) => s.id === id)?.source ?? (id === 'any' ? (ownSound(EXTRA) ?? kit.sounds.at(-1))?.source ?? (door ??= EXAMPLES.at(-1).make()) : null);
+let stepsPerSecond = 8;                    // growls move in time with the song
+export const setPace = (steps) => { stepsPerSecond = steps; };
+
 export const slotOf = (ref) => (typeof ref === 'number' ? ref : +ref.split(':')[ref.startsWith('preset') ? 1 : 2]);
 export const volumeOf = (ref) => (typeof ref === 'number' ? kit.volumes[ref] : [0.9, 0.7, 0.45, 0.6, 0.75, 0.55][slotOf(ref)]);
 export function soundName(ref) {
@@ -66,15 +79,23 @@ export function soundName(ref) {
   const [from, a, b] = ref.split(':'), slot = slotOf(ref);
   if (from === 'preset') return PRESETS[slot][b];
   if (from === 'dx7') return kit.patches.find((p) => p.id === a)?.name ?? 'Removed sound';
+  if (ref === 'growl:any:4') return 'Growl';
   const own = kit.sounds.find((s) => s.id === a);
+  if (own && from === 'growl') return `${own.name} growl`;
   return own ? (slot === EXTRA ? own.name : `${own.name} ${SLOTS[slot].toLowerCase()}`) : 'Removed sound';
 }
 // The drum recording or synth patch behind a name, or null if there isn't one yet
-function sourceOf(ref) {
-  const slot = slotOf(ref);
+function sourceOf(name) {
+  const ref = real(name), slot = slotOf(ref);
   if (typeof ref === 'number') return slot < BASS ? drums[slot] : patches[slot - BASS];
   const [from, a, b] = ref.split(':');
   if (from === 'dx7') return kit.patches.find((p) => p.id === a)?.patch ?? null;
+  if (from === 'growl') return growler(a);
+  if (from === 'exact') {
+    const own = kit.sounds.find((s) => s.id === a);
+    if (own && !extra.has(ref)) extra.set(ref, toBuffer(own.source));
+    return extra.get(ref) ?? null;
+  }
   if (from === 'own') {
     const own = kit.sounds.find((s) => s.id === a);
     if (!own) return null;
@@ -85,15 +106,17 @@ function sourceOf(ref) {
 }
 
 // One sound, or null while it's still being made. Without a `note` it plays as it is. `hold` is in seconds.
-export function soundOf(ref, note = null, octave = 0, hold = 0.5) {
-  const source = sourceOf(ref), slot = slotOf(ref);
+export function soundOf(name, note = null, octave = 0, hold = 0.5) {
+  const ref = real(name), source = sourceOf(ref), slot = slotOf(ref);
   if (!source) return null;
   if (slot < BASS && note === null && !octave) return source;
-  const key = `${ref} ${note} ${octave} ${hold.toFixed(3)}`;
+  const growls = typeof ref === 'string' && ref.startsWith('growl');
+  const key = `${ref} ${note} ${octave} ${hold.toFixed(3)}${growls ? ' ' + stepsPerSecond.toFixed(3) : ''}`;
   if (!notes.has(key)) {
     if (notes.size > 400) notes.clear();
     let sound;
-    if (slot < BASS) {
+    if (growls) sound = growl(source, Math.min(60, Math.max(24, (note ?? 36) + octave * 12)), hold, stepsPerSecond);
+    else if (slot < BASS) {
       const drum = source.getChannelData(0);
       sound = note === null ? atSpeed(drum, 2 ** octave) : playAtPitch(drum, note + octave * 12, hold + 0.25);
     } else {
@@ -116,7 +139,12 @@ function forget(ref) {
   for (const key of [...notes.keys()]) if (key.startsWith(ref + ' ')) notes.delete(key);
 }
 // Call this when one of your own sounds changes, so everything made from it is made again
-export function forgetOwn(id) { for (let slot = 0; slot < 6; slot++) forget(`own:${id}:${slot}`); }
+export function forgetOwn(id) {
+  for (let slot = 0; slot < 6; slot++) forget(`own:${id}:${slot}`);
+  forget(`exact:${id}:${EXTRA}`);
+  forget(`growl:${id}:${BASS}`);
+  forget(`growl:any:${BASS}`);
+}
 
 // Breeds a bass or melody from one of your own sounds, which takes a few seconds
 function breed(who, own, slot, onProgress, onDone) {
@@ -138,6 +166,7 @@ export function prepare(slot, onProgress = () => {}, onDone = () => {}) {
   forget(slot);
   growers.get(slot)?.terminate();
   growers.delete(slot);
+  if (own && kit.slots[slot].as) { if (slot < BASS) drums[slot] = null; else patches[slot - BASS] = null; return onDone(); }
   if (slot < BASS) {
     const sound = isOff(slot) ? null : own ? makeDrum(own.source, slot, own.seeds[slot]) : presetDrum(slot, preset);
     drums[slot] = sound && toBuffer(sound);

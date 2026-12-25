@@ -11,13 +11,13 @@ constexpr int BASS_ROWS = 10, MELODY_ROWS = 15;
 struct Written { uint8_t row, at, len; };
 using Part = std::vector<Written>;
 
-enum BassStyle { WITH_KICK, HELD_BASS, STEADY, OFFBEAT, OCTAVES, WALKING };
-inline const char* const BASS_STYLES[] = {"Follow the kick", "Long notes", "Steady", "Offbeat", "Octave jumps", "Walking"};
+enum BassStyle { WITH_KICK, HELD_BASS, STEADY, OFFBEAT, OCTAVES, WALKING, GROWLS };
+inline const char* const BASS_STYLES[] = {"Follow the kick", "Long notes", "Steady", "Offbeat", "Octave jumps", "Walking", "Growls"};
 enum MelodyStyle { HOOK, ARPEGGIO, ANSWER, HELD_MELODY, RIFF, CHORDS };
 inline const char* const MELODY_STYLES[] = {"Catchy hook", "Broken chords", "Call and answer", "Long notes", "Riff", "Full chords"};
 
 // Drum patterns are one or two bars: x always plays, ? sometimes plays, and o plays only in the big sections.
-// Sections are a letter and a number of bars: intro, verse, chorus, break, drop and outro.
+// Sections are a letter and a number of bars: intro, verse, chorus, break, build-up (u), drop and outro.
 struct Genre {
   const char* name;
   int slowest, fastest;            // beats per minute
@@ -54,6 +54,9 @@ inline const Genre GENRES[] = {
   {"Rock", 112, 138, 1, 0, STEADY, RIFF,
     "x.....x.x.......x.x...x.x.......", "....x.......x...", "x.x.x.x.x.x.x.x.", "o...............................",
     {"x.x..x.xx.......", "x..x..x.x.x....."}, "i4v8c8v8c8"},
+  {"Growl bass", 140, 148, 1, 0, GROWLS, ANSWER,
+    "x.....x...o.....x..x......x.....", "........x.......", "x.x.x.x.x.x.x.xxx.x.xxx.x.x.x.x.", "x.............................o.",
+    {"x..x..x...x.....", "x.....x..x..x..."}, "i4u4d8b4u4d8o4"},
 };
 
 // Four chords, as the row each is built on. Which ones sound good depends on the scale.
@@ -85,9 +88,16 @@ inline void holdNotes(Part& part, int most) {
 }
 inline void add(Part& part, int row, int at) { part.push_back({uint8_t(row), uint8_t(at), 1}); }
 
-// `energy` is 0 for quiet sections, 1 for verses and 2 for choruses and drops
+// `energy` is 0 for quiet sections, 1 for verses, 2 for choruses and drops, and 3 for a build-up
 inline Part writeDrums(const Genre& g, int energy) {
   Part part;
+  if (energy == 3) {
+    // The snare doubles its speed, then doubles it again. Everything stops, your sound plays alone, and the drop lands.
+    for (int at = 0; at < LENGTH - 4; at += at < BAR * 2 ? 4 : at < BAR * 3 ? 2 : 1) add(part, 1, at);
+    for (int at = 0; at < BAR * 3; at += 4) add(part, 0, at);
+    for (int at : {0, BAR * 2, LENGTH - 4}) add(part, 3, at);
+    return part;
+  }
   const char* lines[] = {g.kick, g.snare, g.hat, g.yours};
   for (int row = 0; row < 4; row++) {
     if (energy == 0 && row == 1) continue;
@@ -113,6 +123,20 @@ inline Part writeDrums(const Genre& g, int energy) {
 // `kick` says which of the 64 steps have a kick drum
 inline Part writeBass(const Harmony& h, BassStyle style, const uint8_t* kick) {
   Part part;
+  if (style == GROWLS) {
+    // Bars as start and length. The ninth step is left for the snare. The length decides how each note growls.
+    struct Bark { int at, len; };
+    static const std::vector<Bark> IDEAS[] = {{{0, 3}, {3, 1}, {4, 4}, {10, 6}}, {{0, 6}, {6, 2}, {10, 2}, {12, 4}}, {{0, 4}, {4, 2}, {6, 2}, {9, 1}, {10, 6}}};
+    static const std::vector<Bark> REPLIES[] = {{{0, 8}, {10, 1}, {11, 1}, {12, 4}}, {{0, 2}, {2, 2}, {4, 4}, {9, 1}, {10, 2}, {13, 3}}, {{0, 3}, {3, 3}, {6, 2}, {10, 3}, {13, 3}}};
+    static const std::vector<Bark> FILLS[] = {{{0, 8}, {8, 8}}, {{0, 1}, {1, 1}, {2, 2}, {4, 4}, {9, 1}, {10, 1}, {11, 1}, {12, 1}, {13, 1}, {14, 2}}, {{0, 12}, {12, 2}, {14, 2}}};
+    const std::vector<Bark>*bars[] = {&IDEAS[pick(3)], &REPLIES[pick(3)], nullptr, &FILLS[pick(3)]};
+    bars[2] = bars[0];
+    for (int bar = 0; bar < BARS; bar++) {
+      const int root = bar < 2 ? h.chords[0] : h.chords[bar];   // staying on one note at first makes the drop feel heavy
+      for (const Bark& b : *bars[bar]) part.push_back({uint8_t(b.len == 1 ? root + 5 : root), uint8_t(bar * BAR + b.at), uint8_t(b.len)});
+    }
+    return part;
+  }
   const bool high = chance() < 0.5;                     // whether jumps go to the octave or the fifth
   for (int bar = 0; bar < BARS; bar++) {
     const int root = h.chords[bar], next = h.chords[(bar + 1) % BARS], start = bar * BAR;

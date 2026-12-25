@@ -16,11 +16,11 @@ const make = (tag, className, text) => {
 // `page` and `at` are where to point. `when` is what to wait for, and `times` how often. Steps without `when` just have a button.
 const LESSON = [
   { page: 'sounds', at: '#add-sounds', when: 'sound', title: 'Catch a sound',
-    text: 'Press Record a sound, make any noise, then press Stop. Try a clap, a silly word or a tap on your desk. No microphone? Try an everyday sound from the list.' },
+    text: 'Press Record a sound, make any noise, then press Stop. Drag the red handles to pick your favorite part, press Everything, then Use it. No microphone? Try an everyday sound from the list.' },
   { page: 'sounds', at: '#kit', when: 'tap', times: 3, title: 'Meet your band',
-    text: 'Your noise just turned into six instruments! Tap three of them to hear what they sound like.' },
+    text: 'These are your six instruments. The ones you chose are made from your noise. Tap three of them to hear what they sound like.' },
   { page: 'sounds', at: '#kit .inst:nth-child(6)', when: 'choose', title: 'You choose',
-    text: 'You don\'t have to use your sound for everything. Open the list under Melody and pick a ready-made one, like Bells.' },
+    text: 'You decide what each one plays. Open the list under Melody and pick a ready-made one, like Bells.' },
   { page: 'sounds', at: '#next', when: 'page timeline', title: 'On to the music',
     text: 'Happy with your band? Press Next to go to the timeline, where songs get made.' },
   { page: 'timeline', at: '#writer', when: 'write', title: 'Feeling stuck? Try generating',
@@ -137,7 +137,7 @@ const SAVE = { text: 'Press Download song to get a file you can hand in.', when:
 const VOICE = { when: 'voice', page: 'timeline', at: '#rec-voice' };
 export const IDEAS = [
   { id: 'kitchen', name: 'Kitchen band', about: 'Make a whole song from one thing in your kitchen.', need: 'A cup, pot or spoon', genre: 'House', steps: [
-    { text: 'Record one tap on a cup, pot or bowl.', ...RECORD },
+    { text: 'Record one tap on a cup, pot or bowl. Shape it how you like, press Everything, then Use it.', ...RECORD },
     { text: 'Tap the instruments it made. Swap any you don\'t like for a ready-made one.', when: 'tap', times: 3, page: 'sounds', at: '#kit' },
     { text: 'Press Next, then the red Generate button.', ...WRITE },
     { text: 'Click the Melody track, then Sounds. Change the first sound to Your sound, so the cup plays the tune.', when: 'layers', page: 'timeline', at: '#panel' }, SAVE] },

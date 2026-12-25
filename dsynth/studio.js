@@ -1,7 +1,7 @@
 // The editing space: tracks and clips on a timeline, with a note editor underneath.
 // Time is counted in steps. A step is a sixteenth note, so a beat is 4 steps and a bar is 16.
 import { SR, PRESETS, GENRES, BASS_STYLES, MELODY_STYLES, newChords, writeDrums, writeBass, writeMelody } from './engine.js';
-import { kit, SLOTS, EXTRA, BASS, MELODY, nameOf, isOff, ownSound, MOODS, MOST_LAYERS, ROWS, noteOf, slotOf, volumeOf, soundName, rowName, soundOf, toBuffer, loudest } from './instruments.js';
+import { setPace, kit, SLOTS, EXTRA, BASS, MELODY, nameOf, isOff, ownSound, MOODS, MOST_LAYERS, ROWS, noteOf, slotOf, volumeOf, soundName, rowName, soundOf, toBuffer, loudest } from './instruments.js';
 import { Microphone, readFile, withoutClick } from './players.js';
 import { saveWav } from './files.js';
 import { did } from './guide.js';
@@ -10,6 +10,7 @@ import { plugs, plugsReady, addPlug, removePlug, startKnobs, isLoaded, loadFor, 
 const $ = (id) => document.getElementById(id);
 const BEAT = 4, BAR = 16, FOUR_BARS = 64;
 const KINDS = { drums: 'Drums', bass: 'Bass', melody: 'Melody', audio: 'Voice or audio' };
+const GROWLS = BASS_STYLES.indexOf('Growls');
 const MOST_AUDIO = 240;                    // longest recording or file, in seconds
 
 // Clips are { id, track, start } plus one of:
@@ -23,6 +24,7 @@ const BLANK = {
   tracks: [], clips: [], tempo: 105, mood: 'Happy', swing: 0, loop: { on: false, from: 0, to: 64 },
   master: { volume: 1, preset: 0 },        // the whole song's volume, and which finishing sound it has
   chords: null,                            // four bars of chords, which every written part follows
+  pump: false,                             // everything dips when the kick hits, so the drums punch through
   plan: null,                              // the sections of a generated song, such as 'i4v8c8'
   // `parts` are what Generate makes. `own` lists which of tempo, mood and swing you set yourself, so writing a song leaves them alone
   style: { genre: 0, drums: 0, bass: GENRES[0].bass, chords: 0, melody: GENRES[0].melody, parts: ['drums', 'bass', 'chords', 'melody'], layered: true, own: {} },
@@ -124,9 +126,9 @@ function addClip(track, start, size = BAR, notes = []) {
 /* ---------- Writing music ---------- */
 // What each kind of section is called, and how big it should feel
 // `y` is a part you made yourself, which everything else joins in with.
-const SECTIONS = { y: ['Verse', 1], i: ['Intro', 0], v: ['Verse', 1], c: ['Chorus', 2], b: ['Break', 0], d: ['Drop', 2], o: ['Outro', 0] };
+const SECTIONS = { u: ['Build-up', 3], y: ['Verse', 1], i: ['Intro', 0], v: ['Verse', 1], c: ['Chorus', 2], b: ['Break', 0], d: ['Drop', 2], o: ['Outro', 0] };
 // Which sections each part plays in, so the song builds up and drops back
-const PLAYS_IN = { drums: 'yivcdo', bass: 'yvcdb', melody: 'yvcdbo', chords: 'yicdb' };
+const PLAYS_IN = { drums: 'yivcudo', bass: 'yvcdb', melody: 'yvcudbo', chords: 'yicudb' };
 const energyOf = (label) => Object.values(SECTIONS).find(([name]) => name === label)?.[1] ?? 1;
 const scale = () => MOODS[song.mood];
 const chords = () => (song.chords ??= newChords(scale()));
@@ -200,7 +202,8 @@ function generate(wanted) {
     const own = mine.filter((c) => c.track === track.id);
     for (const [, letter, bars] of song.plan.matchAll(/(\w)(\d+)/g)) {
       const [label, energy] = SECTIONS[letter], length = bars * BAR;
-      const notes = PLAYS_IN[kind].includes(letter) ? partFor(kind, kind === 'melody' && letter === 'b' ? 2 : energy, start) : [];
+      const rests = kind === 'bass' && letter === 'b' && style.bass === GROWLS;   // so the next drop hits harder
+      const notes = PLAYS_IN[kind].includes(letter) && !rests ? partFor(kind, kind === 'melody' && letter === 'b' ? 2 : energy, start) : [];
       let spaces = notes.length ? [[start, start + length]] : [];
       for (const c of own) spaces = spaces.flatMap(([from, to]) => [[from, Math.min(to, c.start)], [Math.max(from, Math.ceil(endOf(c) - 1e-6)), to]]).filter(([from, to]) => to > from);
       for (const [from, to] of spaces) {
@@ -252,6 +255,8 @@ const layersOf = (track, row) => { const all = track.layers ?? plain(track); ret
 function layerForMe(track, layered = true) {
   track.autoLayers = true;
   track.layers = plain(track);
+  // A growl already has its own low and high layers, so it plays alone
+  if (track.kind === 'bass' && song.style.bass === GROWLS) { track.layers = [layer(kit.slots[BASS].as === 'growl' ? BASS : 'growl:any:4', 1)]; return; }
   if (!layered) return;
   const own = !!ownSound(EXTRA);           // only your own sound suits being mixed into everything
   if (track.kind === 'drums') {
@@ -341,8 +346,9 @@ const playedBy = (track, clip) => (clip?.layers ? { ...track, layers: clip.layer
 const isHeard = (t) => (song.tracks.some((x) => x.solo) ? t.solo : !t.mute);
 // One volume and pan control per track, all joined into one output
 function busesFor(context, out) {
-  const all = context.createGain(), buses = new Map();
+  const all = context.createGain(), dip = context.createGain(), buses = new Map();
   all.connect(out);
+  dip.connect(all);
   // Joins a track's effects together between its volume and its pan. Ones that are still loading are left out until they're ready.
   const join = (t, bus) => {
     const wanted = (t.effects ?? []).filter((e) => !e.off && plugs.has(e.id)), use = wanted.filter((e) => isLoaded(context, e.id)), key = use.map((e) => e.id).join();
@@ -359,7 +365,7 @@ function busesFor(context, out) {
     for (const t of song.tracks) {
       if (!buses.has(t.id)) {
         const gain = context.createGain(), pan = context.createStereoPanner();
-        gain.connect(pan).connect(all);
+        gain.connect(pan).connect(t.kind === 'bass' || t.kind === 'melody' ? dip : all);
         buses.set(t.id, { gain, pan, nodes: [], key: '' });
       }
       buses.get(t.id).gain.gain.value = isHeard(t) ? t.volume : 0;
@@ -368,7 +374,12 @@ function busesFor(context, out) {
     }
   };
   set();
-  return { all, buses, set };
+  // Turns the bass, chords and melody down for a moment, then lets them swell back
+  const duck = (when) => {
+    dip.gain.setTargetAtTime(0.22, when, 0.004);
+    dip.gain.setTargetAtTime(1, when + 0.06, 0.07);
+  };
+  return { all, buses, set, duck };
 }
 const audioBuffers = new Map();
 function audioBuffer(id) {
@@ -378,6 +389,12 @@ function audioBuffer(id) {
 // How late each step of a beat plays at full swing. The halfway note moves the most, so the beat
 // goes long-short, long-short, and the notes either side move to stay evenly spread.
 const SWING = [0, 0.4, 0.67, 0.5];
+// Songs that pump save their strength for the drop. How loud a clip plays there and everywhere else, at a given step.
+function strength(clip, track, at) {
+  if (!song.pump || !clip.label) return 1;
+  const lead = track.kind === 'drums' || track.kind === 'bass';
+  return { Drop: lead ? 1 : 0.35, 'Build-up': 0.25 + 0.35 * (at - clip.start) / clip.length, Break: 0.45, Verse: 0.7, Chorus: lead ? 1 : 0.6 }[clip.label] ?? 0.35;
+}
 // Starts everything that begins on a step. `entry` means playback jumped here, so recordings start part way in.
 function fireStep(context, mix, at, when, entry, stopAt) {
   for (const c of song.clips) {
@@ -395,7 +412,8 @@ function fireStep(context, mix, at, when, entry, stopAt) {
     for (const n of c.notes) {
       if (n.at !== inside) continue;
       const hold = Math.min(n.len, c.start + c.length - at) * stepSeconds();
-      fireNote(context, bus, playedBy(track, c), n.row, hold, when + late);
+      fireNote(context, bus, playedBy(track, c), n.row, hold, when + late, strength(c, track, at));
+      if (song.pump && track.kind === 'drums' && n.row < 2 && energyOf(c.label) < 3 && isHeard(track)) mix.duck(when + late);
     }
   }
 }
@@ -662,6 +680,7 @@ function refresh() {
 }
 
 function showTransport() {
+  setPace(1 / stepSeconds());
   const word = (id, text) => { $(id).querySelector('span').textContent = text; $(id).title = text; };
   word('play', playing && !recording ? 'Pause' : 'Play');
   $('play').classList.toggle('on', !!playing && !recording);
@@ -689,6 +708,7 @@ function showTransport() {
   $('write-song').disabled = !song.style.parts.length;
   $('write-song').textContent = song.style.parts.length ? `Generate ${listOf(PARTS.filter((kind) => song.style.parts.includes(kind)))}` : 'Pick something to generate';
   $('layered').checked = song.style.layered;
+  $('pump').checked = song.pump;
   $('match').hidden = !Object.values(song.style.own).some(Boolean);
 }
 
@@ -1068,7 +1088,7 @@ function soundGroups() {
   const groups = [['Your band', [0, 1, 2, 3, 4, 5]]];
   PRESETS.forEach((names, slot) => groups.push([['Kicks', 'Snares', 'Hi-hats', 'Extras', 'Basses', 'Melodies'][slot], names.map((_, i) => `preset:${slot}:${i}`)]));
   if (kit.patches.length) groups.push(['DX7 sounds', kit.patches.map((p) => `dx7:${p.id}:${MELODY}`)]);
-  if (kit.sounds.length) groups.push(['Your sounds', kit.sounds.map((s) => `own:${s.id}:${EXTRA}`)]);
+  if (kit.sounds.length) groups.push(['Your sounds', kit.sounds.flatMap((s) => [`own:${s.id}:${EXTRA}`, `growl:${s.id}:${BASS}`])]);
   return groups;
 }
 // The list of sounds on a track, or on each row of a drums track
@@ -1392,11 +1412,13 @@ $('melody-style').append(...MELODY_STYLES.map((n, i) => new Option(n, i)).filter
 $('genre-style').onchange = () => {        // picks the patterns that usually go with the genre
   const i = +$('genre-style').value;
   Object.assign(song.style, { genre: i, drums: i, bass: GENRES[i].bass, melody: GENRES[i].melody });
+  song.pump = GENRES[i].bass === GROWLS;
   showTransport();
   changed();
   say('Press the red Generate button to hear it. You can change the patterns first.');
 };
 for (const key of PARTS) $(`${key}-style`).onchange = () => { song.style[key] = +$(`${key}-style`).value; changed(); };
+$('pump').onchange = () => { song.pump = $('pump').checked; changed(); };
 $('layered').onchange = () => { song.style.layered = $('layered').checked; changed(); };
 $('swing').onchange = () => {
   edit(() => { song.swing = +$('swing').value; song.style.own.swing = true; });
