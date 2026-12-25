@@ -14,7 +14,7 @@ Plain HTML and CSS, with no build step.
 - `assets/img/`: photos and videos, one folder per project.
 - `assets/models/`: 3D model files for the gym timer enclosure.
 - `assets/code/`: downloadable code and Wokwi diagrams.
-- `dsynth/`: Dsynth, a web app and electronics kit. The portfolio pages don't link to it yet. See below.
+- `dsynth/`: Dsynth, a web app and electronics kit. The portfolio lists it as a work in progress. Its pages also use `assets/style.css`. See below.
 
 To add a project, add its section, then add it to the carousel, the Projects menu, the footer and the carousel dashes.
 

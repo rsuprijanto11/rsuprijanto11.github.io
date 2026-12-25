@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="assets/theme.js?v=1"></script>
-  <link rel="stylesheet" href="assets/style.css?v=25">
+  <link rel="stylesheet" href="assets/style.css?v=28">
   <script>
     document.documentElement.classList.add('js');
     if (/^#(resume|skills)$/.test(location.hash)) location.replace('resume.html');  // old links
@@ -31,7 +31,7 @@
         <a href="#pico-1"><span>Pico 1</span>Heat Warning Lights</a>
         <a href="#pico-2"><span>Pico 2</span>Volume Knob with LED Meter</a>
         <a href="#pico-3"><span>Pico 3</span>Ultrasonic Proximity Alarm</a>
-        <a href="#homekey"><span>Web app</span>Homekey</a>
+        <a href="#dsynth"><span>Work in progress</span>Dsynth</a>
       </div>
     </details>
     <a href="resume.html">Resume</a>
@@ -77,9 +77,9 @@
       <img src="assets/img/pico3/demo-poster.jpg" alt="">
       <span class="slide-text"><span class="slide-kind">Pico 3</span><span class="slide-title">Ultrasonic Proximity Alarm</span><span class="slide-sub">LEDs and a buzzer warn as objects get closer.</span></span>
     </a></li>
-    <li class="slide"><a href="#homekey">
-      <img src="assets/img/homekey/app.jpg" alt="">
-      <span class="slide-text"><span class="slide-kind">Web app</span><span class="slide-title">Homekey</span><span class="slide-sub">A singing practice app that runs in the browser.</span></span>
+    <li class="slide"><a href="#dsynth">
+      <img src="assets/img/dsynth/timeline.jpg" alt="">
+      <span class="slide-text"><span class="slide-kind">Work in progress</span><span class="slide-title">Dsynth</span><span class="slide-sub">A kit and app that make music from any sound.</span></span>
     </a></li>
   </ol>
   <div class="carousel-bar">
@@ -693,102 +693,128 @@
     </details>
   </section>
 
-  <!-- ===================== HOMEKEY ===================== -->
-  <section class="block" id="homekey">
+  <!-- ===================== DSYNTH (work in progress) ===================== -->
+  <section class="block" id="dsynth">
     <details class="proj">
       <summary>
-        <span class="media" data-clip="assets/img/homekey/clip.mp4"><img src="assets/img/homekey/app.jpg" alt="" loading="lazy"></span>
+        <span class="media" data-clip="assets/img/dsynth/clip.mp4"><img src="assets/img/dsynth/timeline.jpg" alt="" loading="lazy"></span>
         <span class="card">
-          <span class="tag">Web app</span>
-          <h2>Homekey</h2>
-          <span class="card-desc">A free singing practice app that runs in the browser. It sets every exercise to your range and shows your pitch while you sing.</span>
-          <span class="card-facts"><span>By</span><span>Ryan Suprijanto</span><span>My part</span><span>The idea and the features, built with Claude Code</span></span>
+          <span class="tags"><span class="tag">Capstone</span><span class="tag wip">Work in progress</span></span>
+          <h2>Dsynth</h2>
+          <span class="card-desc">A kit and app that teach kids how electronics work, then let them make music from any sound. It started as my high school capstone, and I’m still making it better.</span>
+          <span class="card-facts"><span>My part</span><span>The idea, the research and the first version. The new one is built with Claude Code.</span><span>Status</span><span>The app works. The kit is still a design.</span></span>
           <span class="view"><span class="v-open">View full project</span><span class="v-close">Close project</span><i aria-hidden="true"></i></span>
         </span>
       </summary>
       <div class="proj-body">
         <p class="links">
-        <a href="https://rsuprijanto11.github.io/homekey/">Open the app</a>
-        <a href="https://github.com/rsuprijanto11/homekey">Code on GitHub</a>
-      </p>
-
-        <dl class="specs"><div><dt>Type</dt><dd>Web app</dd></div><div><dt>Runs in</dt><dd>Chrome or Edge</dd></div><div><dt>Built with</dt><dd>Claude Code, an AI coding tool</dd></div><div><dt>Data</dt><dd>Stays in the browser</dd></div></dl>
+          <a href="dsynth/">Try the app</a>
+          <a href="dsynth/kit.html">See the kit design</a>
+        </p>
+        <dl class="specs"><div><dt>Started as</dt><dd>My high school capstone</dd></div><div><dt>Status</dt><dd>Work in progress</dd></div><div><dt>New version</dt><dd>Built with Claude Code, an AI coding tool</dd></div><div><dt>Supported by</dt><dd>Braskem</dd></div></dl>
         <div class="chap">
           <div class="chap-head"><span>01</span><h3>Problem</h3></div>
           <div class="chap-body">
-            <p>I was looking for apps to practice singing and couldn’t find one that was free and also helped you sing in tune. So I decided to make one.</p>
-            <p>Two things make practicing alone hard. Everyone’s voice sits in a different place, so an exercise that fits one singer can be too high or too low for another. And it’s hard to tell on your own whether you’re hitting the right note.</p>
+            <p>Making music was one of my favorite things as a kid. But recording equipment costs money, music software is hard to learn, and not every kid gets the chance to try. Electronics can feel just as closed off.</p>
+            <blockquote>How can you affect your community through your work?<cite>The question behind my capstone</cite></blockquote>
+            <p>My answer was to combine music and electronics: a kit kids can build themselves, and then make music with.</p>
           </div>
         </div>
         <div class="chap">
           <div class="chap-head"><span>02</span><h3>Goals</h3></div>
           <div class="chap-body">
             <ul>
-              <li><b>Free to use.</b> No account and no payment.</li>
-              <li><b>Fit your voice.</b> Set every exercise to your own range.</li>
-              <li><b>Show the note.</b> Let you see your pitch while you sing.</li>
-              <li><b>Keep it simple.</b> One web page, with nothing to install.</li>
-              <li><b>Keep it private.</b> Recordings never leave your browser.</li>
+              <li><b>Teach how electronics work.</b> Separate pieces, with a guide that explains both how and why.</li>
+              <li><b>Make music simple.</b> Software that lets kids start creating without learning music first.</li>
+              <li><b>Use any sound.</b> A door, a laugh or a set of keys can become an instrument, so nobody needs special equipment.</li>
+              <li><b>Reach more kids.</b> Share something I loved growing up with kids who have less access to it.</li>
             </ul>
           </div>
         </div>
         <div class="chap">
           <div class="chap-head"><span>03</span><h3>How it works</h3></div>
           <div class="chap-body">
-            <ul>
-              <li><b>Hearing the note.</b> The app compares the sound wave from your microphone with a delayed copy of itself. The delay where they line up best gives the pitch. This is called autocorrelation.</li>
-              <li><b>Turning down the singer.</b> Lead vocals are usually identical in the left and right speakers. The app lowers whatever matches in both, but keeps the lowest sounds, because the bass and kick drum are there too.</li>
-              <li><b>Giving feedback.</b> It compares your recording with the original vocal every 20 milliseconds. Octaves don’t count against you, so you can sing it higher or lower.</li>
-            </ul>
+            <ol>
+              <li><b>Add a sound.</b> Record one, upload one, or try an example.</li>
+              <li><b>It becomes a band.</b> Dsynth makes six instruments from it: kick, snare, hi-hat, an extra sound, bass and melody.</li>
+              <li><b>Make a song.</b> Arrange the parts on a timeline, or let it generate drums, bass, chords and melody that fit together.</li>
+            </ol>
+            <p>To copy a sound, it starts with random synthesizer settings and plays each one. The closest matches are kept and mixed, and it repeats that until the result sounds like yours.</p>
+            <div class="shots">
+              <figure><a href="assets/img/dsynth/sounds.jpg"><img class=contain src="assets/img/dsynth/sounds.jpg" alt="Dsynth sounds page after adding jingling keys" loading="lazy"></a><figcaption><b>One sound</b>Jingling keys, turned into the whole band.</figcaption></figure>
+              <figure><a href="assets/img/dsynth/timeline.jpg"><img class=contain src="assets/img/dsynth/timeline.jpg" alt="Dsynth timeline with drums, bass and chords" loading="lazy"></a><figcaption><b>A full song</b>The same keys as drums, bass and chords.</figcaption></figure>
+            </div>
           </div>
         </div>
         <div class="chap">
           <div class="chap-head"><span>04</span><h3>Use cases</h3></div>
           <div class="chap-body">
             <ul>
-              <li><b>Daily practice.</b> Follow a guided 5 or 10 minute session.</li>
-              <li><b>Learning a song.</b> Find the right key, then slow down and loop the hard parts.</li>
-              <li><b>Recording.</b> Sing along, get feedback, mix your voice with the music and download it.</li>
+              <li><b>Kids and classrooms.</b> Build the kit to learn about circuits, then use it to make a song.</li>
+              <li><b>Beginners.</b> Make a first song without knowing notes or chords.</li>
+              <li><b>Musicians.</b> Get an unusual sound that nobody else has.</li>
             </ul>
-            <div class="shots">
-              <figure><a href="assets/img/homekey/live-pitch.jpg"><img src="assets/img/homekey/live-pitch.jpg" alt="Homekey live pitch screen" loading="lazy"></a><figcaption><b>Live pitch</b>The line follows the note you sing. Shown here with a test tone.</figcaption></figure>
-              <figure><a href="assets/img/homekey/songs.jpg"><img src="assets/img/homekey/songs.jpg" alt="Homekey songs screen" loading="lazy"></a><figcaption><b>Songs</b>Enter a song’s highest and lowest notes to find your key.</figcaption></figure>
-            </div>
           </div>
         </div>
         <div class="chap">
           <div class="chap-head"><span>05</span><h3>Design process</h3></div>
           <div class="chap-body">
             <ol>
-              <li><b>Look around.</b> I searched for singing practice apps to see what was already out there.</li>
-              <li><b>Start with the basics.</b> I wanted something that helps you warm up, stay in tune and record yourself.</li>
-              <li><b>Add covers.</b> After that, I added a section that makes it easier to record covers of songs.</li>
+              <li><b>Start with a passion.</b> I wanted my capstone to join music production, which I enjoy, with STEM.</li>
+              <li><b>Research.</b> I looked into what was possible and kept my ideas and sources in one document.</li>
+              <li><b>Set the size.</b> My biggest doubt was whether I could make a working kit in the time I had. My mentor helped me decide how big the project should be and who it was for.</li>
+              <li><b>Make it a kit.</b> Braskem funded the project and asked how it would help my community. That’s where the idea of a kit for kids came from.</li>
+              <li><b>Stay on track.</b> I listed every task on a calendar in Google Sheets, and took photos and screenshots as I went.</li>
             </ol>
-            <p>I came up with the idea and decided what the app should do. I used Claude Code, an AI coding tool, to write the code.</p>
           </div>
         </div>
         <div class="chap">
           <div class="chap-head"><span>06</span><h3>Iterations</h3></div>
           <div class="chap-body">
             <ol>
-              <li><b>Practice app.</b> Range check, guided exercises and the live pitch line.</li>
-              <li><b>Song feedback.</b> Recording yourself over a song and comparing it with the original vocal.</li>
-              <li><b>Mixing.</b> Saved songs, music with the singer turned down, and mixing your voice on top.</li>
+              <li><b>First idea.</b> A device that takes any MP3 and turns it into music by itself, like an automatic synthesizer.</li>
+              <li><b>Capstone version.</b> A partly working music program that I made on my own. It generated unique hi-hats and other sounds for kids to build songs with.</li>
+              <li><b>New engine.</b> After the capstone, I started a new version that studies a sound and evolves instruments to match it.</li>
+              <li><b>Full app.</b> Tracks you can drag and layer, a hands-on tutorial, saved projects, and a phone layout that works offline.</li>
+              <li><b>New kit design.</b> Four drum pads, a record button and a microphone in a laser-cut case, with a picture for every step.</li>
             </ol>
           </div>
         </div>
         <div class="chap">
           <div class="chap-head"><span>07</span><h3>Challenges</h3></div>
           <div class="chap-body">
-            <p>Finding the melody in a full song is much harder than in a solo recording, because the instruments get in the way. The app looks for strong notes in the center of the stereo sound, where vocals usually sit, then follows the smoothest line through them.</p>
+            <ul>
+              <li><b>Not enough memory.</b> An ESP32 board could handle a microphone, but it couldn’t hold the music software. I looked at using a Raspberry Pi, a small computer, but I had never used one. So I moved the software to a laptop, which let me start testing sooner.</li>
+              <li><b>Building music software from scratch.</b> A full music program has a lot of parts, and I had to work out how every sound would be processed.</li>
+              <li><b>Being afraid to start.</b> I worried the software would be too hard, so I kept researching instead of building. It was a big mental block, and I got less done early on because of it.</li>
+            </ul>
           </div>
         </div>
         <div class="chap">
-          <div class="chap-head"><span>08</span><h3>Final design</h3></div>
+          <div class="chap-head"><span>08</span><h3>What I learned</h3></div>
           <div class="chap-body">
-            <p>A single web page with five tabs: Practice, My range, Live pitch, Songs and Progress. Your history stays in your browser, and one button deletes everything.</p>
+            <ul>
+              <li><b>Build sooner.</b> If I did it again, I’d research less and try more. Trying things is what brings up the right questions.</li>
+              <li><b>Ask for help.</b> I got past a lot of software problems by asking my mentor and classmates.</li>
+            </ul>
+            <p>What I’m most proud of is getting a music program partly working by myself, so kids could make sounds that are their own.</p>
           </div>
         </div>
+        <div class="chap">
+          <div class="chap-head"><span>09</span><h3>Still to do</h3></div>
+          <div class="chap-body">
+            <p>I’m still improving Dsynth. The new app works and you can try it, but it’s changing often.</p>
+            <ul>
+              <li><b>Build the new kit.</b> The case, wiring and instructions are designed, but the first one hasn’t been built. The picture is a computer model.</li>
+              <li><b>Test it.</b> The kit’s code and wiring still have to be tried on real parts.</li>
+              <li><b>Drop the laptop.</b> Using a laptop was a good starting point. I’d like the kit to work without one someday.</li>
+            </ul>
+            <div class="shots">
+              <figure><a href="dsynth/img/kit.jpg"><img src="dsynth/img/kit.jpg" alt="Computer model of the Dsynth kit: a wooden box with colored buttons beside a laptop" loading="lazy"></a><figcaption><b>The planned kit</b>A computer model, not a photo.</figcaption></figure>
+            </div>
+          </div>
+        </div>
+        <p class="proj-credit">The sound matching is an independent take on the MIDImutant by Then Try This and Aphex Twin. It isn’t connected to them and uses none of their code.</p>
         <button type="button" class="proj-end">Close project</button>
       </div>
     </details>
@@ -809,7 +835,7 @@
       <a href="#pico-1">Heat Warning Lights</a>
       <a href="#pico-2">Volume Knob with LED Meter</a>
       <a href="#pico-3">Ultrasonic Proximity Alarm</a>
-      <a href="#homekey">Homekey</a>
+      <a href="#dsynth">Dsynth <span class="soon">(in progress)</span></a>
     </div>
     <div><h3>Site</h3>
       <a href="#top">Top</a>
